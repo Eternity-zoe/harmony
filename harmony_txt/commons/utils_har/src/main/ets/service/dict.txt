@@ -1,0 +1,285 @@
+/**
+ * 加载中
+ * @enum {string} MORE 加载更多
+ * @enum {string} NO_MORE 没有更多
+ * @enum {string} LOADING 加载中
+ */
+export enum LoadingStatus {
+  MORE = 'MORE',
+  NO_MORE = 'NO_MORE',
+  LOADING = 'LOADING',
+}
+
+export class Dict {
+  label: string
+  value: number | string
+
+  constructor(label: string, value: number | string) {
+    this.label = label
+    this.value = value
+  }
+}
+
+class BaseDictModel {
+  list: Array<Dict> = []
+
+  getLabelByValue(value: number | string): string {
+    let item = this.list.find(v => v.value == value)
+    if (item) {
+      return item.label
+    } else {
+      return ''
+    }
+  }
+}
+
+/**
+ * 群组类型
+ */
+class GroupTypeBase {
+  list: Array<Dict> = []
+
+  constructor() {
+    this.list = [
+      new Dict('家庭出行', 1),
+      new Dict('郊游', 2),
+      new Dict('徒步', 3)
+    ]
+  }
+}
+
+export const GroupType = new GroupTypeBase()
+
+
+/**
+ * 共享时长
+ */
+class ShareTimeBase {
+  list: Array<Dict> = []
+
+  constructor() {
+    this.list = [
+      new Dict('1分钟', 1),
+      new Dict('15分钟', 15),
+      new Dict('1小时', 60),
+      new Dict('持续', 99)
+    ]
+  }
+}
+
+export const ShareTime = new ShareTimeBase()
+
+
+/**
+ * 角色类型
+ */
+class RoleTypeBase extends BaseDictModel {
+  list: Array<Dict> = []
+
+  constructor() {
+    super()
+    this.list = [
+      new Dict('创建人', 'founder'),
+      new Dict('管理员', 'admin'),
+      new Dict('成员', 'member')
+    ]
+  }
+
+  /**
+   * 获取创建人角色
+   */
+  getFounder(role: string = 'founder'): Dict {
+    return this.list.find(v => v.value == role) as Dict
+  }
+
+  /**
+   * 获取管理员角色
+   */
+  getAdmin(role: string = 'admin'): Dict {
+    return this.list.find(v => v.value == role) as Dict
+  }
+
+  /**
+   * 获取成员橘色
+   */
+  getMember(role: string = 'member'): Dict {
+    return this.list.find(v => v.value == role) as Dict
+  }
+}
+
+export const RolesType = new RoleTypeBase()
+
+
+/**
+ * 网络类型
+ */
+class WifiTypeBase extends BaseDictModel {
+  list: Array<Dict> = []
+
+  constructor() {
+    super()
+    this.list = [
+      new Dict('蜂窝网络', 0),
+      new Dict('Wi-Fi网络', 1),
+      new Dict('蓝牙网络', 2),
+      new Dict('以太网网络', 3),
+      new Dict('VPN网络', 4),
+      new Dict('无网络', 404)
+    ]
+  }
+}
+
+export const WifiType = new WifiTypeBase()
+
+
+class gender extends BaseDictModel {
+  list: Array<Dict> = []
+
+  constructor() {
+    super()
+    this.list = [
+      new Dict('保密', 0),
+      new Dict('男', 1),
+      new Dict('女', 2),
+    ]
+  }
+}
+
+export const genderType = new gender()
+
+/**
+ * socket状态
+ * @enum number CONNECTED 未连接
+ * @enum number NOT_CONNECTED 已连接
+ * @enum number CONNECTING 连接中
+ */
+export enum SocketStatus {
+  CONNECTED = 1,
+  NOT_CONNECTED = 2,
+  CONNECTING = 3,
+}
+
+
+class SafetyZoneType extends BaseDictModel {
+  list: Array<Dict> = []
+
+  constructor() {
+    super()
+    this.list = [
+      new Dict('单个点距离', 1),
+      new Dict('多个点范围', 2),
+    ]
+  }
+
+  getOnePoint() {
+    return this.list[0]
+  }
+
+  getMultiplePoint() {
+    return this.list[1]
+  }
+}
+
+export const SafetyZoneTypeClass = new SafetyZoneType()
+
+
+class Distance extends BaseDictModel {
+  list: Array<Dict> = []
+
+  constructor() {
+    super()
+    this.list = [
+      new Dict('100米', 100),
+      new Dict('200米', 200),
+      new Dict('400米', 500),
+      new Dict('1000米', 1000),
+    ]
+  }
+}
+
+export const distanceType = new Distance()
+
+export class DictIcon extends Dict {
+  icon: Resource | string
+
+  constructor(label: string, value: string | number, icon: Resource | string) {
+    super(label, value)
+    this.icon = icon
+  }
+}
+
+
+class PrintType extends BaseDictModel {
+  list: Array<DictIcon> = []
+
+  constructor() {
+    super()
+    this.list = [
+      new DictIcon('休息点', 1, $r("app.media.szhongdaweixianyuan")),
+      new DictIcon('水源点', 2, $r("app.media.srenkou")),
+      new DictIcon('集合点', 3, $r("app.media.sdianlijinggai")),
+    ]
+  }
+
+  getLabelByItem(value: number | string) {
+    let item = this.list.find(v => v.value == value)
+    if (item) {
+      return item
+    } else {
+      return null
+    }
+  }
+}
+
+export const PrintTypeDict = new PrintType()
+
+
+export class NoticeTypeDictInterface extends BaseDictModel {
+  list: Array<DictIcon> = []
+
+  constructor() {
+    super()
+    this.list = [
+      new DictIcon('预警', 2, $r("app.media.baojing")),
+      new DictIcon('公告', 1, $r("app.media.cunweixinxiang")),
+      new DictIcon('添加标记点', 3, $r("app.media.dingwei")),
+      new DictIcon('SOS求救', 4, $r("app.media.sos1")),
+    ]
+  }
+
+  getLabelByItem(value: number | string) {
+    let item = this.list.find(v => v.value == value)
+    if (item) {
+      return item
+    } else {
+      return null
+    }
+  }
+}
+
+export const NoticeTypeDict = new NoticeTypeDictInterface()
+
+
+export class NavMethodDictInterface extends BaseDictModel {
+  list: Array<DictIcon> = []
+
+  constructor() {
+    super()
+    this.list = [
+      new DictIcon('步行', 1, $r("app.media.buxing")),
+      new DictIcon('骑行', 2, $r("app.media.qixing")),
+      new DictIcon('驾车', 0, $r("app.media.jiache")),
+    ]
+  }
+
+  getLabelByItem(value: number | string) {
+    let item = this.list.find(v => v.value == value)
+    if (item) {
+      return item
+    } else {
+      return null
+    }
+  }
+}
+
+export const NavMethodTypeDict = new NavMethodDictInterface()

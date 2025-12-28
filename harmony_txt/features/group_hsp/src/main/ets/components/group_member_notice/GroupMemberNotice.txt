@@ -1,0 +1,87 @@
+import { SliderListV2, LoadingStatus, NoYet, noticeType } from "utils_har"
+import { MemberNoticeListModel } from "../../service/GroupMemberNotice"
+import { NoticeItem } from "../notice-item/NoticeItem"
+
+@ComponentV2
+export struct GroupMemberNotice {
+  @Local isRefreshing: boolean = false
+  @Local status: LoadingStatus = LoadingStatus.MORE
+  @Local noticeModel: MemberNoticeListModel = new MemberNoticeListModel()
+  @Param @Require userId: number
+  @Param @Require groupId: number
+
+  aboutToAppear(): void {
+    this.getList()
+  }
+
+  async getList() {
+    this.status = LoadingStatus.LOADING
+    await this.noticeModel.getList(this.userId, this.groupId)
+    this.status = this.noticeModel.status
+    if (this.isRefreshing) {
+      let timer = setTimeout(() => {
+        console.log('关闭下拉刷新')
+        this.isRefreshing = false
+        clearInterval(timer)
+        timer = 0
+      }, 400)
+    }
+  }
+
+  search() {
+    this.noticeModel.reset()
+    this.getList()
+  }
+
+  handleRefreshing() {
+    if (!this.isRefreshing) {
+      this.isRefreshing = true
+      this.search()
+    }
+
+  }
+
+  handleReachEnd() {
+    console.log('触底')
+    if (this.noticeModel.status == LoadingStatus.MORE) {
+      this.getList()
+
+    }
+  }
+
+  @Builder
+  BuilderItem() {
+    if (this.noticeModel.modeList.list.length > 0) {
+      Column() {
+        LazyForEach(this.noticeModel.modeList, (item: noticeType) => {
+          NoticeItem({
+            item: item,
+          })
+        }, (item: noticeType) => item.id.toString())
+      }
+    } else {
+      NoYet()
+    }
+
+  }
+
+  build() {
+    Column() {
+      SliderListV2({
+        isRefreshing: this.isRefreshing,
+        status: this.status,
+        handleRefreshing: () => {
+          this.handleRefreshing()
+        },
+        handleReachEnd: () => {
+          this.handleReachEnd()
+        },
+        builderItem: () => {
+          this.BuilderItem()
+        }
+      })
+    }
+    .width('100%')
+    .height('100%')
+  }
+}

@@ -1,0 +1,15 @@
+@ComponentV2
+export struct RouteNav{
+
+  build() {
+    NavDestination(){
+      Text('导航')
+    }
+  }
+}
+
+
+@Builder
+export function RouteNavBuilder(){
+  RouteNav()
+}

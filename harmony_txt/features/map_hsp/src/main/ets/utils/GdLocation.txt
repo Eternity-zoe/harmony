@@ -1,0 +1,100 @@
+import { AMapLocationManagerImpl } from '@amap/amap_lbs_location';
+import { AMapPrivacyAgreeStatus, AMapPrivacyInfoStatus, AMapPrivacyShowStatus } from '@amap/amap_lbs_common';
+import { Permissions } from '@ohos.abilityAccessCtrl';
+import common from '@ohos.app.ability.common';
+import abilityAccessCtrl, { PermissionRequestResult } from '@ohos.abilityAccessCtrl';
+import { BusinessError } from '@ohos.base';
+import { getAppId } from 'utils_har';
+import { promptAction, UIContext } from '@kit.ArkUI';
+import {
+  AMapLocationOption,
+  AMapLocationReGeocodeLanguage,
+  AMapLocationType,
+  IAMapLocationListener
+} from '@amap/amap_lbs_location';
+import geoLocationManager from '@ohos.geoLocationManager';
+
+export class GDLocation {
+  static instance: GDLocation
+  private locationManger: AMapLocationManagerImpl
+
+  private constructor() {
+    AMapLocationManagerImpl.setApiKey(getAppId());
+    //初始化隐私政策
+    AMapLocationManagerImpl.updatePrivacyShow(AMapPrivacyShowStatus.DidShow, AMapPrivacyInfoStatus.DidContain,
+      getContext(this))
+    AMapLocationManagerImpl.updatePrivacyAgree(AMapPrivacyAgreeStatus.DidAgree, getContext(this))
+    let context = new UIContext().getHostContext() as common.Context
+    //创建AMapLocationManagerImpl
+    this.locationManger = new AMapLocationManagerImpl(context);
+    //获取权限
+    this.reqPermissionsFromUser([
+      'ohos.permission.APPROXIMATELY_LOCATION',
+      'ohos.permission.LOCATION',
+    ]);
+  }
+
+  static getInstance() {
+    if (!GDLocation.instance) {
+      GDLocation.instance = new GDLocation()
+    }
+    return GDLocation.instance
+  }
+
+
+  getLocation() {
+    let options: AMapLocationOption = {
+      priority: geoLocationManager.LocationRequestPriority.FIRST_FIX, //定位优先配置选项
+      scenario: geoLocationManager.LocationRequestScenario.UNSET, //定位场景设置
+      maxAccuracy: 0, //定位精度 单位：米
+      singleLocationTimeout: 3000, //指定单次定位超时时间
+      locatingWithReGeocode: false, //定位是否返回逆地理信息
+      reGeocodeLanguage: AMapLocationReGeocodeLanguage.Chinese, //逆地址语言类型
+      isOffset: false //是否加偏
+    }
+
+    let listener: IAMapLocationListener = {
+      onLocationChanged: (location) => {
+        promptAction.showDialog({
+          title: '获取定位成功',
+          message: JSON.stringify(location),
+        })
+      }, onLocationError: (error) => {
+        promptAction.showDialog({
+          title: '获取定位失败',
+          message: JSON.stringify(error),
+        })
+      }
+    };
+
+
+    this.locationManger?.setLocationListener(AMapLocationType.Single, listener) //设置定位信息监听
+    this.locationManger?.setLocationOption(AMapLocationType.Single, options) //设置定位配置项
+    this.locationManger?.requestSingleLocation() //单次定位
+
+  }
+
+  reqPermissionsFromUser(permissions: Array<Permissions>): void {
+    let context: Context = getContext(this) as common.UIAbilityContext;
+    let atManager: abilityAccessCtrl.AtManager = abilityAccessCtrl.createAtManager();
+    // requestPermissionsFromUser会判断权限的授权状态来决定是否唤起弹窗
+    atManager.requestPermissionsFromUser(context, permissions).then((data: PermissionRequestResult) => {
+      let grantStatus: Array<number> = data.authResults;
+      let length: number = grantStatus.length;
+      for (let i = 0; i < length; i++) {
+        if (grantStatus[i] === 0) {
+          // 用户授权，可以继续访问目标操作
+        } else {
+          promptAction.showToast({
+            message: '无法获取定位权限，请手动授权',
+            alignment: Alignment.Center
+          })
+          return;
+        }
+      }
+      // 授权成功
+    }).catch((err: BusinessError) => {
+      console.error(`Failed to request permissions from user. Code is ${err.code}, message is ${err.message}`);
+    })
+  }
+}

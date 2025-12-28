@@ -1,0 +1,261 @@
+import { HMRouter, HMRouterMgr } from "@hadss/hmrouter";
+import {
+  Base,
+  FontColor,
+  FontSize,
+  getSystemInfo,
+  getUrl,
+  getUserLocation,
+  GroupListResponse,
+  GroupMemberType,
+  HttpUtilsObj,
+  LoadingDialogs,
+  MapRouter,
+  PreferencesUtil
+} from "utils_har";
+import { deviceInfo, emitter } from "@kit.BasicServicesKit";
+import { LengthMetrics, promptAction } from "@kit.ArkUI";
+import { MapComponent } from "@hms.core.map.MapComponent";
+import { HomeMapComponent } from "../components/HomeMapComponent";
+import { util } from "@kit.ArkTS";
+import { GetLocation } from "permissions_har";
+import { ShowToast } from "utils_har/src/main/ets/components/PromptActionClass";
+import { common, Want } from "@kit.AbilityKit";
+import { LatLng } from "@amap/amap_lbs_map3d";
+
+@HMRouter({
+  pageUrl: MapRouter.Map
+})
+@ComponentV2
+export struct CustomizeMap {
+  @Local appId: string = ''
+  @Local productModel: string = ''
+  @Local groupId: number = 0
+  @Local groupList: Array<GroupMemberType> = []
+  @Local activeGroup: number = 0
+  @Local activeGroupName: string = ''
+  LoadingDialogs = new LoadingDialogs()
+
+  aboutToAppear(): void {
+    this.productModel = deviceInfo.productModel;
+    if (this.productModel === 'emulator') {
+      console.log('当前运行在模拟器');
+      promptAction.showToast({
+        message: '当前运行在模拟器,地图在真机中查看'
+      })
+      let token = PreferencesUtil.getToken()
+      if (token) {
+        this.getGroupList()
+      }
+    } else {
+      console.log('当前运行在真机');
+    }
+
+  }
+
+  update() {
+    let data: emitter.EventData = {
+      data: {
+        "groupId": this.activeGroup
+      }
+    }
+    emitter.emit('updateHomeMapGroupId', data)
+  }
+
+  async getGroupList() {
+    try {
+      this.LoadingDialogs.open(this.getUIContext())
+      let group = getUrl('allGruop')
+      let getMyshareGroup = getUrl('getMyshareGroup')
+      let result = await HttpUtilsObj.request<GroupListResponse>(group.url, { method: group.method })
+      let myShare =
+        await HttpUtilsObj.request<Base<Record<string, string>>>(getMyshareGroup.url,
+          { method: getMyshareGroup.method })
+      this.groupList = result.data.data
+      if (myShare.data && myShare.data.groupId) {
+        this.activeGroup = this.groupList.findIndex(v => v.id == parseInt(myShare.data.groupId))
+        this.activeGroupName =
+          this.groupList.find(v => v.id == parseInt(myShare.data.groupId))?.group?.group_name as string
+        this.update()
+      } else {
+        this.activeGroup = this.groupList[0].group?.id as number
+        this.activeGroupName = this.groupList[0].group?.group_name as string
+        this.update()
+      }
+    } catch (e) {
+
+    } finally {
+      this.LoadingDialogs.close()
+    }
+  }
+
+  resetLocation() {
+    emitter.emit('ResetLocation')
+  }
+
+  build() {
+    RelativeContainer() {
+      Column() {
+        if (this.productModel === 'emulator') {
+          // Image($r('app.media.img'))
+
+          Button("导航").onClick(async () => {
+            try {
+              let context = getContext(this) as common.UIAbilityContext;
+              let bundleName = context.abilityInfo.bundleName;
+              let want: Want = {
+                bundleName: bundleName, // 目标包名
+                abilityName: 'Nav_hapAbility', // 目标UIAbility名称
+                parameters: {
+                  // 传递参数（可选）
+                  foodItemId: 3,
+                  start: JSON.stringify(new LatLng(123, 39)),
+                  end: JSON.stringify(new LatLng(123, 39)),
+                }
+              };
+
+              console.log(JSON.stringify(want))
+
+              let result = await context.startAbility(want)
+            } catch (e) {
+              console.log('error', e)
+              promptAction.showDialog({
+                title: '失败',
+                message: e.message
+              })
+            }
+          })
+
+          Button("ceshi").onClick(e => {
+            this.resetLocation()
+          })
+
+        } else {
+          HomeMapComponent({
+            onReady: () => {
+              this.getGroupList()
+            }
+          })
+        }
+      }
+      .width('100%')
+      .height('100%')
+      .alignRules({
+        top: { anchor: "__container__", align: VerticalAlign.Top },
+        left: { anchor: "__container__", align: HorizontalAlign.Start }
+      })
+
+
+      Column() {
+        Flex({ justifyContent: FlexAlign.Start, alignItems: ItemAlign.Center, space: { main: LengthMetrics.vp(3) } }) {
+          Column() {
+            Text("当前群组：")
+              .fontSize(FontSize.MINI)
+              .fontColor(FontColor.BLACK)
+          }
+          .width(100)
+
+          Column() {
+            Text(this.activeGroupName)
+              .fontSize(FontSize.MINI)
+              .fontColor(FontColor.THEME)
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
+          .alignItems(HorizontalAlign.Start)
+          .layoutWeight(1)
+        }
+        .padding({ left: 15, right: 15 })
+        .border({
+          width: 1,
+          color: FontColor.GRAY
+        })
+        .width('100%')
+        .height(50)
+        .backgroundColor(Color.White)
+        .borderRadius(12)
+        .onClick(e => {
+          this.getUIContext().showTextPickerDialog({
+            range: this.groupList.map(v => v.group?.group_name),
+            selected: this.groupList.findIndex(v => v?.group?.id == this.activeGroup),
+            onAccept: (e) => {
+              this.activeGroup = this.groupList[e.index as number].group?.id
+              this.activeGroupName = this.groupList[e.index as number].group?.group_name
+
+              this.update()
+              console.log('e', JSON.stringify(e))
+            }
+          })
+        })
+      }
+      .margin({ top: 20 })
+      .width('100%')
+      .padding({ left: 15, right: 15 })
+
+
+      Column() {
+        Button('发送SOS').onClick(async (event: ClickEvent) => {
+          try {
+            this.LoadingDialogs.open(this.getUIContext())
+            let url = getUrl('addSos')
+            let info = await getSystemInfo()
+            // let location = await GetLocation.getLocation()
+            let location = await getUserLocation()
+            let params: Record<string, number | string> = {
+              "group_id": this.activeGroup + '',
+              "battery": info.battery,
+              "lat": location.latitude,
+              "log": location.longitude,
+              "signal_status": info.signal_status
+            }
+            let result = await HttpUtilsObj.request(url.url, { method: url.method, extraData: JSON.stringify(params) })
+
+            ShowToast("发送成功")
+            this.LoadingDialogs.close()
+          } catch (e) {
+            promptAction.showDialog({
+              title: '发送失败',
+              message: e.message
+            })
+            this.LoadingDialogs.close()
+          }
+        })
+      }
+      .width('100%')
+      .height(60)
+      .alignRules({
+        bottom: { anchor: "__container__", align: VerticalAlign.Bottom },
+        left: { anchor: "__container__", align: HorizontalAlign.Start }
+      })
+
+
+      Column() {
+        SymbolGlyph($r('sys.symbol.position'))
+          .fontSize(FontSize.TINY)
+          .fontColor([FontColor.THEME_RED])
+      }
+      .justifyContent(FlexAlign.Center)
+      .alignItems(HorizontalAlign.Center)
+      .onClick(e => {
+        this.resetLocation()
+      })
+      .margin({
+        bottom: 20,
+        right: 20
+      })
+      .width(30)
+      .height(30)
+      .borderRadius(30)
+      .backgroundColor(Color.White)
+      .alignRules({
+        bottom: { anchor: "__container__", align: VerticalAlign.Bottom },
+        right: { anchor: "__container__", align: HorizontalAlign.End }
+      })
+
+    }
+    .backgroundColor(Color.Gray)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+    .width('100%')
+    .height('100%')
+  }
+}

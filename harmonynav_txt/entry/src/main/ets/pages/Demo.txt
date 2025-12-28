@@ -1,0 +1,192 @@
+/*
+ * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
+ */
+
+import { common } from '@kit.AbilityKit';
+import { iap } from '@kit.IAPKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+const DOMAIN = 0x0000;
+
+/**
+ * What you need to know before you start:
+ * 1. The value of bundleName in AppScope/app.json5 must be the same as the package name in Create App in AppGallery Connect.
+ * 2. Update the configuration items in the entry/src/main/module.json5 file. add app_id and client_id in ["module" -> "metadata"].
+ *   - configuration like {"module": { //... "metadata": [{"name": "app_id", "value": "***"}, {"name": "client_id", "value": "***"}]}}
+ *   - you can get the app_id value at [AppGallery Connect > My apps (select an app) > App info > App ID].
+ *   - you can get the client_id value at [AppGallery Connect -> My Apps (select an app) -> App Info -> OAuth 2.0 Client ID (Credentials)]
+ * 3. Configure the app signature in the sample project. You need to configure signature certificate fingerprint for the app.
+ * 4. Configure Your Products in AppGallery Connect. Then replace productIds at 'loadProducts' function With your products.
+ */
+
+@Entry
+@Component
+struct Demo {
+  @State productInfoArray: iap.Product[] = [];
+  @State pageStatus: PageStatus = PageStatus.loading;
+  private context: common.UIAbilityContext = {} as common.UIAbilityContext;
+
+  aboutToAppear() {
+    this.context = getContext(this) as common.UIAbilityContext;
+    this.loadProducts();
+  }
+
+  loadProducts() {
+    const queryProductParam: iap.QueryProductsParameter = {
+      productType: iap.ProductType.CONSUMABLE,
+      productIds: ['ohos_consume_001', 'ohos_consume_002']
+    };
+    iap.queryProducts(this.context, queryProductParam).then((result) => {
+      hilog.info(DOMAIN, 'testTag', 'Succeeded in querying products.');
+      // To show product details.
+      this.productInfoArray = result;
+      if (this.productInfoArray.length <= 0) {
+        this.pageStatus = PageStatus.noData;
+      } else {
+        this.pageStatus = PageStatus.showData;
+      }
+    }).catch((err: BusinessError) => {
+      // Query products error.
+      hilog.error(DOMAIN, 'testTag', 'Failed to query products. %{public}s',
+        'Code is ' + err.code + ', message is ' + err.message);
+      this.pageStatus = PageStatus.noData;
+    });
+  }
+
+  build() {
+    if (this.pageStatus === PageStatus.loading) {
+      Column() {
+        LoadingProgress()
+          .width($r('app.float.loading_size'))
+          .height($r('app.float.loading_size'))
+      }
+      .width('100%')
+      .height('100%')
+      .justifyContent(FlexAlign.Center)
+      .alignItems(HorizontalAlign.Center)
+
+    } else if (this.pageStatus === PageStatus.showData) {
+      Column() {
+        List({ space: 0, initialIndex: 0 }) {
+          ForEach(this.productInfoArray, (item: iap.Product) => {
+            ListItem() {
+              Row() {
+                Text(item.name)
+                  .width('100%')
+                  .fontSize($r('app.float.product_txt_fontSize'))
+                  .textAlign(TextAlign.Start)
+                  .layoutWeight(1)
+
+                Button(item.localPrice ?? 'Buy')
+                  .controlSize(ControlSize.SMALL)
+                  .margin({ left: $r('app.float.price_btn_margin_left') })
+                  .padding({ left: $r('app.float.common_padding'), right: $r('app.float.common_padding') })
+                  .stateEffect(true)
+                  .onClick(() => {
+                    this.buy(item);
+                  })
+              }
+              .alignItems(VerticalAlign.Center)
+              .borderRadius($r('app.float.button_radius'))
+              .constraintSize({ minHeight: $r('app.float.product_item_min_height') })
+            }
+          })
+        }
+        .height('100%')
+        .width('100%')
+        .divider({ strokeWidth: 1, startMargin: 2, endMargin: 2 })
+        .padding({ left: $r('app.float.common_padding'), right: $r('app.float.common_padding') })
+        .borderRadius($r('app.float.button_radius'))
+        .backgroundColor($r('sys.color.background_primary'))
+        .alignSelf(ItemAlign.Auto)
+      }
+      .width('100%')
+      .height('100%')
+      .backgroundColor($r('sys.color.background_primary'))
+      .padding($r('app.float.common_padding'))
+    } else {
+      Column() {
+        Text('No products').align(Alignment.Start);
+      }
+      .justifyContent(FlexAlign.Center)
+      .width('100%')
+      .height('100%')
+    }
+  }
+
+  buy(product: iap.Product) {
+    try {
+      const createPurchaseParam: iap.PurchaseParameter = {
+        productType: product.type,
+        productId: product.id
+      };
+      iap.createPurchase(this.context, createPurchaseParam).then((result) => {
+        hilog.info(DOMAIN, 'testTag', 'Succeeded in creating purchase.');
+        const purchaseOrderPayload = this.verifyPurchaseData(result.purchaseData);
+        if (purchaseOrderPayload) {
+          this.finishPurchase(purchaseOrderPayload);
+        }
+      }).catch((err: BusinessError) => {
+        hilog.error(DOMAIN, 'testTag', 'Failed to create purchase. %{public}s',
+          'Code is ' + err.code + ', message is ' + err.message);
+        if (err.code === iap.IAPErrorCode.PRODUCT_OWNED || err.code === iap.IAPErrorCode.SYSTEM_ERROR) {
+          // To check if there exists undelivered purchases.
+          // You can call queryPurchases API to obtain the purchases that not finished.
+          // ...
+          // Redelivery if necessary.
+          // ...
+          // Call finishPurchase API after successful delivery.
+          // ...
+        }
+      });
+    } catch (err) {
+      const e: BusinessError = err as BusinessError;
+      hilog.error(DOMAIN, 'testTag', 'Failed to create purchase. %{public}s',
+        'Code is ' + e.code + ', message is ' + e.message);
+    }
+  }
+
+  /**
+   * Decode and verify signature to get PurchaseOrderPayload.
+   *
+   * @param purchaseData Purchase Data from IAP.
+   *
+   * @returns PurchaseOrderPayload
+   */
+  verifyPurchaseData(purchaseData: string): PurchaseOrderPayload | undefined {
+    const jwsPurchaseOrder: string = JSON.parse(purchaseData).jwsPurchaseOrder;
+    hilog.info(DOMAIN, 'testTag', jwsPurchaseOrder);
+    // Decoding jwsPurchaseOrder and verify the signature. If success, you can get the purchaseStr.
+    const purchaseStr = '***';
+    return JSON.parse(purchaseStr) as PurchaseOrderPayload;
+  }
+
+  finishPurchase(purchaseOrderPayload: PurchaseOrderPayload) {
+    const finishPurchaseParam: iap.FinishPurchaseParameter = {
+      productType: purchaseOrderPayload.productType,
+      purchaseToken: purchaseOrderPayload.purchaseToken,
+      purchaseOrderId: purchaseOrderPayload.purchaseOrderId
+    };
+    // Call finishPurchase API after successful delivery to finish the purchase.
+    iap.finishPurchase(this.context, finishPurchaseParam).then((_result) => {
+      hilog.info(DOMAIN, 'testTag', 'finishPurchase success %{public}s', JSON.stringify(_result));
+    }).catch((error: BusinessError) => {
+      hilog.error(DOMAIN, 'testTag', 'finishPurchase %{public}s', 'fail:' + error.code + ', msg:' + error.message);
+    });
+  }
+}
+
+enum PageStatus {
+  loading = 'LOADING',
+  showData = 'SHOW_DATA',
+  noData = 'NO_DATA'
+}
+
+interface PurchaseOrderPayload {
+  purchaseOrderId: string;
+  purchaseToken: string;
+  productType: number;
+  // Add other fields based on the actual situation.
+  // ...
+}

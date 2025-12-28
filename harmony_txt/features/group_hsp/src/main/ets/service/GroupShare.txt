@@ -1,0 +1,54 @@
+import { promptAction, UIContext } from "@kit.ArkUI"
+import { editSettingParams, getUrl, HttpUtilsObj, LoadingDialogs } from "utils_har"
+
+export class GroupShareModel {
+  private loading: boolean = false
+  static instance: GroupShareModel
+  private LoadingDialogsUtil: LoadingDialogs | null = null
+  private uiContext: UIContext | null = null
+
+  private constructor() {
+    this.LoadingDialogsUtil = new LoadingDialogs()
+    this.uiContext = new UIContext()
+    this.loading = false
+  }
+
+
+  static getInstance(): GroupShareModel {
+    if (!GroupShareModel.instance) {
+      GroupShareModel.instance = new GroupShareModel()
+    }
+    return GroupShareModel.instance
+  }
+
+  public async entry(data: editSettingParams): Promise<boolean> {
+    try {
+      if (this.loading) {
+        promptAction.showToast({
+          message: '请勿重复提交'
+        })
+        return false
+      }
+      this.loading = true
+      // this.LoadingDialogsUtil?.open(this?.uiContext as UIContext)
+      let url = getUrl('SaveShare')
+      let params: Record<string, number> = {
+        "time": data.time,
+        "group_id": data.group_id,
+        "status": data.share_status ? 1 : 0,
+        "is_allow_status": data.is_allow_status ? 1 : 0
+      }
+      let result = await HttpUtilsObj.request(url.url, { method: url.method, extraData: JSON.stringify(params) })
+      console.log('result',JSON.stringify(result))
+      this.loading = false
+      // this.LoadingDialogsUtil?.close()
+      return true
+    } catch (e) {
+      console.log('error',JSON.stringify(e))
+
+      this.loading = false
+      // this.LoadingDialogsUtil?.close()
+      return false
+    }
+  }
+}

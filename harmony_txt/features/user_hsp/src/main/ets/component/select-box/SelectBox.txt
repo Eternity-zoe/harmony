@@ -1,0 +1,43 @@
+import { Dict, FontColor, FontSize } from "utils_har"
+import List from "@ohos.util.List"
+import { LengthMetrics } from "@kit.ArkUI"
+
+@ComponentV2
+export struct SelectBox {
+  @Param @Require list: Array<Dict> = []
+  @Param value: number = this.list[0].value as number
+  @Event $value: (value: number) => void = (val: number) => {
+  }
+
+  build() {
+    Flex({
+      justifyContent: FlexAlign.Start,
+      wrap: FlexWrap.Wrap,
+      space: { main: LengthMetrics.vp(10), cross: LengthMetrics.vp(10) }
+    }) {
+      ForEach(this.list, (item: Dict) => {
+        Column() {
+          Text(item.label)
+            .fontSize(FontSize.SMALL)
+            .fontColor(this.value == item.value ? '#fff' : FontColor.THEME)
+        }
+        .onClick(e => {
+          this.$value(item.value as number)
+        })
+        .borderRadius(12)
+        .backgroundColor(this.value == item.value ? FontColor.THEME : '#fff')
+        .padding({
+          top: 10,
+          bottom: 10,
+          left: 15,
+          right: 15,
+        })
+        .border({
+          width: 1,
+          color: FontColor.THEME
+        })
+      }, (item: Dict) => item.value.toString())
+    }
+    .width('100%')
+  }
+}

@@ -1,0 +1,155 @@
+import { FontSize, GroupMemberType, isEmulator, NoYet, ScanUtil, SliderListV2 } from "utils_har"
+import { LengthMetrics, promptAction } from "@kit.ArkUI"
+import { GroupItem } from "../group-item/GroupItem"
+import { LoadingStatus } from "utils_har/src/main/ets/service/dict"
+import { GroupListModel } from "../../service/GroupList"
+import { emitter } from "@kit.BasicServicesKit"
+import { Context } from "@kit.AbilityKit"
+import { GroupJoin } from "../../service/GroupJoin"
+
+@ComponentV2
+export struct GroupList {
+  @Local isRefreshing: boolean = false
+  @Local status: LoadingStatus = LoadingStatus.MORE
+  @Local GroupModel: GroupListModel = new GroupListModel()
+
+  aboutToAppear(): void {
+    this.getList()
+    emitter.on('Refreshing', (eventData) => {
+      this.handleRefreshing()
+    });
+  }
+
+  aboutToDisappear(): void {
+    emitter.off('Refreshing')
+  }
+
+  async getList() {
+    this.status = LoadingStatus.LOADING
+    await this.GroupModel.getList()
+    this.status = this.GroupModel.status
+    if (this.isRefreshing) {
+      let timer = setTimeout(() => {
+        console.log('关闭下拉刷新')
+        this.isRefreshing = false
+        clearInterval(timer)
+        timer = 0
+      }, 400)
+    }
+  }
+
+  search() {
+    this.GroupModel.reset()
+    this.getList()
+  }
+
+  handleRefreshing() {
+    if (!this.isRefreshing) {
+      this.isRefreshing = true
+      this.search()
+    }
+
+  }
+
+  handleReachEnd() {
+    console.log('触底')
+    if (this.GroupModel.status == LoadingStatus.MORE) {
+      this.getList()
+
+    }
+  }
+
+  @Builder
+  BuilderItem() {
+    if (this.GroupModel.modeList.list.length > 0) {
+      LazyForEach(this.GroupModel.modeList, (item: GroupMemberType) => {
+        GroupItem({
+          info: item
+        })
+      }, (item: GroupMemberType) => item.key)
+    } else {
+      NoYet()
+    }
+
+  }
+
+  /**
+   * 加入群组
+   * @param group_id
+   */
+  async joinGroup(group_id: string) {
+    try {
+      let GroupJoinUtil = GroupJoin.getInstance()
+      let result = await GroupJoinUtil.join(group_id)
+      if (result) {
+        this.search()
+      }
+    } catch (e) {
+
+    }
+  }
+
+  build() {
+    Column() {
+      Flex({
+        justifyContent: FlexAlign.SpaceBetween,
+        alignItems: ItemAlign.Center,
+        space: { main: LengthMetrics.vp(10) }
+      }) {
+        // TextInput({
+        //   placeholder: '请输入群组名称'
+        // })
+        //   .enterKeyType(EnterKeyType.Search)
+        //   .onDragEnter(e => {
+        //     console.log('用户点击搜索')
+        //   })
+        SymbolGlyph($r('sys.symbol.magnifyingglass'))
+          .fontSize(FontSize.MODERATE)
+        SymbolGlyph($r('sys.symbol.line_viewfinder'))
+          .fontSize(FontSize.MODERATE)
+          .onClick(async e => {
+
+            let Emulator = await isEmulator()
+            if (Emulator) {
+              promptAction.showToast({
+                message: '扫码功能不支持在模拟器中查看，请在真机中预览',
+                alignment: Alignment.Center
+              })
+
+              // await this.joinGroup('1')
+            } else {
+              //真机预览
+              let ScanUtilObj = new ScanUtil()
+              let context = this.getUIContext().getHostContext() as Context
+              let group = await ScanUtilObj.open(context)
+              if(group){
+                await this.joinGroup(group)
+              }
+
+            }
+
+          })
+      }
+      .margin({ bottom: 10 })
+
+      SliderListV2({
+        isRefreshing: this.isRefreshing,
+        status: this.status,
+        handleRefreshing: () => {
+          this.handleRefreshing()
+        },
+        handleReachEnd: () => {
+          this.handleReachEnd()
+        },
+        builderItem: () => {
+          this.BuilderItem()
+        }
+      })
+    }
+    .padding({
+      bottom: 20
+    })
+    .width('100%')
+    .height('100%')
+  }
+}

@@ -1,0 +1,31 @@
+import { HMPopInfo, HMRouterMgr } from "@hadss/hmrouter"
+import { FontColor, FontSize, GroupRouter } from "utils_har"
+import { GroupList } from "../components/list/GroupList"
+import { emitter } from "@kit.BasicServicesKit"
+
+@ComponentV2
+export struct Group {
+  build() {
+    Stack({ alignContent: Alignment.BottomEnd }) {
+      GroupList()
+
+
+      Column() {
+        SymbolGlyph($r('sys.symbol.plus_square'))
+          .fontSize(FontSize.MASSIVE)
+          .fontColor([FontColor.THEME])
+          .onClick(e => {
+            HMRouterMgr.push({ pageUrl: GroupRouter.Add })
+          })
+
+
+      }
+    }
+    .padding({
+      left: 15,
+      right: 15,
+    })
+    .width('100%')
+    .height('100%')
+  }
+}

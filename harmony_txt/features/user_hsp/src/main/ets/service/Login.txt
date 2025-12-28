@@ -1,0 +1,67 @@
+import {
+  getAaid,
+  getUrl,
+  HttpUtilsObj,
+  LoadingDialogs,
+  LoginResponse,
+  PreferencesUtil,
+  UserInfo,
+  UserInfoInterface,
+  UserInfoResponse,
+  UserInfoType
+} from "utils_har"
+import { LoginData } from "../interface/User"
+import { promptAction, UIContext } from "@kit.ArkUI"
+
+@ObservedV2
+export class LoginModel {
+  @Trace public userName: string = 'ceshi2'
+  @Trace public passWord: string = '123'
+  private LoadingDialogsUtil: LoadingDialogs | null = null
+  private loading: boolean = false
+  uiContext: UIContext | null = null
+
+  constructor() {
+    this.LoadingDialogsUtil = new LoadingDialogs()
+    this.uiContext = new UIContext()
+    this.loading = false
+  }
+
+  async submit(): Promise<boolean> {
+    try {
+      if (this.loading) {
+        promptAction.showToast({
+          message: '请勿重复提交',
+          alignment: Alignment.Center
+        })
+        return false
+      }
+      const login = getUrl('LoginUrl')
+      const UserInfoUrl = getUrl('UserInfo')
+      this.LoadingDialogsUtil?.open(this?.uiContext as UIContext)
+      let data: LoginData = new LoginData(this.userName, this.passWord)
+      this.loading = true
+      //登录
+      let result =
+        await HttpUtilsObj.request<LoginResponse>(login.url, { method: login.method, extraData: JSON.stringify(data) })
+      if (result.data.access_token) {
+        //更新token
+        PreferencesUtil.setToken(JSON.stringify(result.data.access_token))
+      }
+      let userinfo = await UserInfo.getInstance()
+      //获取用户信息
+      let info = await HttpUtilsObj.request<UserInfoResponse>(UserInfoUrl.url, { method: UserInfoUrl.method, })
+      console.log('info',JSON.stringify(info))
+      //更新用户信息
+      userinfo.setUserInfo(new UserInfoType(info.data as UserInfoInterface))
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      return true
+    } catch (e) {
+      console.log('error',JSON.stringify(e))
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      return false
+    }
+  }
+}

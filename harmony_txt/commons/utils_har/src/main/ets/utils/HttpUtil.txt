@@ -1,0 +1,160 @@
+import { http } from "@kit.NetworkKit";
+import { BusinessError } from "@kit.BasicServicesKit";
+import { assign } from './common'
+import { promptAction, UIContext } from "@kit.ArkUI";
+import { getHttpUrl } from "../config";
+import { HMRouterMgr } from "@hadss/hmrouter";
+import { common } from "@kit.AbilityKit";
+import { PreferencesUtil } from "./PreferencesUtil";
+import { FontColor, UserInfo, UserRouter } from "../../../../Index";
+import { Base } from "../interface/interface";
+
+
+export interface logResponse<T> {
+  code: number
+  msg: string
+  message: string
+  data: T
+}
+
+
+export interface Result {
+  list: [],
+  data: [] | object | string | Record<string, string>,
+  user: object,
+  access_token: string,
+  refreshToken: string,
+  page: Page,
+  comment: object
+}
+
+export interface Page {
+  currPage: number,
+  list: [],
+  pageSize: number,
+  totalCount: number,
+  totalPage: number,
+}
+
+
+export class HttpUtils {
+  http: http.HttpRequest = http.createHttp()
+  baseUrl: string = getHttpUrl()
+  open: boolean = false
+  uiContent: UIContext = new UIContext()
+
+  constructor() {
+
+  }
+
+  async request<T extends Base<object>>(url: string, requestOption: http.HttpRequestOptions,
+    defaultUrl?: string): Promise<T> {
+    try {
+      let header: Record<string, string> = {
+        "content-type": 'application/json',
+      }
+
+      let token = PreferencesUtil.getToken() as string
+      if (token) {
+        header.Authorization = 'Bearer ' + token.replace(/"/g, '')
+      } else {
+        header.Authorization = 'Bearer ' + ''
+      }
+      if (requestOption.header) {
+        header = assign<string>(header, requestOption.header)
+      }
+      console.log('requestUrl',defaultUrl ? defaultUrl : (this.baseUrl+ url))
+      let data = await this.http.request(defaultUrl ? defaultUrl : (this.baseUrl+ url) , {
+        method: requestOption.method,
+        header,
+        extraData: requestOption.extraData,
+        expectDataType: http.HttpDataType.STRING
+      })
+      let result: T = JSON.parse(data.result as string)
+      if (result.code == 200) {
+        return Promise.resolve(result)
+      } else if (result.code == 510) {
+        if (!this.open) {
+          this.open = true
+          if (token) {
+            promptAction.showDialog({
+              title: '提示',
+              message: result.msg || '登录异常，重新登录',
+              buttons: [
+                { text: '重新登录', color: FontColor.THEME },
+                { 'text': '取消', color: FontColor.THEME }
+              ]
+
+            }, (error, data) => {
+              this.open = false
+              if (data.index == 0) {
+                toLogin()
+
+              }
+            })
+          } else {
+            promptAction.showDialog({
+              title: '提示',
+              message: result.msg || '登录异常，重新登录',
+              buttons: [
+                { text: '重新登录', color: FontColor.THEME },
+                { 'text': '取消', color: FontColor.THEME }
+
+              ]
+
+            }, (error, data) => {
+              this.open = false
+              if (data.index == 0) {
+                toLogin()
+
+              }
+            })
+          }
+        }
+        return Promise.reject({ code: result.code, message: result.msg })
+      } else {
+        console.log('error:' + JSON.stringify(result))
+        promptAction.showToast({
+          message: result.msg ||result.message || '请求异常',
+          duration: 1500,
+          alignment: Alignment.Center
+        })
+        return Promise.reject({ code: result.code, message: result.msg })
+      }
+    } catch (e) {
+      console.log('error', JSON.stringify(e))
+      if (!this.open) {
+        this.open = true
+        this.uiContent.showAlertDialog({
+          title: '提示',
+          message: e.msg || e.message || '接口异常，请求失败',
+          primaryButton: {
+            value: '确定',
+            action: () => {
+              this.open = false
+            }
+          },
+          secondaryButton: {
+            value: '取消',
+            action: () => {
+              this.open = false
+            }
+          },
+          backgroundColor: Color.White,
+          backgroundBlurStyle: BlurStyle.Thin,
+        })
+      }
+
+
+      return Promise.reject({ code: 500, message: '请求失败' })
+    }
+  }
+}
+
+
+const toLogin = () => {
+  PreferencesUtil.clear()
+  HMRouterMgr.push({ pageUrl: UserRouter.Login })
+}
+
+export const HttpUtilsObj = new HttpUtils()

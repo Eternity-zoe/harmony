@@ -1,0 +1,26 @@
+import { AAID } from '@kit.PushKit';
+import { promptAction } from '@kit.ArkUI';
+
+// 获取AAID
+export const getAaid = async (): Promise<string> => {
+  try {
+    let result = await AAID.getAAID()
+    console.log('获取AAID', result)
+    return result
+  } catch (e) {
+    promptAction.showToast({
+      message: '获取AAID失败'
+    })
+    return ''
+  }
+}
+
+// 删除AAID（慎用）
+export const delAaid = async () => {
+  try {
+    await AAID.deleteAAID()
+    return true
+  } catch (e) {
+    return false
+  }
+}

@@ -1,0 +1,112 @@
+import { http } from "@kit.NetworkKit"
+
+const base = 'api/v1'
+
+
+class UrlModel {
+  url: string
+  method: http.RequestMethod
+
+  constructor(url: string, method: http.RequestMethod) {
+    this.url = url
+    this.method = method
+  }
+}
+
+const UrlList: Map<string, UrlModel> = new Map()
+//登录
+UrlList.set('LoginUrl', new UrlModel((base + '/user/login'), http.RequestMethod.POST))
+//用户信息
+UrlList.set('UserInfo', new UrlModel((base + '/user/userInfo'), http.RequestMethod.GET))
+//解绑设备
+UrlList.set('UnBindDevice', new UrlModel((base + '/user/unBind'), http.RequestMethod.POST))
+//绑定设备
+UrlList.set('BindDevice', new UrlModel((base + '/user/bind'), http.RequestMethod.POST))
+//群组列表
+UrlList.set('GroupList', new UrlModel((base + '/group/list'), http.RequestMethod.GET))
+//添加群组
+UrlList.set('GroupAdd', new UrlModel((base + '/group/create'), http.RequestMethod.POST))
+//删除群组
+UrlList.set('GroupDelete', new UrlModel((base + '/group/del'), http.RequestMethod.DELETE))
+//加入群组
+UrlList.set('GroupJoin', new UrlModel((base + '/group/join'), http.RequestMethod.POST))
+//群组详情
+UrlList.set('GroupDetail', new UrlModel((base + '/group/detail'), http.RequestMethod.GET))
+//成员类表
+UrlList.set('GroupMemberList', new UrlModel((base + '/groupMember/list'), http.RequestMethod.GET))
+//获取成员角色
+UrlList.set('GroupMemberUserRole', new UrlModel((base + '/groupMember/getUserRole'), http.RequestMethod.GET))
+//获取成员角色
+UrlList.set('GetMemberDetail', new UrlModel((base + '/groupMember/getMember'), http.RequestMethod.GET))
+//编辑角色
+UrlList.set('GroupSetMemberRole', new UrlModel((base + '/groupMember/editRoles'), http.RequestMethod.PUT))
+//踢出成员
+UrlList.set('GroupMemberKickOut', new UrlModel((base + '/groupMember/kickOut'), http.RequestMethod.PUT))
+//退出群组
+UrlList.set('GroupMemberOut', new UrlModel((base + '/groupMember/out'), http.RequestMethod.PUT))
+//获取用户权限
+UrlList.set('getUserSetting', new UrlModel((base + '/groupMember/getUserSetting'), http.RequestMethod.GET))
+//设置共享状态
+UrlList.set('saveSetting', new UrlModel((base + '/groupMember/saveSetting'), http.RequestMethod.POST))
+//设置共享
+UrlList.set('startShare', new UrlModel((base + '/groupMember/startShare'), http.RequestMethod.POST))
+//批量设置过期状态
+UrlList.set('setTimeout', new UrlModel((base + '/groupMember/setTimeout'), http.RequestMethod.POST))
+//修改用户信息
+UrlList.set('editUserInfo', new UrlModel((base + '/user/editUserInfo'), http.RequestMethod.POST))
+//上传图片
+UrlList.set('upload', new UrlModel((base + '/user/upload'), http.RequestMethod.POST))
+//更新用户头像
+UrlList.set('updateUserPortrait', new UrlModel((base + '/user/updateUserPortrait'), http.RequestMethod.POST))
+//强制绑定设备
+UrlList.set('resetBind', new UrlModel((base + '/device/reset'), http.RequestMethod.POST))
+//修改共享设置
+UrlList.set('SaveShare', new UrlModel((base + '/share/saveShare'), http.RequestMethod.POST))
+//共享位置
+UrlList.set('SaveLocation', new UrlModel((base + '/share/saveLocation'), http.RequestMethod.POST))
+//获取指定群组安全区域
+UrlList.set('getSafetyZone', new UrlModel((base + '/group/getSafetyZone'), http.RequestMethod.GET))
+//获取指定群组安全区域
+UrlList.set('editSafetyZone', new UrlModel((base + '/group/editSafetyZone'), http.RequestMethod.POST))
+//编辑标点
+UrlList.set('editPoint', new UrlModel((base + '/group/editPoint'), http.RequestMethod.POST))
+//标点列表
+UrlList.set('getPointList', new UrlModel((base + '/group/getPointList'), http.RequestMethod.GET))
+//删除标点
+UrlList.set('delPoint', new UrlModel((base + '/group/delPoint'), http.RequestMethod.POST))
+//标点详情
+UrlList.set('getPointInfo', new UrlModel((base + '/group/getPointInfo'), http.RequestMethod.GET))
+//群组通知列表
+UrlList.set('getGroupList', new UrlModel((base + '/notice/getGroupList'), http.RequestMethod.GET))
+//通知列表
+UrlList.set('getAllGroupList', new UrlModel((base + '/notice/getAllGroupList'), http.RequestMethod.GET))
+//通知
+UrlList.set('getMyGroupList', new UrlModel((base + '/notice/getMyGroupList'), http.RequestMethod.GET))
+//删除通知
+UrlList.set('delNoitce', new UrlModel((base + '/notice/delNoitce'), http.RequestMethod.POST))
+//获取某个成员的通知
+UrlList.set('getUserGroupList', new UrlModel((base + '/notice/getUserGroupList'), http.RequestMethod.GET))
+//获取用户轨迹
+UrlList.set('getUserLocation', new UrlModel((base + '/location/getUserLocation'), http.RequestMethod.GET))
+//导出kml
+UrlList.set('ExportKml', new UrlModel((base + '/location/export/kml'), http.RequestMethod.POST))
+//导出gpx
+UrlList.set('ExportGpx', new UrlModel((base + '/location/export/gpx'), http.RequestMethod.POST))
+//获取我的全部群组
+UrlList.set('allGruop', new UrlModel((base + '/groupMember/allGruop'), http.RequestMethod.GET))
+//获取我进行共享中的群组
+UrlList.set('getMyshareGroup', new UrlModel((base + '/share/getMyshareGroup'), http.RequestMethod.GET))
+//获取自定义标点详情
+UrlList.set('getPointInfo', new UrlModel((base + '/group/getPointInfo'), http.RequestMethod.GET))
+//发起sos
+UrlList.set('addSos', new UrlModel((base + '/share/addSos'), http.RequestMethod.POST))
+
+
+export const getUrl = (name: string) => {
+  let url = UrlList.get(name)
+  if (url == undefined) {
+    return new UrlModel('', http.RequestMethod.GET)
+  } else {
+    return url
+  }
+}

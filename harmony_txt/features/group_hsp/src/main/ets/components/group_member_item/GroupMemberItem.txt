@@ -1,0 +1,195 @@
+import { LengthMetrics, promptAction } from "@kit.ArkUI"
+import { FontColor, getUrl, GroupMemberType, GroupRouter, HttpUtilsObj, RolesType, WifiType } from "utils_har"
+import { GroupEditRole } from "../../service/GroupEditRole"
+import { emitter } from "@kit.BasicServicesKit"
+import { GroupKickOut } from "../../service/GroupKickOut"
+import { GroupMemberOut } from "../../service/GroupoMemberOut"
+import { HMRouterMgr } from "@hadss/hmrouter"
+import { text } from "@kit.ArkGraphics2D"
+
+@ComponentV2
+export struct GroupMemberItem {
+  @Param @Require info: GroupMemberType
+  @Param @Require groupId: number
+  @Param @Require userId: number
+  //是否有可以被踢出
+  @Local showOut: boolean = false
+  //是否可以改为管理员
+  @Local showAmin: boolean = false
+  //是否可以改为成员
+  @Local member: boolean = false
+  @Local loading: boolean = false
+  @Local out: boolean = false
+  @Consumer('role') role: string = ''
+
+  aboutToAppear(): void {
+    //this.role
+    if (this.info.role == RolesType.getFounder().value) {
+      //创建人
+      this.showOut = false
+      this.showAmin = false
+      this.member = false
+    } else {
+      console.log('this.role', this.role)
+      if (this.role == RolesType.getAdmin().value || this.role == RolesType.getFounder().value) {
+        //修改角色
+        if (this.info.role != RolesType.getAdmin().value) {
+          this.showAmin = true
+          this.member = false
+        } else {
+          this.member = true
+          this.showAmin = false
+        }
+        console.log('this.info.role', this.info.role)
+        //踢出
+        if (this.info.role == RolesType.getAdmin().value) {
+          this.showOut = false
+        } else {
+          this.showOut = true
+        }
+      }
+
+      if (this.userId == this.info.user?.id) {
+        this.out = true
+      }
+
+    }
+    console.log('showOut', this.showOut)
+
+  }
+
+  build() {
+    Column() {
+      Flex({ justifyContent: FlexAlign.Start, alignItems: ItemAlign.Center, space: { main: LengthMetrics.vp(10) } }) {
+        Image(this.info.user?.portrait || $r('app.media.default'))
+          .borderRadius(80)
+          .width(80)
+          .height(80)
+        Column() {
+          Flex({
+            justifyContent: FlexAlign.Start,
+            alignItems: ItemAlign.Center,
+            space: { main: LengthMetrics.vp(10) }
+          }) {
+            Text(this.info.user?.username)
+            Text(RolesType.getLabelByValue(this.info.role))
+            if (this.info.share_status == 1) {
+              if (this.info.status == 1) {
+                Text('在线')
+                  .fontColor(FontColor.THEME_GREEN)
+              } else {
+                Text('失联')
+                  .fontColor(FontColor.THEME_RED)
+              }
+            }
+          }
+
+          Flex({
+            justifyContent: FlexAlign.Start,
+            alignItems: ItemAlign.Center,
+            space: { main: LengthMetrics.vp(4) }
+          }) {
+            Text('电量：')
+            Text(this.info.user?.device?.battery.toString())
+          }
+
+          Flex({
+            justifyContent: FlexAlign.Start,
+            alignItems: ItemAlign.Center,
+            space: { main: LengthMetrics.vp(4) }
+          }) {
+            Text('wifi：')
+            Text(WifiType.getLabelByValue(this.info.user?.device?.signal_status as number))
+          }
+
+          Flex({
+            justifyContent: FlexAlign.Start,
+            alignItems: ItemAlign.Center,
+            space: { main: LengthMetrics.vp(10) }
+          }) {
+            Text("最近")
+            Text(this.info.user?.device?.last_active_time_desc)
+          }
+
+          Flex({ justifyContent: FlexAlign.Start, space: { main: LengthMetrics.vp(10) } }) {
+            if (this.showOut) {
+              Button('踢出').onClick(async e => {
+                let GroupKickOutUtil = GroupKickOut.getInstance()
+                let result = await GroupKickOutUtil.editKickOut(this.groupId, this.info.user?.id as number,
+                  RolesType.getAdmin().value as string)
+                if (result) {
+                  emitter.emit('refreshingGroupMemberList')
+                }
+
+              })
+            }
+            if (this.showAmin) {
+              Button('授权为管理员')
+                .onClick(async e => {
+                  let GroupEditRoleUtil = GroupEditRole.getInstance()
+
+                  let result = await GroupEditRoleUtil.editRoles(this.groupId, this.info.user?.id as number,
+                    RolesType.getAdmin().value as string)
+                  if (result) {
+                    emitter.emit('refreshingGroupMemberList')
+                  }
+
+
+                })
+
+            }
+            if (this.member) {
+              Button('授权为成员')
+                .onClick(async e => {
+                  let GroupEditRoleUtil = GroupEditRole.getInstance()
+
+                  let result = await GroupEditRoleUtil.editRoles(this.groupId, this.info.user?.id as number,
+                    RolesType.getMember().value as string)
+                  if (result) {
+                    emitter.emit('refreshingGroupMemberList')
+                  }
+
+                })
+            }
+
+            if (this.out) {
+              Button("退出").onClick(async e => {
+                let isAllow = await promptAction.showDialog({
+                  title: '提示',
+                  message: '确定退出群组吗',
+                  buttons: [
+                    { text: '不退出', color: FontColor.GRAY },
+                    { text: '退出', color: FontColor.THEME },
+                  ]
+                })
+                if (isAllow.index == 1) {
+                  let GroupMemberOutUtil = GroupMemberOut.getInstance()
+                  let result = await GroupMemberOutUtil.out(this.groupId, this.info.user?.id as number,
+                    RolesType.getMember().value as string)
+                  if (result) {
+                    emitter.emit('refreshingGroupMemberList')
+                    emitter.emit('Refreshing')
+                    HMRouterMgr.pop({}, 1)
+                  }
+                }
+
+              })
+            }
+          }
+
+        }
+        .layoutWeight(1)
+      }
+    }
+    .onClick(e => {
+      HMRouterMgr.push({ pageUrl: GroupRouter.MemberDetail, param: { memberId: this.info.user?.id, groupId: this.groupId } })
+    })
+    .border({
+      width: { bottom: 1 },
+      color: { bottom: FontColor.GRAY1 }
+    })
+    .padding(15)
+    .borderRadius(12)
+    .backgroundColor('#fff')
+  }
+}

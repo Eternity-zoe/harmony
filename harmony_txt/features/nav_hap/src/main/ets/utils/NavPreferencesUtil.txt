@@ -1,0 +1,64 @@
+// PreferencesUtil.ts
+import { preferences } from '@kit.ArkData';
+import { PersistenceV2 } from '@ohos.arkui.StateManagement';
+import { WordMap } from 'permissions_har';
+import { PointInterface } from '../interface';
+
+interface Location {
+  cityId: string,
+  cityName: string,
+  lat: number,
+  lng: number,
+}
+
+export class NavPreferencesUtil {
+  static context: Context | null = null
+  static instance: NavPreferencesUtil;
+  static preference?: preferences.Preferences;
+
+  private constructor(context: Context) {
+    NavPreferencesUtil.preference = preferences.getPreferencesSync(context, { name: 'nav_user' });
+  }
+
+  public static getInstance(context: Context): NavPreferencesUtil {
+    if (!NavPreferencesUtil.instance) {
+      NavPreferencesUtil.instance = new NavPreferencesUtil(context);
+    }
+    return NavPreferencesUtil.instance
+  }
+
+
+  setAbilityParams(params: Record<string, string>) {
+    console.log('保存')
+    try {
+      if (params.start && params.end) {
+        let abilityParams: Record<string, Location> = {
+          "start": JSON.parse(params.start),
+          'end': JSON.parse(params.end)
+        }
+        NavPreferencesUtil.preference?.putSync('navAbilityParams', JSON.stringify(abilityParams));
+        NavPreferencesUtil.preference?.flushSync(); // 立即持久化
+      }
+
+    } catch (e) {
+      console.log('error', JSON.stringify(e))
+    }
+  }
+
+  getAbilityParams(): null | PointInterface {
+    let params = NavPreferencesUtil.preference?.getSync('navAbilityParams', '') as string;
+    if (params) {
+      return JSON.parse(params)
+    } else {
+      return null
+    }
+  }
+
+  clearAbilityParams() {
+    console.log('清空navAbilityParams')
+    NavPreferencesUtil.preference?.putSync('navAbilityParams', "");
+    NavPreferencesUtil.preference?.flushSync(); // 立即持久化
+  }
+}
+
+

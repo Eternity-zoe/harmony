@@ -1,0 +1,221 @@
+// PreferencesUtil.ts
+import { preferences } from '@kit.ArkData';
+import { editSettingPer } from '../interface/interface';
+import { PersistenceV2 } from '@ohos.arkui.StateManagement';
+import { Base, compareDates, getUrl, HttpUtilsObj, UserInfo } from '../../../../Index';
+import { WordMap } from 'permissions_har';
+
+interface Location {
+  cityId: string,
+  cityName: string,
+  lat: number,
+  lng: number,
+}
+
+export class PreferencesUtil {
+  static instance: PreferencesUtil;
+  static preference?: preferences.Preferences;
+
+  public static getInstance(context: Context, text: string = ''): void {
+    if (!PreferencesUtil.instance) {
+      PreferencesUtil.instance = new PreferencesUtil();
+      PreferencesUtil.preference = preferences.getPreferencesSync(context, { name: 'user' + text });
+    }
+  }
+
+  // 数据存取方法
+  static getValue(key: string, defaultValue: preferences.ValueType) {
+    return PreferencesUtil.preference?.getSync(key, defaultValue);
+  }
+
+  static setValue(key: string, value: preferences.ValueType) {
+    PreferencesUtil.preference?.putSync(key, value);
+    PreferencesUtil.preference?.flushSync(); // 立即持久化
+  }
+
+
+  static getToken() {
+    return PreferencesUtil.preference?.getSync('token', '');
+  }
+
+  static getRefreshToken() {
+    return PreferencesUtil.preference?.getSync('refreshToken', '');
+  }
+
+  static getUser() {
+    return PreferencesUtil.preference?.getSync('userInfo', '');
+  }
+
+  static clear() {
+    PreferencesUtil.preference?.putSync('token', '');
+    PreferencesUtil.preference?.putSync('userInfo', '');
+    PreferencesUtil.preference?.flushSync(); // 立即持久化
+  }
+
+  static setToken(value: preferences.ValueType) {
+    PreferencesUtil.preference?.putSync('token', value);
+    PreferencesUtil.preference?.flushSync(); // 立即持久化
+  }
+
+  static setRefreshToken(value: preferences.ValueType) {
+    PreferencesUtil.preference?.putSync('refreshToken', value);
+    PreferencesUtil.preference?.flushSync(); // 立即持久化
+  }
+
+  static setUser(value: preferences.ValueType) {
+    PreferencesUtil.preference?.putSync('userInfo', value);
+    PreferencesUtil.preference?.flushSync(); // 立即持久化
+  }
+
+
+  static async setUserShare(value: editSettingPer) {
+    let setting = await PreferencesUtil.getUserShare()
+    let data: Array<editSettingPer> = []
+
+    if (setting && setting.length > 0) {
+      data = [...setting]
+    }
+    if (data.length > 0) {
+      data = data.filter(v => v.userId != value.userId || v.group_id != value.group_id)
+    }
+    data.push(value)
+    PreferencesUtil.preference?.putSync('shareSetting', JSON.stringify(data));
+    PreferencesUtil.preference?.flushSync(); // 立即持久化
+  }
+
+  /**
+   * 清空点前用户的共享记录
+   * @param userId
+   */
+  static async clearUserShare(userId: number): Promise<boolean> {
+    let setting = PreferencesUtil.preference?.getSync('shareSetting', '') as string;
+    if (setting) {
+      let arr: Array<editSettingPer> = JSON.parse(setting)
+      arr = arr.filter(v => v.userId != userId)
+      PreferencesUtil.preference?.putSync('shareSetting', JSON.stringify(arr));
+      PreferencesUtil.preference?.flushSync(); // 立即持久化
+      return true
+    } else {
+      return true
+    }
+  }
+
+  /**
+   * 获取本设备上所有用户的共享记录
+   * @returns
+   */
+  static async getUserShare(): Promise<Array<editSettingPer>> {
+    let setting = PreferencesUtil.preference?.getSync('shareSetting', '') as string;
+    if (setting) {
+      let arr: Array<editSettingPer> = JSON.parse(setting)
+      let userInfoUtil = await UserInfo.getInstance()
+      let userId = userInfoUtil.getUserId()
+      if (userId == undefined) {
+        return []
+      } else {
+        return await CheckTime(arr, userId)
+      }
+    } else {
+      return []
+    }
+  }
+
+  /**
+   * 获取本设备上当前用户的共享记录
+   * @returns
+   */
+  static async getCurrentUserShare(userId: number): Promise<Array<editSettingPer>> {
+    let setting = PreferencesUtil.preference?.getSync('shareSetting', '') as string;
+    if (setting) {
+      let arr: Array<editSettingPer> = JSON.parse(setting)
+      arr = arr.filter(v => v.userId == userId)
+      if (userId == undefined) {
+        return []
+      } else {
+        if (arr.length > 0) {
+          return await CheckTime(arr, userId)
+        } else {
+          return []
+        }
+      }
+    } else {
+      return []
+    }
+  }
+
+  static async removeUserShare(userId: number, groupId: number): Promise<boolean> {
+    //删除共享缓存
+    try {
+      let setting = await PreferencesUtil.getUserShare()
+      if (setting && setting.length) {
+        setting = setting.filter(v => v.userId != userId && v.group_id != groupId)
+
+        PreferencesUtil.preference?.putSync('shareSetting', JSON.stringify(setting));
+        PreferencesUtil.preference?.flushSync(); // 立即持久化
+      }
+      return true
+    } catch (e) {
+      return false
+    }
+
+  }
+
+
+  static setCityInfo(lng: number, lat: number, info: WordMap) {
+    let cityInfo: Record<string, string | number | WordMap> = {
+      "lng": lng,
+      "lat": lat,
+      "info": info
+    }
+    PreferencesUtil.preference?.putSync('cityInfo', JSON.stringify(cityInfo));
+    PreferencesUtil.preference?.flushSync(); // 立即持久化
+  }
+
+  static getCityInfo(): Record<string, string | WordMap | number> | null {
+    let city = PreferencesUtil.preference?.getSync('cityInfo', '') as string;
+    if (city) {
+      return JSON.parse(city)
+    } else {
+      return null
+    }
+  }
+
+  static removeCityInfo() {
+    PreferencesUtil.preference?.putSync('cityInfo', "");
+    PreferencesUtil.preference?.flushSync(); // 立即持久化
+  }
+
+
+
+  static getLocation(): Location {
+    let location = PreferencesUtil.preference?.getSync('userLocation', '') as string;
+    if (location) {
+      return JSON.parse(location)
+    } else {
+      let arr: Location = {
+        cityId: '',
+        cityName: '',
+        lat: 0,
+        lng: 0,
+      }
+      return arr
+    }
+  }
+}
+
+
+async function CheckTime(arr: Array<editSettingPer>, userId: number): Promise<Array<editSettingPer>> {
+  let my = arr.filter(v => v.userId == userId)
+  let outList = my.filter(v => compareDates(new Date(), new Date(v.endTime)) == 1)
+  if (outList.length > 0) {
+    let ids = outList.map(v => v.id)
+    let list = arr.filter(v => !ids.includes(v.id)) || []
+    if (list.length > 0) {
+      return list
+    } else {
+      return []
+    }
+  } else {
+    return arr
+  }
+}

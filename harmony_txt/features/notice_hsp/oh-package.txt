@@ -1,0 +1,13 @@
+{
+  "name": "notice_hsp",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "Index.ets",
+  "author": "",
+  "license": "Apache-2.0",
+  "packageType": "InterfaceHar",
+  "dependencies": {
+    "permissions_har": "file:../../commons/permissions_har",
+    "utils_har": "file:../../commons/utils_har",
+  }
+}

@@ -1,0 +1,137 @@
+import { HMRouterMgr } from "@hadss/hmrouter"
+import { FontColor, FontSize, GroupInterface, GroupTypeModel, } from "utils_har"
+
+@ComponentV2
+export struct GroupInfo {
+  @Param @Require info: GroupTypeModel = new GroupTypeModel({} as GroupInterface)
+
+  build() {
+    Column() {
+      Flex({ justifyContent: FlexAlign.End }) {
+        Text('关闭')
+          .TextInput()
+          .onClick(e => {
+            HMRouterMgr.pop()
+          })
+      }
+      .margin({ bottom: 20 })
+
+      Scroll() {
+        Column() {
+          Flex() {
+
+            Column(){
+              Image(this.info.cover)
+                .width('100%')
+            }
+            .margin({bottom:10})
+
+            Column() {
+              Text("群组名称：")
+                .TextLabel()
+            }
+
+            Column() {
+              Text(this.info.group_name)
+                .TextInput()
+            }
+            .alignItems(HorizontalAlign.Start)
+            .layoutWeight(1)
+          }
+
+          Flex() {
+            Column() {
+              Text("群组描述：")
+                .TextLabel()
+            }
+
+            Column() {
+              Text(this.info.group_desc)
+                .TextInput()
+            }
+            .alignItems(HorizontalAlign.Start)
+            .layoutWeight(1)
+
+          }
+
+          if (this.info.group_type) {
+            Flex() {
+              Column() {
+                Text("群组类型：")
+                  .TextLabel()
+              }
+
+              Column() {
+                Text(this.info.group_type.toString())
+                  .TextInput()
+              }
+              .alignItems(HorizontalAlign.Start)
+              .layoutWeight(1)
+
+            }
+          }
+
+
+          Flex() {
+            Column() {
+              Text("创建人：")
+                .TextLabel()
+            }
+
+            Column() {
+              Text(this.info.create_id + '')
+                .TextInput()
+            }
+            .alignItems(HorizontalAlign.Start)
+            .layoutWeight(1)
+
+          }
+
+          if (this.info.code) {
+            Flex({ justifyContent: FlexAlign.Center }) {
+              Image(this.info.code)
+                .width(100)
+                .height(100)
+            }
+
+            Flex({ justifyContent: FlexAlign.Center }) {
+              Text("扫描二维码邀请用户")
+                .TextInput()
+            }
+          } else {
+            Flex({ justifyContent: FlexAlign.Center }) {
+              Image($r('app.media.no_group_code'))
+                .width(100)
+                .height(100)
+            }
+
+            Flex({ justifyContent: FlexAlign.Center }) {
+              Text("暂无二维码")
+                .TextInput()
+            }
+          }
+        }
+        .width('100%')
+      }
+      .align(Alignment.TopStart)
+    }
+    .padding({ bottom: 20 })
+  }
+}
+
+
+@Extend(Text)
+function TextLabel() {
+  .borderRadius('50%')
+  .fontSize(FontSize.SMALL)
+  .fontColor(FontColor.BLACK)
+  .width(100)
+}
+
+
+@Extend(Text)
+function TextInput() {
+  .borderRadius('50%')
+  .fontSize(FontSize.SMALL)
+  .fontColor(FontColor.THEME)
+}

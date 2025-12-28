@@ -1,0 +1,62 @@
+import { FontColor, getUrl, HttpUtilsObj, JoinGroup, LoadingDialogs, RolesType, UserInfo } from "utils_har"
+import { promptAction, UIContext } from "@kit.ArkUI"
+import json from "@ohos.util.json"
+import { JSON } from "@kit.ArkTS"
+
+export class GroupJoin {
+  private loading: boolean = false
+  static instance: GroupJoin
+  private LoadingDialogsUtil: LoadingDialogs | null = null
+  private uiContext: UIContext | null = null
+
+  private constructor() {
+    this.LoadingDialogsUtil = new LoadingDialogs()
+    this.uiContext = new UIContext()
+    this.loading = false
+  }
+
+
+  static getInstance(): GroupJoin {
+    if (!GroupJoin.instance) {
+      GroupJoin.instance = new GroupJoin()
+    }
+    return GroupJoin.instance
+  }
+
+  public async join(group_id: string): Promise<boolean> {
+    try {
+      if (this.loading) {
+        promptAction.showToast({
+          message: '请勿重复提交'
+        })
+        return false
+      }
+      let isAllow = await promptAction.showDialog({
+        title: '提示',
+        message: '是否公开设备电量、网络状态，仅管理员可见',
+        buttons: [
+          { text: '不公开', color: FontColor.GRAY },
+          { text: '公开', color: FontColor.THEME },
+        ]
+      })
+      let userInfoUtil = await UserInfo.getInstance()
+      let deviceId = userInfoUtil.getDevice()?.device_sn
+      console.log('userInfoUtil.getDevice()', JSON.stringify(userInfoUtil.getDevice()))
+      this.loading = true
+      this.LoadingDialogsUtil?.open(this?.uiContext as UIContext)
+      let url = getUrl('GroupJoin')
+      let params: JoinGroup =
+        new JoinGroup(group_id, isAllow.index, RolesType.getMember().value as string, userInfoUtil.getDevice()?.id as number )
+      let result = await HttpUtilsObj.request(url.url, { method: url.method, extraData: JSON.stringify(params) })
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      console.log('result', result)
+      return true
+    } catch (e) {
+      console.error('error', JSON.stringify(e))
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      return false
+    }
+  }
+}

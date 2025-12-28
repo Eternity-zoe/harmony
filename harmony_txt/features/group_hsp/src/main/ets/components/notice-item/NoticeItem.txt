@@ -1,0 +1,71 @@
+import { FontColor, FontSize, formatDates, noticeType, NoticeTypeDict } from "utils_har"
+import { LengthMetrics } from "@kit.ArkUI"
+
+@ComponentV2
+export struct NoticeItem {
+  @Param @Require item: noticeType
+
+  build() {
+    Flex({
+      justifyContent: FlexAlign.SpaceBetween,
+      alignItems: ItemAlign.Start,
+      space: { main: LengthMetrics.vp(10) }
+    }) {
+      Image(NoticeTypeDict.getLabelByItem(this.item.type)?.icon || $r('app.media.notice_icon_address'))
+        .width(20)
+        .height(20)
+      Column() {
+        Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
+          Text('')
+            .fontSize(FontSize.TINY)
+            .fontColor(FontColor.BLACK)
+          Text(formatDates(new Date(this.item.create_time), 'yyyy-MM-dd hh:mm:ss'))
+            .fontSize(FontSize.TINY)
+            .fontColor(FontColor.GRAY)
+        }
+
+        Row() {
+          Text(this.item.title)
+            .textAlign(TextAlign.Start)
+            .margin({ top: 10 })
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .maxFontSize(2)
+            .fontSize(FontSize.SMALL)
+            .fontColor(FontColor.BLACK)
+        }
+        .justifyContent(FlexAlign.Start)
+        .width('100%')
+
+        Row() {
+          Text(this.item.content)
+            .textAlign(TextAlign.Start)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .maxLines(2)
+            .margin({ top: 10 })
+            .fontSize(FontSize.TINY)
+            .fontColor(FontColor.BLACK)
+        }
+        .justifyContent(FlexAlign.Start)
+        .width('100%')
+
+
+        Flex({ justifyContent: FlexAlign.Start, alignItems: ItemAlign.Center, space: { main: LengthMetrics.vp(4) } }) {
+          Image(this.item.user.portrait || $r('app.media.default'))
+            .borderRadius(30)
+            .width(30)
+            .height(30)
+          Text(this.item.user.username)
+            .fontSize(FontSize.TINY)
+            .fontColor(FontColor.GRAY)
+        }
+        .margin({ top: 10 })
+
+      }
+      .layoutWeight(1)
+    }
+    .margin({ top: 10 })
+    .backgroundColor('#fff')
+    .padding(15)
+    .borderRadius(12)
+  }
+}

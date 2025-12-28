@@ -1,0 +1,50 @@
+import { WxceedingWarning, } from "./WxceedingWarning";
+import { UIContext } from "@kit.ArkUI";
+import { SOSWaringType, WxceedingWarningInterface } from "../../interface/interface";
+import { ApproachingWarning } from "./ApproachingWarning";
+import { SOSWarning } from "./SOS";
+
+export class PopupWarning {
+  static WxceedingWarningUtil: WxceedingWarning = new WxceedingWarning()
+  static ApproachingWarningUtil: ApproachingWarning = new ApproachingWarning()
+  static SOSWarningUtil: SOSWarning = new SOSWarning()
+
+  /**
+   * 打开拉开安全区域弹窗
+   */
+  static openWxeedingWarning(content: string) {
+    let data: WxceedingWarningInterface = JSON.parse(content)
+    let uiContext = new UIContext()
+    PopupWarning.WxceedingWarningUtil.open(uiContext, data)
+  }
+
+  static closeWxeedingWarning() {
+    PopupWarning.WxceedingWarningUtil.close()
+  }
+
+  /**
+   * 打开靠近安全区边界
+   */
+  static openApproachingWarning(content: string) {
+    let data: WxceedingWarningInterface = JSON.parse(content)
+    let uiContext = new UIContext()
+    PopupWarning.ApproachingWarningUtil.open(uiContext, data)
+  }
+
+  static closeApproachingWarning() {
+    PopupWarning.ApproachingWarningUtil.close()
+  }
+
+  /**
+   * 打开靠近安全区边界
+   */
+  static openSOSWarning(content: string) {
+    let data: SOSWaringType = JSON.parse(content)
+    let uiContext = new UIContext()
+    PopupWarning.SOSWarningUtil.open(uiContext, data)
+  }
+
+  static closeOSWarning() {
+    PopupWarning.SOSWarningUtil.close()
+  }
+}

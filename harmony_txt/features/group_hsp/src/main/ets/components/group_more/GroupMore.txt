@@ -1,0 +1,120 @@
+import { Base, FontColor, FontSize, getUrl, GroupRouter, HttpUtilsObj, UserInfo } from "utils_har"
+import { LengthMetrics, promptAction } from "@kit.ArkUI"
+import { GroupDelete } from "../../service/GroupDelete"
+import { HMPopInfo, HMRouterMgr } from "@hadss/hmrouter"
+import { emitter } from "@kit.BasicServicesKit"
+import { GroupDetailComponentType } from "../../service/GroupInfo"
+import { LocationParams } from "map_hsp"
+import { GroupSafetyZone } from "../../service/GroupSafetyZone"
+import { ShowToast } from "utils_har/src/main/ets/components/PromptActionClass"
+
+@ComponentV2
+export struct GroupMore {
+  @Local userId: number = 0
+  @Local role: string = ''
+  @Local private groupId: number = 0
+
+  aboutToAppear(): void {
+    let params = HMRouterMgr.getCurrentParam() as Record<string, number>
+    this.groupId = params.id
+
+    this.getUserRole()
+
+  }
+
+  /**
+   * 获取当前用户的角色
+   */
+  async getUserRole() {
+    try {
+      let detailUrl = getUrl('GroupMemberUserRole')
+      let userInfoUtil = await UserInfo.getInstance()
+      this.userId = userInfoUtil.getUserId() as number
+      let result =
+        await HttpUtilsObj.request<Base<Record<string, string>>>(`${detailUrl.url}?group_id=${this.groupId}`,
+          { method: detailUrl.method, })
+      this.role = result.data.role
+    } catch (e) {
+    }
+  }
+
+  build() {
+    Column() {
+      Flex({ justifyContent: FlexAlign.End }) {
+        Text("关闭")
+          .fontSize(FontSize.TINY)
+          .fontColor(FontColor.GRAY)
+          .onClick(e => {
+            HMRouterMgr.pop()
+          })
+      }
+
+
+      Flex({
+        justifyContent: FlexAlign.Start,
+        wrap: FlexWrap.Wrap,
+        space: { main: LengthMetrics.vp(10), cross: LengthMetrics.vp(10) }
+      }) {
+
+        if (this.role == 'founder' || this.role == 'admin') {
+          Button("删除群组").onClick(async (event: ClickEvent) => {
+            let result = await promptAction.showDialog({
+              title: "提示",
+              message: '确定删除吗？',
+              buttons: [
+                { text: '取消', color: FontColor.GRAY },
+                { 'text': '删除', color: FontColor.THEME }
+              ]
+            })
+            if (result.index == 1) {
+              let GroupDeleteUtil = GroupDelete.getInstance()
+              let res = await GroupDeleteUtil.delete(this.groupId)
+              if (res) {
+                emitter.emit('Refreshing')
+                HMRouterMgr.pop(
+                  {},
+                  1  // 跳过层级数=目标页面与当前页面的层级差
+                )
+              }
+            }
+          })
+
+          Button("设置安全区域").onClick((event: ClickEvent) => {
+            HMRouterMgr.push({
+              pageUrl: GroupRouter.MapSafetyZone,
+              param: { groupId: this.groupId }
+            }, {
+              onResult: async (result: HMPopInfo) => {
+                let data: LocationParams = result.result as LocationParams
+                let GroupSafetyZoneUtil = GroupSafetyZone.getInstance()
+                let res = await GroupSafetyZoneUtil.entry(this.groupId, data.type, data.scope, data.location)
+                if (res) {
+                  ShowToast("修改成功")
+                } else {
+                  ShowToast("修改失败")
+                }
+              }
+            })
+          })
+
+
+          Button("添加标点")
+            .onClick(e => {
+              HMRouterMgr.push({ pageUrl: GroupRouter.CustomPoint, param: { groupId: this.groupId } })
+            })
+
+        }
+
+
+        Button("共享设置").onClick((event: ClickEvent) => {
+          HMRouterMgr.push({
+            pageUrl: GroupRouter.Info,
+            param: { type: GroupDetailComponentType.SHARE, id: this.groupId }
+          })
+        })
+
+
+      }
+    }
+  }
+}

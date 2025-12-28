@@ -1,0 +1,601 @@
+import { BusinessError, deviceInfo, emitter } from "@kit.BasicServicesKit";
+import { Trajectory } from "map_hsp";
+import {
+  Base,
+  FontColor,
+  FontSize,
+  formatDates,
+  getHttpUrl,
+  getUrl,
+  HttpUtilsObj,
+  LoadingDialogs,
+  NoYet,
+  PointLatLng,
+  PreferencesUtil
+} from "utils_har";
+import { LengthMetrics, promptAction } from "@kit.ArkUI";
+import axios, { AxiosInterceptorOptions, AxiosRequestConfig, AxiosResponse } from "@ohos/axios";
+import { ShowToast } from "utils_har/src/main/ets/components/PromptActionClass";
+import fs from '@ohos.file.fs';
+import { common } from "@kit.AbilityKit";
+import { picker } from "@kit.CoreFileKit";
+
+@ComponentV2
+export struct GroupMemberTrajectory {
+  @Param @Require deviceId: number
+  @Param @Require portrait: string
+  @Param @Require username: string
+  @Local productModel: string = ''
+  @Local date: Date = new Date()
+  @Local list: Array<PointLatLng> = []
+  private LoadingDialogs = new LoadingDialogs()
+
+  aboutToAppear(): void {
+    this.productModel = deviceInfo.productModel;
+  }
+
+  async getList() {
+    let url = getUrl('getUserLocation')
+    let result =
+      await HttpUtilsObj.request<Base<Array<PointLatLng>>>(`${url.url}/${this.deviceId}?date=${formatDates(new Date(this.date),
+        'yyyy-MM-dd')}`, { method: url.method })
+    this.list = result.data
+    // this.list = JSON.parse(location_data) as Array<PointLatLng>
+    promptAction.showDialog({
+      title: '发送时间'
+    })
+    let data: emitter.EventData = {
+      data: {
+        list: JSON.stringify(this.list)
+      }
+    }
+    emitter.emit('updateTrajectory', data)
+  }
+
+  async exportGpx() {
+    let url = getUrl('ExportGpx')
+    let option: Record<string, string> = {
+      "date": formatDates(new Date(this.date), 'yyyy-MM-dd')
+    }
+    let requestUrl = `${url.url}/${this.deviceId}?date=${option.date}`
+    let res = await this.request(requestUrl)
+    let fileName = `${this.deviceId}-${formatDates(new Date(this.date), 'yyyy-MM-dd')}`
+    await this.exportToFile('gpx', fileName, res)
+  }
+
+  async exportKml() {
+    let url = getUrl('ExportKml')
+    let option: Record<string, string> = {
+      "date": formatDates(new Date(this.date), 'yyyy-MM-dd')
+    }
+    let requestUrl = `${url.url}/${this.deviceId}?date=${option.date}`
+    let res = await this.request(requestUrl)
+    let fileName = `${this.deviceId}-${formatDates(new Date(this.date), 'yyyy-MM-dd')}`
+    await this.exportToFile('kml', fileName, res)
+  }
+
+  /**
+   * 导出文件
+   * @param format 'kml' 或 'gpx'
+   */
+  private async exportToFile(type: 'kml' | 'gpx', fileName: string, content: string) {
+    try {
+      // 1. 先将文件写入应用的缓存目录
+      let context = this.getUIContext().getHostContext() as common.UIAbilityContext
+      const cacheDir = context.filesDir;
+      const filePath = `${cacheDir}/${fileName}.${type}`;
+      console.log('filePath', filePath)
+      // 使用文件流写入内容，指定编码为 UTF-8
+      const file = await fs.open(filePath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
+      await fs.write(file.fd, content);
+      await fs.close(file.fd);
+
+      console.info(`文件已保存到: ${filePath}`);
+
+      // 2. 调用文件选择器，让用户选择保存位置
+      await this.saveFile(fileName, filePath, type)
+
+    } catch (error) {
+      this.LoadingDialogs.close()
+      const err = error as BusinessError;
+      console.error(`文件导出失败: ${JSON.stringify(err)}`);
+      ShowToast(`文件导出失败: ${JSON.stringify(err)}`)
+    }
+  }
+
+  /**
+   * 保存文件
+   * @param fileName
+   * @param filePath
+   */
+  async saveFile(fileName: string, filePath: string, suffix: 'kml' | 'gpx') {
+    try {
+      let documentSaveOptions = new picker.DocumentSaveOptions();
+      documentSaveOptions.newFileNames = [fileName];
+      documentSaveOptions.defaultFilePathUri = filePath;
+      documentSaveOptions.fileSuffixChoices = ['.' + suffix];
+
+      // documentSaveOptions.newFileNames = ['001.txt'];
+      // documentSaveOptions.defaultFilePathUri = filePath;
+      let documentPicker =
+        new picker.DocumentViewPicker(this.getUIContext().getHostContext() as common.UIAbilityContext);
+      let result = await documentPicker.save(documentSaveOptions)
+      if (result && result.length > 0) {
+        const targetUri = result[0];
+        const file = await fs.open(targetUri, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
+        const content = await fs.readText(filePath, { encoding: 'utf-8' });
+        await fs.write(file.fd, content);
+        await fs.close(file.fd);
+        ShowToast(`导出成功`)
+        this.LoadingDialogs.close()
+      } else {
+        console.error(`保存失败: ${JSON.stringify(result)}`);
+        ShowToast(`保存失败: ${JSON.stringify(result)}`)
+        this.LoadingDialogs.close()
+      }
+    } catch (e) {
+      this.LoadingDialogs.close()
+      console.error(`保存失败: ${JSON.stringify(e)}`);
+      ShowToast(`保存失败: ${JSON.stringify(e)}`)
+    }
+  }
+
+  request(requestUrl: string) {
+    return new Promise<string>((resolve, reject) => {
+      let option: Record<string, string> = {
+        "date": formatDates(new Date(this.date), 'yyyy-MM-dd')
+      }
+      let header: Record<string, string> = {}
+      let token = PreferencesUtil.getToken() as string
+      if (token) {
+        header.Authorization = 'Bearer ' + token.replace(/"/g, '')
+      } else {
+        header.Authorization = 'Bearer ' + ''
+      }
+      let config: AxiosRequestConfig = {
+        headers: header
+      }
+      this.LoadingDialogs.open(this.getUIContext())
+      let baseUrl = getHttpUrl()
+      axios.post(`${baseUrl}${requestUrl}`,
+        option, config).then((res: AxiosResponse<string, string>) => {
+        console.log('请求成功', JSON.stringify(res.data))
+        resolve(res.data as string)
+      }).catch((e: BusinessError) => {
+        console.log('e', JSON.stringify(e))
+        ShowToast('请求失败')
+        reject('请求失败')
+        this.LoadingDialogs.close()
+      })
+    })
+
+  }
+
+  /**
+   * 回放
+   */
+  playBack() {
+    emitter.emit('playBack')
+  }
+
+  build() {
+    Column() {
+      Flex({ justifyContent: FlexAlign.Start, alignItems: ItemAlign.Center, space: { main: LengthMetrics.vp(20) } }) {
+        Column() {
+          Text(formatDates(new Date(this.date), 'yyyy-MM-dd'))
+            .fontSize(FontSize.TINY)
+            .fontColor(FontColor.GRAY)
+        }
+        .padding({ left: 15, right: 15 })
+        .alignItems(HorizontalAlign.Start)
+        .justifyContent(FlexAlign.Center)
+        .layoutWeight(1)
+        .borderRadius(12)
+        .height(40)
+        .backgroundColor(FontColor.GRAY1)
+        .onClick(e => {
+          CalendarPickerDialog.show({
+            selected: this.date,
+            onAccept: (value) => {
+              this.date = value;
+              this.getList()
+              console.info("calendar onAccept:" + JSON.stringify(value));
+            },
+          });
+        })
+      }
+      .width('100%')
+
+      Flex() {
+        Column() {
+          Text("GPX")
+            .fontSize(FontSize.TINY)
+            .fontColor(Color.White)
+        }
+        .width(50)
+        .onClick(e => {
+          this.exportGpx()
+        })
+        .backgroundColor(FontColor.THEME_RED)
+        .alignItems(HorizontalAlign.Center)
+        .justifyContent(FlexAlign.Center)
+        .layoutWeight(1)
+        .height(40)
+        .borderRadius(12)
+
+        Column() {
+          Text("KML")
+            .fontSize(FontSize.TINY)
+            .fontColor(Color.White)
+        }
+        .width(50)
+        .onClick(e => {
+          this.exportKml()
+        })
+        .backgroundColor(FontColor.THEME_RED)
+        .alignItems(HorizontalAlign.Center)
+        .justifyContent(FlexAlign.Center)
+        .layoutWeight(1)
+        .height(40)
+        .borderRadius(12)
+
+
+        Column() {
+          Text("回放")
+            .fontSize(FontSize.TINY)
+            .fontColor(Color.White)
+        }
+        .width(50)
+        .onClick(e => {
+          this.playBack()
+        })
+        .backgroundColor(FontColor.THEME_RED)
+        .alignItems(HorizontalAlign.Center)
+        .justifyContent(FlexAlign.Center)
+        .layoutWeight(1)
+        .height(40)
+        .borderRadius(12)
+      }
+
+      if (this.productModel === 'emulator') {
+      } else {
+        Trajectory({
+          username: this.username,
+          portrait: this.portrait,
+          onReady: () => {
+            this.getList()
+          }
+        })
+      }
+    }.width('100%')
+    .height('100%')
+
+  }
+}
+
+
+interface locationType {
+  longitude: Number
+  latitude: Number
+}
+
+export const location_data: string = JSON.stringify(
+  [
+    {
+      "longitude": 116.3499049793749,
+      "latitude": 39.97617053371078
+    },
+    {
+      "longitude": 116.34978804908442,
+      "latitude": 39.97619854213431
+    },
+    {
+      "longitude": 116.349674596623,
+      "latitude": 39.97623045687959
+    },
+    {
+      "longitude": 116.34955525200917,
+      "latitude": 39.97626931100656
+    },
+    {
+      "longitude": 116.34943728748914,
+      "latitude": 39.976285626595036
+    },
+    {
+      "longitude": 116.34930864705592,
+      "latitude": 39.97628129172198
+    },
+    {
+      "longitude": 116.34918981582413,
+      "latitude": 39.976260803938594
+    },
+    {
+      "longitude": 116.34906721558868,
+      "latitude": 39.97623535890678
+    },
+    {
+      "longitude": 116.34895185151584,
+      "latitude": 39.976214717128855
+    },
+    {
+      "longitude": 116.34886935936889,
+      "latitude": 39.976280148755315
+    },
+    {
+      "longitude": 116.34873954611332,
+      "latitude": 39.97628182112874
+    },
+    {
+      "longitude": 116.34860763527448,
+      "latitude": 39.97626038855863
+    },
+    {
+      "longitude": 116.3484658907622,
+      "latitude": 39.976306080391836
+    },
+    {
+      "longitude": 116.34834585430347,
+      "latitude": 39.976358252119745
+    },
+    {
+      "longitude": 116.34831166130878,
+      "latitude": 39.97645709321835
+    },
+    {
+      "longitude": 116.34827643560175,
+      "latitude": 39.97655231226543
+    },
+    {
+      "longitude": 116.34824186261169,
+      "latitude": 39.976658372925556
+    },
+    {
+      "longitude": 116.34825080406188,
+      "latitude": 39.9767570732376
+    },
+    {
+      "longitude": 116.34825631960626,
+      "latitude": 39.976869087779995
+    },
+    {
+      "longitude": 116.34822111635201,
+      "latitude": 39.97698451764595
+    },
+    {
+      "longitude": 116.34822901510276,
+      "latitude": 39.977079745909876
+    },
+    {
+      "longitude": 116.34822234337618,
+      "latitude": 39.97718701787645
+    },
+    {
+      "longitude": 116.34821627457707,
+      "latitude": 39.97730766147824
+    },
+    {
+      "longitude": 116.34820593515043,
+      "latitude": 39.977417746816776
+    },
+    {
+      "longitude": 116.34821013897107,
+      "latitude": 39.97753930933358
+    },
+    {
+      "longitude": 116.34821304891533,
+      "latitude": 39.977652209132174
+    },
+    {
+      "longitude": 116.34820923399242,
+      "latitude": 39.977764016531076
+    },
+    {
+      "longitude": 116.3482045955917,
+      "latitude": 39.97786190186833
+    },
+    {
+      "longitude": 116.34822159449203,
+      "latitude": 39.977958856930286
+    },
+    {
+      "longitude": 116.3482256370537,
+      "latitude": 39.97807288885813
+    },
+    {
+      "longitude": 116.3482098441266,
+      "latitude": 39.978170063673524
+    },
+    {
+      "longitude": 116.34819564465377,
+      "latitude": 39.978266951404066
+    },
+    {
+      "longitude": 116.34820541974412,
+      "latitude": 39.978380693859116
+    },
+    {
+      "longitude": 116.34819672351216,
+      "latitude": 39.97848741209275
+    },
+    {
+      "longitude": 116.34816588867105,
+      "latitude": 39.978593409607825
+    },
+    {
+      "longitude": 116.34818489339459,
+      "latitude": 39.97870216883567
+    },
+    {
+      "longitude": 116.34818473446943,
+      "latitude": 39.978797222300166
+    },
+    {
+      "longitude": 116.34817728972234,
+      "latitude": 39.978893492422685
+    },
+    {
+      "longitude": 116.34816491505472,
+      "latitude": 39.978997133775266
+    },
+    {
+      "longitude": 116.34815408537773,
+      "latitude": 39.97911413849568
+    },
+    {
+      "longitude": 116.34812908154862,
+      "latitude": 39.97920553614499
+    },
+    {
+      "longitude": 116.34809495907906,
+      "latitude": 39.979308267469264
+    },
+    {
+      "longitude": 116.34805113358091,
+      "latitude": 39.97939658036473
+    },
+    {
+      "longitude": 116.3480310509613,
+      "latitude": 39.979491697188685
+    },
+    {
+      "longitude": 116.3480082124968,
+      "latitude": 39.979588529006875
+    },
+    {
+      "longitude": 116.34799530586834,
+      "latitude": 39.979685789111635
+    },
+    {
+      "longitude": 116.34798818413954,
+      "latitude": 39.979801430587926
+    },
+    {
+      "longitude": 116.3479996420353,
+      "latitude": 39.97990758587515
+    },
+    {
+      "longitude": 116.34798697544538,
+      "latitude": 39.980000796262615
+    },
+    {
+      "longitude": 116.3479912988137,
+      "latitude": 39.980116318796085
+    },
+    {
+      "longitude": 116.34799204219203,
+      "latitude": 39.98021407403913
+    },
+    {
+      "longitude": 116.34798535084123,
+      "latitude": 39.980325006125696
+    },
+    {
+      "longitude": 116.34797702460183,
+      "latitude": 39.98042511477518
+    },
+    {
+      "longitude": 116.34796288754136,
+      "latitude": 39.98054129336908
+    },
+    {
+      "longitude": 116.34797509821901,
+      "latitude": 39.980656820423505
+    },
+    {
+      "longitude": 116.34793922017285,
+      "latitude": 39.98074576792626
+    },
+    {
+      "longitude": 116.34792586413015,
+      "latitude": 39.98085620772756
+    },
+    {
+      "longitude": 116.3478962642899,
+      "latitude": 39.98098214824056
+    },
+    {
+      "longitude": 116.34782449883967,
+      "latitude": 39.98108306010269
+    },
+    {
+      "longitude": 116.34774758827285,
+      "latitude": 39.98115277119176
+    },
+    {
+      "longitude": 116.34761476652932,
+      "latitude": 39.98115430642997
+    },
+    {
+      "longitude": 116.34749135408349,
+      "latitude": 39.98114590845294
+    },
+    {
+      "longitude": 116.34734772765582,
+      "latitude": 39.98114337322547
+    },
+    {
+      "longitude": 116.34722082902628,
+      "latitude": 39.98115066909245
+    },
+    {
+      "longitude": 116.34708205250223,
+      "latitude": 39.98114532232906
+    },
+    {
+      "longitude": 116.346963237696,
+      "latitude": 39.98112245161927
+    },
+    {
+      "longitude": 116.34681500222743,
+      "latitude": 39.981136637759604
+    },
+    {
+      "longitude": 116.34669622104072,
+      "latitude": 39.981146248090866
+    },
+    {
+      "longitude": 116.34658043260109,
+      "latitude": 39.98112495260716
+    },
+    {
+      "longitude": 116.34643721418927,
+      "latitude": 39.9811107163792
+    },
+    {
+      "longitude": 116.34631638374302,
+      "latitude": 39.981085081075676
+    },
+    {
+      "longitude": 116.34614782996252,
+      "latitude": 39.98108046779486
+    },
+    {
+      "longitude": 116.3460256053666,
+      "latitude": 39.981049089345206
+    },
+    {
+      "longitude": 116.34588814050122,
+      "latitude": 39.98104839362087
+    },
+    {
+      "longitude": 116.34575119741586,
+      "latitude": 39.9810544889668
+    },
+    {
+      "longitude": 116.34562885420186,
+      "latitude": 39.981040940565734
+    },
+    {
+      "longitude": 116.34549232235582,
+      "latitude": 39.98105271658809
+    },
+    {
+      "longitude": 116.34537348820508,
+      "latitude": 39.981052294975264
+    },
+    {
+      "longitude": 116.3453513775533,
+      "latitude": 39.980956549928244
+    }
+  ]
+)

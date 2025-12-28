@@ -1,0 +1,7 @@
+export enum GroupDetailComponentType {
+  INFO = 'info',
+  MENBER = 'member',
+  MAP = 'map',
+  MORE='more',
+  SHARE='share'
+}

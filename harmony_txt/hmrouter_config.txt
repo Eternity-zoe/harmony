@@ -1,0 +1,6 @@
+{
+  "scanDir": [
+    "src/main/ets/view",
+    "src/main/ets/pages"
+  ]
+}

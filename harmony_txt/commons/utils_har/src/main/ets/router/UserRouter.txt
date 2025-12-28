@@ -1,0 +1,5 @@
+export class UserRouter {
+  static readonly Login: string = 'user/login'
+  static readonly Edit: string = 'user/edit_user'
+  static readonly Setting: string = 'user/setting'
+}

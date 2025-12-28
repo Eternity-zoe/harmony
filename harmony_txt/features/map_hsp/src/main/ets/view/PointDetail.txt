@@ -1,0 +1,162 @@
+import { HMRouter, HMRouterMgr } from "@hadss/hmrouter";
+import { GetLocation, Location } from "permissions_har";
+import {
+  Base,
+  FontColor,
+  FontSize,
+  getUrl,
+  getUserLocation,
+  GroupPointModel,
+  HttpUtilsObj,
+  LoadingDialogs,
+  MapRouter,
+  PrintTypeDict
+} from "utils_har";
+import { promptAction } from "@kit.ArkUI";
+import { common, Want } from "@kit.AbilityKit";
+
+@HMRouter({
+  pageUrl: MapRouter.PointDetail,
+  dialog: true,
+  animator: 'BottomDialogAnimator'
+})
+@ComponentV2
+export struct PointDetail {
+  @Local pointId: number = 0
+  @Local form: GroupPointModel | null = null
+  private LoadingDialogs = new LoadingDialogs()
+
+  aboutToAppear(): void {
+    let params = HMRouterMgr.getCurrentParam() as Record<string, number>
+    this.pointId = params.pointId
+    if (this.pointId) {
+      this.getDetail()
+    }
+  }
+
+  async getDetail() {
+    let url = getUrl('getPointInfo')
+    let result = await HttpUtilsObj.request<Base<GroupPointModel>>(`${url.url}/${this.pointId}`, { method: url.method })
+    this.form = result.data
+  }
+
+  build() {
+    Column() {
+      Column() {
+        Text(this.pointId.toString())
+        Column() {
+          Text("标点名称")
+            .labelStyle()
+
+          Text(this.form?.print_name)
+            .valueStyle()
+        }
+        .boxStyle()
+
+        Column() {
+          Text("标点类型")
+            .labelStyle()
+
+          Text(PrintTypeDict.getLabelByItem(this.form?.print_type)?.label)
+            .valueStyle()
+        }
+        .boxStyle()
+
+        Column() {
+          Text("标点描述")
+            .labelStyle()
+
+          Text(this.form?.print_desc || '-')
+            .valueStyle()
+        }
+        .boxStyle()
+
+
+        Button("导航").onClick(async (event: ClickEvent) => {
+          try {
+            this.LoadingDialogs.open(this.getUIContext())
+            let location: Location = await getUserLocation()
+            let params: Record<string, number> = {
+              "startLat": location.latitude,
+              "startLng": location.longitude,
+              "endLat": this.form?.location[0].latitude as number,
+              "endLng": this.form?.location[0].longitude as number
+            }
+            HMRouterMgr.push({ pageUrl: MapRouter.NavMap, param: params })
+
+            // let context = getContext(this) as common.UIAbilityContext;
+            // let bundleName = context.abilityInfo.bundleName;
+            // let location: Location = await getUserLocation()
+            // let want: Want = {
+            //   bundleName: bundleName, // 目标包名
+            //   abilityName: 'Nav_hapAbility', // 目标UIAbility名称
+            //   parameters: {
+            //     start: JSON.stringify(location),
+            //     end: JSON.stringify(this.form?.location[0])
+            //   }
+            // };
+            //
+            // console.log(JSON.stringify(want))
+            //
+            // let result = await context.startAbility(want)
+          } catch (e) {
+            console.log('error', e)
+            promptAction.showDialog({
+              title: '失败',
+              message: e.message
+            })
+          } finally {
+            this.LoadingDialogs.close()
+          }
+        })
+      }
+      .backgroundColor(Color.White)
+      .borderRadius({
+        topLeft: 12,
+        topRight: 12
+      })
+      .padding(15)
+      .width('100%')
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+
+    }
+    .width('100%')
+    .height('100%')
+    .justifyContent(FlexAlign.End)
+    .backgroundColor('rgba(0,0,0,0.4)')
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+  }
+}
+
+
+@Extend(Column)
+function boxStyle() {
+  .width('100%')
+  .alignItems(HorizontalAlign.Start)
+  .margin({
+    bottom: 20
+  })
+  .border({
+    width: { bottom: 1 },
+    color: FontColor.GRAY
+  })
+}
+
+
+@Extend(Text)
+function labelStyle() {
+  .fontSize(FontSize.TINY)
+  .fontColor(FontColor.GRAY)
+  .margin({
+    bottom: 10
+  })
+}
+
+@Extend(Text)
+function valueStyle() {
+  .fontSize(FontSize.TINY)
+  .fontColor(FontColor.BLACK)
+  .margin({
+    bottom: 10
+  })
+}

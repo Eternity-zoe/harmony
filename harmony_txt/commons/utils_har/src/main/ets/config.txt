@@ -1,0 +1,101 @@
+//app开发环境
+const APP_MODE = 'prod' //prod|dev
+//生产环境http地址
+// const PRODUCTION_HTTP_URL = 'http://192.168.199.1:8090/'
+const PRODUCTION_HTTP_URL = 'http://117.72.92.250:9023/'
+const WEB_SOCKET_URL = 'ws://117.72.92.250:9023/api/ws'
+
+// const PRODUCTION_HTTP_URL = 'http://101.46.67.255:9022/'
+// const WEB_SOCKET_URL = 'ws://101.46.67.255:9022/api/ws'
+// const PRODUCTION_HTTP_URL = 'http://192.168.2.209:8090/'
+// const WEB_SOCKET_URL = 'ws://192.168.2.209:8090/api/ws'
+// const WEB_SOCKET_URL = 'ws://192.168.199.1:8090/api/ws'
+
+//开发环境http地址
+// const DEVELOPMENT_HTTP_URL = 'http://192.168.2.209:8090/'
+const DEVELOPMENT_HTTP_URL = 'http://192.168.199.1:8090/'
+//文件上传地址
+const UPLOAD_URL = 'https://upload-z2.qiniup.com/'
+//文件回显地址
+const FILE_PREVIEW_URL = 'http://img.lajiaoxingqiu.com/'
+//天地图key
+// const MAP_WORLD_KEY = 'd66c7f847ccc6dbe50302e7ddd4cf764'
+//天地图请求地址
+// const MAP_WORLD_URL = 'http://api.tianditu.gov.cn'
+//appid
+const APP_ID="com.example.peer_BKJ6o9y5tXSAsQOnHRmiLB2pMBtGX6x0jwXsiAjgqD2+l3cElz7x94aW/0Lb6WA7cJehfZ/jCZOaMmXnDKraww8="
+//高德地图key
+const GD_KEY="0e2ee7d944336dacf49786f3e48c7a83"
+
+//后台执行共享任务时间
+const BACKGROUND_TIME = 20000
+
+/**
+ * 获取httpurl
+ */
+export const getHttpUrl = (): string => {
+  if (APP_MODE == 'prod') {
+    return PRODUCTION_HTTP_URL
+  } else if (APP_MODE ==
+    'dev') {
+    return DEVELOPMENT_HTTP_URL
+  } else {
+    return DEVELOPMENT_HTTP_URL
+  }
+}
+
+/**
+ * 获取开发环境
+ */
+export const appMode = (): string => {
+  return APP_MODE
+}
+
+/**
+ * 获取文件上传地址
+ */
+export const getUploadUrl = (): string => {
+  return UPLOAD_URL
+}
+
+/**
+ * 获取文件回显地址
+ */
+export const getFilePreviewUrl = (): string => {
+  return FILE_PREVIEW_URL
+}
+
+/**
+ * 获取天地图tk
+ */
+export const getMapKey = ()  => {
+  // return MAP_WORLD_KEY
+}
+
+/**
+ * 获取天地图请求地址
+ */
+export const getMapUrl = ()  => {
+  // return MAP_WORLD_URL
+}
+/**
+ * 获取socket url
+ */
+export const getWebSocketUrl = (): string => {
+  return WEB_SOCKET_URL
+}
+
+/**
+ * 获取app_id
+ */
+export const getAppId = (): string => {
+  return APP_ID
+}
+/**
+ * 获取app_id
+ */
+export const getGdKey = (): string => {
+  return GD_KEY
+}
+
+export const getBackgroundTime = (): number => BACKGROUND_TIME

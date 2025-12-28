@@ -1,0 +1,17 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "permissions_har": "file:../../commons/permissions_har",
+    "utils_har": "file:../../commons/utils_har",
+    "map_hsp": "file:../../features/map_hsp",
+    "user_hsp": "file:../../features/user_hsp",
+    "group_hsp": "file:../../features/group_hsp",
+    "notice_hsp": "file:../../features/notice_hsp",
+  }
+}
+

@@ -1,0 +1,198 @@
+import { HMRouter, HMRouterMgr } from "@hadss/hmrouter";
+import {
+  BindDevice,
+  FontColor,
+  FontSize,
+  getAaid,
+  getUrl,
+  HttpUtilsObj,
+  LoadingDialogs,
+  ShowToast,
+  UserInfo,
+  UserInfoInterface,
+  UserInfoResponse,
+  UserInfoType,
+  UserRouter
+} from "utils_har";
+import { LoginModel } from "../service/Login";
+import { promptAction, PromptAction } from "@kit.ArkUI";
+
+@HMRouter({
+  pageUrl: UserRouter.Login
+})
+@ComponentV2
+export struct Login {
+  @Local LoginModel: LoginModel = new LoginModel()
+  @Local userName: string = ''
+  @Local password: string = ''
+
+  async updateInfo() {
+    try {
+      let userinfo = await UserInfo.getInstance()
+      await userinfo.refresh()
+      // const UserInfoUrl = getUrl('UserInfo')
+      //
+      // let info = await HttpUtilsObj.request<UserInfoResponse>(UserInfoUrl.url, { method: UserInfoUrl.method, })
+      // //更新用户信息
+      //  userinfo.setUserInfo(new UserInfoType(info.data as UserInfoInterface))
+    } catch (e) {
+    }
+  }
+
+  async toBind(aaid: string) {
+    let BindUrl = getUrl('BindDevice')
+    let data = new BindDevice('', aaid, 0, 0)
+    return await HttpUtilsObj.request(BindUrl.url, { method: BindUrl.method, extraData: JSON.stringify(data) })
+  }
+
+  async unBind(aaid: string) {
+    let unBindUrl = getUrl('UnBindDevice')
+    let data = new BindDevice('', aaid, 0, 0)
+    return await HttpUtilsObj.request(unBindUrl.url, { method: unBindUrl.method, extraData: JSON.stringify(data) })
+  }
+
+  async bindDevice() {
+    try {
+      let aaid = await getAaid()
+      let userinfo = await UserInfo.getInstance()
+      let device_sn = userinfo.getDevice()?.device_sn
+      console.log('device_sn', device_sn)
+      if (!device_sn) {
+        let result = await promptAction.showDialog({
+          title: "提示",
+          message: "未绑定设别，是否绑定",
+          buttons: [
+            { text: '取消', color: FontColor.GRAY },
+            { text: '立即绑定', color: FontColor.THEME_RED }
+          ]
+        })
+        if(result.index==1){
+          //绑定设备
+          await this.toBind(aaid)
+          await this.updateInfo()
+        }else{
+          promptAction.showDialog({
+            title:"提示",
+            message:"未绑定设备无法更新电量信息通知给管理员，可以前往设置中进行绑定"
+          })
+        }
+
+      } else {
+        if (aaid != device_sn) {
+          let result = await promptAction.showDialog({
+            title: '提示',
+            message: "本次登录设备与上次不同，是否转移至本设备",
+            buttons: [
+              { text: '取消', color: FontColor.THEME },
+              { text: '确定', color: FontColor.THEME },
+            ]
+          })
+          if (result.index == 1) {
+            //解绑设别
+            let result1 = await this.unBind(device_sn)
+            if (!result1) {
+            }
+            console.log('解绑成功')
+            //绑定设备
+            await this.toBind(aaid)
+            console.log('绑定成功')
+            //更新用户信息
+            await this.updateInfo()
+          }
+        }
+      }
+    } catch (e) {
+      console.log('绑定设备 error', JSON.stringify(e))
+    }
+  }
+
+  build() {
+    Column() {
+      Text("欢迎回来")
+        .fontSize(FontSize.BIG)
+        .fontColor(FontColor.THEME)
+        .fontWeight(800)
+      Row() {
+        Text("没有账号？")
+          .fontSize(FontSize.TINY)
+          .fontColor(FontColor.THEME)
+          .fontWeight(400)
+        Text("登录自动注册")
+          .fontWeight(400)
+          .fontSize(FontSize.TINY)
+          .fontColor(FontColor.THEME)
+      }
+      .margin({
+        top: 10,
+        bottom: 100
+      })
+
+      Text("账号")
+        .fontSize(FontSize.TINY)
+        .fontColor(FontColor.THEME)
+        .fontWeight(800)
+      Column() {
+        TextInput({
+          text: $$this.LoginModel.userName,
+          placeholder: '请输入账号',
+        }).placeholderColor(FontColor.INPUT_PL_COLOR)
+          .fontColor(FontColor.INPUT_COLOR)
+          .backgroundColor('rgba(0,0,0,0.0)')
+      }
+      .margin({ top: 10 })
+      .backgroundColor('#fff')
+
+
+      Text("密码")
+        .fontSize(FontSize.TINY)
+        .fontColor(FontColor.THEME)
+        .fontWeight(800)
+        .margin({ top: 20 })
+      Column() {
+        TextInput({
+          text: $$this.LoginModel.passWord,
+          placeholder: '请输入密码'
+        })
+          .placeholderColor(FontColor.INPUT_PL_COLOR)
+          .fontColor(FontColor.INPUT_COLOR)
+          .showPasswordIcon(true)
+          .type(InputType.Password)
+          .backgroundColor('rgba(0,0,0,0.0)')
+      }
+      .margin({ top: 10 })
+      .backgroundColor('#fff')
+
+
+      Column() {
+        Text("登录")
+          .fontSize(FontSize.TINY)
+          .fontColor('#fff')
+      }
+      .onClick(async e => {
+        let result = await this.LoginModel.submit()
+        if (result) {
+          this.bindDevice()
+          HMRouterMgr.removeAll()
+          HMRouterMgr.push({ pageUrl: 'pages/home' })
+
+        }
+      })
+      .margin({ top: 40 })
+      .justifyContent(FlexAlign.Center)
+      .borderRadius('50%')
+      .backgroundColor(FontColor.THEME)
+      .width('100%')
+      .height(40)
+    }
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+    .backgroundColor(FontColor.GRAY1)
+    .width('100%')
+    .height('100%')
+    .alignItems(HorizontalAlign.Start)
+    .padding({
+      top: 117,
+      left: 15,
+      right: 15
+    })
+  }
+}

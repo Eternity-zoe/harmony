@@ -1,0 +1,25 @@
+import { FontColor, FontSize } from "../../../../Index"
+
+@ComponentV2
+export struct NoYet {
+  @Param msg: string = '暂无更多数据'
+
+  build() {
+    Column() {
+      Flex({ justifyContent: FlexAlign.Center }) {
+        Image($r('app.media.noyet'))
+          .width(100)
+          .height(100)
+      }
+
+      Text(this.msg)
+        .margin({ top: 10 })
+        .fontSize(FontSize.MINI)
+        .fontColor(FontColor.GRAY)
+        .textAlign(TextAlign.Center)
+    }
+    .alignItems(HorizontalAlign.Center)
+    .width('100%')
+    .height('100%')
+  }
+}

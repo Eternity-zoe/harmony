@@ -1,0 +1,124 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "E:/dev/peer-app/peer.p12",
+          "storePassword": "000000189EAB320010B8E973A140DBFEEB1C72B7ABA003169341BF91B5671885951DF0F2E00B48E7",
+          "keyAlias": "peer",
+          "keyPassword": "0000001827F9E75A9134DF3E2DA6967358ED150860A8C27CAB98D6E509E739553A1FE04572A484C2",
+          "signAlg": "SHA256withECDSA",
+          "profile": "E:/dev/peer-app/peer_mapRelease.p7b",
+          "certpath": "E:/dev/peer-app/peer.cer"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "5.0.5(17)",
+        "compatibleSdkVersion": "5.0.5(17)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./products/entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "utils_har",
+      "srcPath": "./commons/utils_har",
+    },
+    {
+      "name": "map_hsp",
+      "srcPath": "./features/map_hsp",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "user_hsp",
+      "srcPath": "./features/user_hsp",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "group_hsp",
+      "srcPath": "./features/group_hsp",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "permissions_har",
+      "srcPath": "./commons/permissions_har",
+    },
+    {
+      "name": "notice_hsp",
+      "srcPath": "./features/notice_hsp",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nav_hap",
+      "srcPath": "./features/nav_hap",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

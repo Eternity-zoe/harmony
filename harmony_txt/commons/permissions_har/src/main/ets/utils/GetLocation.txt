@@ -1,0 +1,173 @@
+import { geoLocationManager } from '@kit.LocationKit';
+import axios, { AxiosError, AxiosResponse } from '@ohos/axios';
+import { JSON } from '@kit.ArkTS';
+import { promptAction, PromptAction } from '@kit.ArkUI';
+import { CheckPermissions } from './CheckPermissions';
+
+//天地图key
+const MAP_WORLD_KEY = 'd66c7f847ccc6dbe50302e7ddd4cf764'
+//天地图请求地址
+const MAP_WORLD_URL = 'http://api.tianditu.gov.cn'
+
+export interface Location {
+  latitude: number,
+  longitude: number
+}
+
+export interface WordMapParams {
+  postStr?: string,
+  ds?: string,
+  type: string,
+  tk: string
+}
+
+export interface WordMap {
+  formatted_address: string,
+  location: Record<string, number>,
+  addressComponent: Record<string, string | number>
+}
+
+export interface ScoreType {
+  lon: string,
+  lat: string,
+}
+
+
+export interface WordMapResult {
+  result?: WordMap,
+  location?: ScoreType
+
+}
+
+
+export class GetLocation {
+  // static latitude: number = 39.92
+  // static longitude: number = 116.39
+
+  static latitude: number = 39.93
+  static longitude: number = 116.40
+
+  /**
+   * 获取定位授权
+   */
+  static async getPermission(): Promise<boolean> {
+    try {
+      let result = await CheckPermissions.checkPermission('ohos.permission.APPROXIMATELY_LOCATION')
+      let result1 = await CheckPermissions.checkPermission('ohos.permission.LOCATION')
+
+      return Promise.resolve(true)
+    } catch (e) {
+      promptAction.showToast({
+        message: "获取权限失败"
+      })
+      console.log('getPermission error', JSON.stringify(e));
+      return Promise.reject(false)
+
+    }
+  }
+
+  static async getLocation(): Promise<Location> {
+    try {
+      //获取权限
+      await GetLocation.getPermission()
+      let params: geoLocationManager.CurrentLocationRequest = {
+        priority: geoLocationManager.LocationRequestPriority.FIRST_FIX,
+        scenario: geoLocationManager.LocationRequestScenario.DAILY_LIFE_SERVICE,
+        maxAccuracy: 130
+      }
+      let result = await geoLocationManager.getCurrentLocation(params)
+
+      if (result.latitude && result.longitude) {
+        GetLocation.latitude = result.latitude
+        GetLocation.longitude = result.longitude
+      }
+
+      return Promise.resolve({
+        longitude: GetLocation.longitude,
+        latitude: GetLocation.latitude
+      } as Location)
+    } catch (e) {
+      console.log('定位失败', JSON.stringify(e))
+      if (e.code == '3301100') {
+        promptAction.showToast({
+          message: '无法获取到位置,请手动开启定位',
+          alignment: Alignment.Center
+        })
+        return Promise.reject({
+          longitude: GetLocation.longitude,
+          latitude: GetLocation.latitude
+        } as Location)
+      } else {
+        promptAction.showToast({
+          message: '无法获取到位置,请手动开启定位',
+          alignment: Alignment.Center
+        })
+        return Promise.reject({
+          longitude: GetLocation.longitude,
+          latitude: GetLocation.latitude
+        } as Location)
+      }
+
+    }
+  }
+
+  /**
+   * 天地图逆地理编码查询
+   * @param lng 经度
+   * @param lat 未读
+   */
+  static geoLocation(lng: number | string, lat: number | string): Promise<WordMap> {
+    return new Promise((resolve, reject) => {
+      axios.get(MAP_WORLD_URL + '/geocoder', {
+        params: {
+          postStr: JSON.stringify({
+            lon: lng,
+            lat: lat,
+            ver: 1
+          }),
+          type: "geocode",
+          tk: MAP_WORLD_KEY,
+        } as WordMapParams
+      })
+        .then((res: AxiosResponse<WordMapResult>) => {
+          let a = res.data.result as WordMap
+          resolve(a)
+        })
+        .catch((e: AxiosError) => {
+          console.log('error', JSON.stringify(e))
+          reject({} as WordMap)
+        })
+    })
+
+  }
+
+  /**
+   * 天地图解析
+   */
+  // static getLocationByName(name: string): Promise<ScoreType> {
+  //   return new Promise((resolve, reject) => {
+  //     axios.get(getMapUrl() + '/geocoder', {
+  //       params: {
+  //         ds: JSON.stringify({
+  //           keyWord: name
+  //         }),
+  //         tk: getMapKey(),
+  //       } as WordMapParams
+  //     })
+  //       .then((res: AxiosResponse<WordMapResult>) => {
+  //         let a = res.data.location as ScoreType
+  //         resolve(a)
+  //       })
+  //       .catch((e: AxiosError) => {
+  //         ShowToast('获取地址失败')
+  //         console.log('error', JSON.stringify(e))
+  //         reject({} as ScoreType)
+  //       })
+  //   })
+  // }
+  //
+
+  static getPERLocation() {
+    getContext().resourceManager.getRawFileContent('city.json')
+  }
+}

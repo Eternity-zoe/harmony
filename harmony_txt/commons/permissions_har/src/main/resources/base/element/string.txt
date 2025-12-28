@@ -1,0 +1,40 @@
+{
+  "string": [
+    {
+      "name": "NETWORK_INFO",
+      "value": "获取网络信息"
+    },
+    {
+      "name": "INTERNET",
+      "value": "访问网络信息"
+    },
+    {
+      "name": "APPROXIMATELY_LOCATION",
+      "value": "获取模糊位置信息"
+    },
+    {
+      "name": "LOCATION",
+      "value": "获取精确位置信息"
+    },
+    {
+      "name": "LOCATIONS",
+      "value": "获取精确位置信息"
+    },
+    {
+      "name": "KEEP_BACKGROUND_RUNNING_TEXT",
+      "value": "长时任务"
+    },
+    {
+      "name": "Harmony_navi_permission_reason",
+      "value": "允许应用在后台运行时获取设备位置信息"
+    },
+    {
+      "name": "request_permission_read_media",
+      "value": "读取权限"
+    },
+    {
+      "name": "request_permission_write_media",
+      "value": "写入权限"
+    }
+  ]
+}

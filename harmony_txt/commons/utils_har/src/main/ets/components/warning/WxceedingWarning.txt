@@ -1,0 +1,94 @@
+import { ComponentContent, promptAction } from "@kit.ArkUI";
+import { FontSize } from "../../../../../Index";
+import { WxceedingWarningInterface } from "../../interface/interface";
+import { FontColor } from "../../theme/Color";
+import { PromptActionClass } from "../PromptActionClass";
+
+@ComponentV2
+struct LoadingDialogExample {
+  @Param @Require data: WxceedingWarningInterface
+
+  build() {
+    Column() {
+      Image($r('app.media.hongseyujing'))
+        .width(80)
+        .height(80)
+        .margin({ bottom: 20 })
+      Text("离开安全区域")
+        .fontSize(FontSize.TINY)
+        .fontColor(FontColor.THEME)
+        .margin({
+          bottom:20
+        })
+
+      Flex({ justifyContent: FlexAlign.Start, wrap: FlexWrap.Wrap }) {
+        Text('时间：')
+          .fontSize(FontSize.TINY)
+          .fontColor(FontColor.THEME)
+        Text(this.data.time)
+          .fontSize(FontSize.TINY)
+          .fontColor(FontColor.THEME_RED)
+      }
+      .margin({
+        bottom: 20
+      })
+      Flex({ justifyContent: FlexAlign.Start, wrap: FlexWrap.Wrap }) {
+        Text('用户：')
+          .fontSize(FontSize.TINY)
+          .fontColor(FontColor.THEME)
+        Text(this.data.user.username)
+          .fontSize(FontSize.TINY)
+          .fontColor(FontColor.THEME_RED)
+      }
+      .margin({
+        bottom: 20
+      })
+
+
+
+
+      Column() {
+        Text("前往群组")
+          .fontSize(FontSize.TINY)
+          .fontColor(Color.White)
+      }
+      .borderRadius(40)
+      .alignItems(HorizontalAlign.Center)
+      .justifyContent(FlexAlign.Center)
+      .width('100%')
+      .height(40)
+      .backgroundColor(FontColor.THEME)
+    }
+    .alignItems(HorizontalAlign.Center)
+    .borderRadius(12)
+    .padding(15)
+    .width('80%')
+    .backgroundColor(Color.White)
+    .justifyContent(FlexAlign.Center)
+  }
+}
+
+@Builder
+function LoadingBuilder(content: WxceedingWarningInterface) {
+  LoadingDialogExample({ data: content })
+}
+
+/**
+ * 超出安全距离弹窗
+ */
+export class WxceedingWarning {
+  open(uiContent: UIContext, data: WxceedingWarningInterface) {
+    let component: ComponentContent<WxceedingWarningInterface> =
+      new ComponentContent(uiContent, wrapBuilder(LoadingBuilder), data);
+    PromptActionClass.setContext(uiContent)
+    PromptActionClass.setContentNode(component)
+    PromptActionClass.openDialog();
+  }
+
+  close() {
+    PromptActionClass.closeDialog()
+    // LoadingDialogs.dialogController.close()
+  }
+}
+
+

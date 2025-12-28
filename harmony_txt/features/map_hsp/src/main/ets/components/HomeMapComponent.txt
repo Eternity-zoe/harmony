@@ -1,0 +1,169 @@
+import { HMRouter } from "@hadss/hmrouter";
+import {
+  Base,
+  FontColor,
+  getAppId,
+  getUrl,
+  getUserLocation,
+  GroupPointType,
+  HttpUtilsObj,
+  LoadingDialogs,
+  LogOut,
+  MapRouter,
+  PreferencesUtil,
+  SafetyZone
+} from "utils_har";
+import { AMap, MapsInitializer, MapView, MapViewComponent, MapViewManager } from '@amap/amap_lbs_map3d';
+import { bundleManager } from '@kit.AbilityKit';
+import { HomeLocationUtil, HomeMapName } from "../utils/HomeLocation";
+import { emitter } from "@kit.BasicServicesKit";
+import { promptAction } from "@kit.ArkUI";
+import { LocationUtil } from "../utils/Location";
+import { GetLocation } from "permissions_har";
+import { ShowToast } from "utils_har/src/main/ets/components/PromptActionClass";
+
+@HMRouter({
+  pageUrl: MapRouter.Map
+})
+@ComponentV2
+export struct HomeMapComponent {
+  @Local appId: string = ''
+  @Local groupId: number = 1
+  @Event onReady: () => void
+  @Local getLocation: boolean = false
+  LoadingDialogs = new LoadingDialogs()
+  private HomeLocationUtil: HomeLocationUtil = HomeLocationUtil.getInstance()
+
+  aboutToAppear(): void {
+    this.HomeLocationUtil.initMap(async () => {
+      this.onReady()
+      await this.getUserLocation()
+    })
+
+    this.on()
+  }
+
+  aboutToDisappear(): void {
+    this.HomeLocationUtil.resetMap()
+    this.off()
+  }
+
+  on() {
+    emitter.on('updateHomeMapGroupId', (params: emitter.EventData) => {
+      this.groupId = params?.data?.groupId as number
+      this.loadEl()
+    })
+    emitter.on('ResetLocation', (params: emitter.EventData) => {
+      this.groupId = params?.data?.groupId as number
+      this.resetLocation()
+    })
+  }
+
+  async resetLocation() {
+    PreferencesUtil.removeCityInfo()
+    this.HomeLocationUtil.clearUserLocationEl()
+    await this.getUserLocation(true)
+  }
+
+  off() {
+    emitter.off('updateHomeMapGroupId')
+    emitter.off('ResetLocation')
+  }
+
+  async getUserLocation(setCenter: boolean = false) {
+    try {
+      if (this.getLocation) {
+        ShowToast('正在定位中，请稍后')
+        return;
+      } else {
+        this.getLocation = true
+        // this.LoadingDialogs.open(this.getUIContext())
+        let token = PreferencesUtil.getToken()
+        let location = await getUserLocation()
+        let result = await GetLocation.geoLocation(location.longitude, location.latitude)
+        PreferencesUtil.setCityInfo(location.longitude, location.latitude, result)
+        if (token) {
+          await this.HomeLocationUtil.addUserLocation(location.latitude, location.longitude, (name: string) => {
+            this.userBuilder(name)
+          })
+
+          if (setCenter) {
+            this.HomeLocationUtil.setCenter(location.latitude, location.longitude)
+          }
+        }
+      }
+
+
+    } finally {
+      this.getLocation = false
+      // this.LoadingDialogs.close()
+    }
+
+  }
+
+  /**
+   * 加载地图元素
+   */
+  async loadEl() {
+    try {
+      this.LoadingDialogs.open(this.getUIContext())
+      let url = getUrl('getSafetyZone')
+      //安全区域
+      let result = await HttpUtilsObj.request<Base<SafetyZone>>(`${url.url}/${this.groupId}`, { method: url.method })
+      this.HomeLocationUtil.updateSafetyZone(result.data)
+      this.HomeLocationUtil.addSafetyZone()
+      //自定义标点
+      let pointUrl = getUrl('getPointList')
+      let pointResult =
+        await HttpUtilsObj.request<GroupPointType>(`${pointUrl.url}/${this.groupId}`, { method: url.method })
+      await this.HomeLocationUtil.addMarker(pointResult.data, (name: Resource) => {
+        this.locationBuilder(name)
+      })
+      await this.getUserLocation()
+    } catch (e) {
+    } finally {
+      this.LoadingDialogs.close()
+    }
+  }
+
+  @Builder
+  locationBuilder(name: Resource) {
+    Image(name || $r('app.media.location'))
+      .width(50)
+      .height(50)
+  }
+
+  @Builder
+  userBuilder(name: string) {
+    Column() {
+      Image(name || $r('app.media.default'))
+        .width('100%')
+        .height('100%')
+        .borderRadius(50)
+    }
+    .border({
+      width: 1,
+      color: FontColor.THEME_RED
+    })
+    .clip(true)
+    .borderRadius(50)
+    .width(50)
+    .height(50)
+  }
+
+  build() {
+    Column() {
+
+
+      MapViewComponent({ mapViewName: HomeMapName })
+        .width('100%')
+        .layoutWeight(1)
+
+
+    }
+    .backgroundColor(Color.Gray)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+    .width('100%')
+    .height('100%')
+  }
+}

@@ -1,0 +1,652 @@
+import { LatLng } from "@amap/amap_lbs_map3d"
+import { Location } from "permissions_har"
+import { formatDates, RolesType } from "../../../../Index"
+import { WifiType } from "../service/dict"
+
+export interface Base<T> {
+  code: number
+  msg: string
+  message: string
+  data: T
+}
+
+
+export interface BasePage<T> {
+  total: number
+  page: number
+  page_size: number
+  total_pages: number
+  data: Array<T>
+}
+
+/**
+ * ==================================公共===============================================
+ */
+/**
+ * 分页参数
+ */
+export interface PageParams {
+  pageNum: number,
+  pageSize: number,
+}
+
+
+/**
+ * ==================================登录===============================================
+ */
+interface TokenResponse {
+  access_token: string,
+  token_type: string,
+  user_id: number
+}
+
+/**
+ * 登录响应
+ */
+export interface LoginResponse extends Base<TokenResponse> {}
+
+/**
+ * ==================================用户===============================================
+ */
+
+/**
+ * 修改用户信息传参
+ */
+
+export class EditUserInfo {
+  username: string
+  age: number
+  gender: number
+
+  constructor(username: string, age: number, gender: number) {
+    this.username = username
+    this.age = age
+    this.gender = gender
+  }
+}
+
+/**
+ * 抽象用户信息
+ */
+export interface UserInfoInterface {
+  username: string
+  id: number
+  portrait: string
+  age: number
+  gender: number
+  device?: DeviceInterface
+
+}
+
+/**
+ * 用户信息模型
+ */
+export class UserInfoType implements UserInfoInterface {
+  username: string
+  id: number
+  portrait: string
+  age: number
+  gender: number
+  device?: DeviceType
+
+  constructor(e: UserInfoInterface) {
+    this.username = e.username
+    this.portrait = e.portrait
+    this.age = e.age
+    this.gender = e.gender
+    this.id = e.id
+    if (e.device) {
+      this.device = new DeviceType(e.device)
+    }
+  }
+}
+
+/**
+ * 用户信息响应
+ */
+export interface UserInfoResponse extends Base<UserInfoInterface> {}
+
+
+/**
+ * ==================================群组===============================================
+ */
+
+
+/**
+ * 群组安全区域
+ */
+export class SafetyZone {
+  id: number
+  group_id: number
+  type: number
+  location: Array<Location>
+  scope: number
+  update_time: string
+
+  constructor(id: number, group_id: number, type: number, location: Array<Location>, scope: number,
+    update_time: string) {
+    this.id = id
+    this.group_id = group_id
+    this.type = type
+    this.location = location
+    this.scope = scope
+    this.update_time = update_time
+  }
+}
+
+/**
+ * 抽象群组
+ */
+export interface GroupInterface {
+  create_id: number,
+  id: number,
+  code: string,
+  group_name: string,
+  group_type: number,
+  group_desc: string,
+  create_time: string,
+  cover: string
+}
+
+/**
+ * 群组模型
+ */
+export class GroupTypeModel implements GroupInterface {
+  create_id: number
+  id: number
+  code: string
+  group_name: string
+  group_type: number
+  cover: string
+
+  constructor(e: GroupInterface) {
+    this.create_id = e.create_id
+    this.id = e.id
+    this.code = e.code
+    this.group_name = e.group_name
+    this.group_type = e.group_type
+    this.group_desc = e.group_desc
+    this.create_time = e.create_time
+    this.cover = e.cover
+  }
+
+  group_desc: string
+  create_time: string
+}
+
+/**
+ * 群组列表响应
+ */
+export interface GroupListResponse extends Base<BasePage<GroupMemberType>> {}
+
+/**
+ * 群组详情响应
+ */
+export interface GroupInfoResponse extends Base<GroupTypeModel> {}
+
+/**
+ * ==================================群组成员===============================================
+ */
+/**
+ * 新增自定义标点
+ */
+
+export class PointParams {
+  group_id: number
+  print_type: number
+  location: Array<Location>
+  print_name: string
+  print_desc: string
+  id?: number | null
+
+  constructor(group_id: number, print_type: number, location: Array<Location>, print_name: string,
+    print_desc: string, id: number | null) {
+    this.id = id
+    this.group_id = group_id
+    this.print_type = print_type
+    this.location = location
+    this.print_name = print_name
+    this.print_desc = print_desc
+  }
+}
+
+
+/**
+ * 加入群组
+ */
+export class JoinGroup {
+  group_id: string
+  is_allow_status: number
+  role: string
+  device_sn: number
+
+  constructor(group_id: string, is_allow_status: number, role: string, device_sn: number) {
+    this.group_id = group_id
+    this.is_allow_status = is_allow_status
+    this.role = role
+    this.device_sn = device_sn
+  }
+}
+
+
+/**
+ * 群组成员列表传参
+ */
+export class GroupMemberListParams implements PageParams {
+  pageNum: number
+  pageSize: number
+  group_id: number
+
+  constructor(pageNum: number, pageSize: number, groupId: number) {
+    this.pageNum = pageNum
+    this.pageSize = pageSize
+    this.group_id = groupId
+  }
+}
+
+/**
+ * 抽象标点
+ */
+export interface GroupPointInterface {
+  group_id: number
+  print_type: number
+  location: Array<Location | PointLatLng>
+  print_name: string
+  print_desc: string
+  id: number
+}
+
+/**
+ * 自定义标点模型
+ */
+
+export class GroupPointModel implements GroupPointInterface {
+  group_id: number
+  print_type: number
+  location: Array<Location | PointLatLng>
+  print_name: string
+  print_desc: string
+  id: number
+
+  constructor(e: GroupPointInterface) {
+    this.group_id = e.group_id
+    this.print_type = e.print_type
+    this.location = e.location
+    this.print_name = e.print_name
+    this.print_desc = e.print_desc
+    this.id = e.id
+  }
+}
+
+/**
+ * 抽象群组成员
+ */
+export interface GroupMemberInterface {
+  id: number
+  group_id: number
+  user_id: number
+  device_id: number
+  join_time: string
+  is_allow_status: number
+  is_valid: number
+  start_time: string
+  end_time: string
+  share_status: number
+  status: number
+  role: string
+  time: number
+  user?: UserInfoInterface | UserInfoType
+  group?: GroupInterface | GroupTypeModel
+}
+
+
+/**
+ * 群组成员模型
+ */
+export class GroupMemberType implements GroupMemberInterface {
+  id: number
+  group_id: number
+  user_id: number
+  device_id: number
+  join_time: string
+  is_allow_status: number
+  is_valid: number
+  start_time: string
+  end_time: string
+  share_status: number
+  status: number
+  role: string
+  time: number
+  user?: UserInfoInterface
+  group?: GroupInterface
+  key: string
+
+  constructor(e: GroupMemberInterface) {
+    this.id = e.id
+    this.group_id = e.group_id
+    this.user_id = e.user_id
+    this.device_id = e.device_id
+    this.join_time = e.join_time
+    this.is_allow_status = e.is_allow_status
+    this.is_valid = e.is_valid
+    this.start_time = e.start_time
+    this.end_time = e.end_time
+    this.share_status = e.share_status
+    this.status = e.status
+    this.role = e.role
+    this.key = e.id + Date.now() + ''
+    this.time = e.time
+    if (e.user) {
+      this.user = new UserInfoType(e.user as UserInfoInterface)
+    }
+    if (e.group) {
+      this.group = new GroupTypeModel(e.group as GroupInterface)
+    }
+
+
+    // this.group = e.group
+  }
+}
+
+/**
+ * 群员详情（权限）响应
+ */
+export interface GroupMemberSettingType extends Base<GroupMemberType> {}
+
+export class PointLatLng {
+  constructor(latitude: number, longitude: number) {
+    this.latitude = latitude
+    this.longitude = longitude
+  }
+
+  /**
+   * 纬度 (垂直方向)
+   * @since 1.0.0
+   */
+  latitude: number;
+  /**
+   * 经度 (水平方向)
+   * @since 1.0.0
+   */
+  longitude: number;
+}
+
+/**
+ * 自定义标点
+ */
+export interface GroupPointType extends Base<Array<GroupPointModel>> {}
+
+/**
+ * 修改权限参数
+ */
+@ObservedV2
+export class editSettingParams {
+  @Trace group_id: number
+  @Trace share_status: number | boolean
+  @Trace is_allow_status: number | boolean
+  @Trace time: number
+  @Trace userId?: number
+
+  constructor(group_id: number, share_status: number, is_allow_status: number, time: number) {
+    this.group_id = group_id
+    this.share_status = share_status
+    this.is_allow_status = is_allow_status
+    this.time = time
+  }
+
+  setUserId(user: number) {
+    this.userId = user
+  }
+
+  setGroupId(groupId: number) {
+    this.group_id = groupId
+  }
+}
+
+
+/**
+ * 持久化共享设置
+ */
+export class editSettingPer {
+  group_id: number
+  share_status: number | boolean
+  time: number
+  userId: number
+  startTime: string
+  endTime: string
+  id: string
+
+  constructor(group_id: number, share_status: number | boolean, time: number, userId: number, startTime: string,
+    endTime: string) {
+    this.group_id = group_id
+    this.share_status = share_status
+    this.time = time
+    this.userId = userId
+    this.startTime = startTime
+    this.endTime = endTime
+
+    this.id = new Date().getTime().toString()
+  }
+}
+
+
+/**
+ * ==================================设备===============================================
+ */
+
+export class SaveLocation {
+  log: number
+  lat: number
+  battery: number
+  signal_status: number
+  group_id: string
+
+  constructor(log: number, lat: number, battery: number, signal_status: number, group_id: string) {
+    this.log = log
+    this.lat = lat
+    this.battery = battery
+    this.signal_status = signal_status
+    this.group_id = group_id
+  }
+}
+
+
+/**
+ * 抽象设备信息
+ */
+export interface DeviceInterface {
+  id: number,
+  device_name: string,
+  signal_status: number,
+  device_sn: string,
+  user_id: number,
+  battery: number,
+  last_active_time: string
+  last_active_time_desc: string
+}
+
+/**
+ * 设备模型
+ */
+export class DeviceType implements DeviceInterface {
+  id: number
+  device_name: string
+  signal_status: number
+  signal_status_desc: string = ''
+  device_sn: string
+  user_id: number
+  battery: number
+  last_active_time_desc: string
+
+  constructor(e: DeviceInterface) {
+    this.id = e.id
+    this.device_name = e.device_name
+    this.signal_status = e.signal_status
+    this.signal_status_desc = WifiType.getLabelByValue(e.signal_status)
+    this.device_sn = e.device_sn
+    this.user_id = e.user_id
+    this.battery = e.battery
+    this.last_active_time = e.last_active_time
+    this.last_active_time_desc = formatDates(new Date(e.last_active_time), 'yyyy-MM-dd hh:mm')
+  }
+
+  last_active_time: string
+}
+
+export class BindDevice {
+  device_name: string
+  device_sn: string
+  battery: number
+  signal_status: number
+
+  constructor(device_name: string, device_sn: string, battery: number, signal_status: number) {
+    this.device_name = device_name
+    this.device_sn = device_sn
+    this.battery = battery
+    this.signal_status = signal_status
+  }
+}
+
+
+export class SystemInfo {
+  battery: number
+  signal_status: number
+
+  constructor(battery: number, signal_status: number) {
+    this.battery = battery
+    this.signal_status = signal_status
+  }
+}
+
+
+/**
+ * ==================================websocket===============================================
+ */
+export class MessageData {
+}
+
+export class Message {
+  type: string = ''
+  content: string = ''
+  data: MessageData | null
+
+  constructor(type: string, content: string, data: MessageData | null) {
+    this.type = type
+    this.content = content
+    this.data = data
+  }
+}
+
+export class WxceedingWarningUser {
+  userId: number
+  username: string
+  portrait: string
+
+  constructor(userId: number, username: string, portrait: string) {
+    this.userId = userId
+    this.username = username
+    this.portrait = portrait
+  }
+}
+
+export class WxceedingWarningDevice {
+  battery: number
+  signal_status: number
+
+  constructor(battery: number, signal_status: number) {
+    this.battery = battery
+    this.signal_status = signal_status
+  }
+}
+
+export class WxceedingWarningGroup {
+  name: string
+  id: number | string
+
+  constructor(name: string, id: number | string) {
+    this.name = name
+    this.id = id
+  }
+}
+
+export class WxceedingWarningInterface {
+  user: WxceedingWarningUser
+  device: WxceedingWarningDevice
+  group: WxceedingWarningGroup
+  notice_id: number
+  time: string
+
+  constructor(user: WxceedingWarningUser, device: WxceedingWarningDevice, group: WxceedingWarningGroup,
+    notice_id: number, time: string) {
+    this.user = user
+    this.device = device
+    this.group = group
+    this.notice_id = notice_id
+    this.time = time
+  }
+}
+
+
+export class SOSWaringType {
+  user: WxceedingWarningUser
+  device: WxceedingWarningDevice
+  group: WxceedingWarningGroup
+  notice_id: number
+  time: string
+  content: string
+
+  constructor(user: WxceedingWarningUser, device: WxceedingWarningDevice, group: WxceedingWarningGroup,
+    notice_id: number, time: string, content: string) {
+    this.user = user
+    this.device = device
+    this.group = group
+    this.notice_id = notice_id
+    this.time = time
+    this.content = content
+  }
+}
+
+
+/**
+ * ==================================通知===============================================
+ */
+
+export interface NoticeInterface {
+  id: number,
+  type: number,
+  title: string,
+  content: string,
+  create_time: string,
+  update_time: string,
+  user: UserInfoInterface,
+  group: GroupInterface,
+}
+
+
+export class noticeType implements NoticeInterface {
+  id: number
+  type: number
+  title: string
+  content: string
+  create_time: string
+  update_time: string
+  user: UserInfoType
+  group: GroupTypeModel
+
+  constructor(e: NoticeInterface) {
+    this.id = e.id
+    this.type = e.type
+    this.title = e.title
+    this.content = e.content
+    this.create_time = e.create_time
+    this.update_time = e.update_time
+    this.user = new UserInfoType(e.user)
+    this.group = new GroupTypeModel(e.group)
+  }
+}
+
+
+/**
+ * 通知列表响应
+ */
+export interface NoticeListResponse extends Base<BasePage<noticeType>> {}

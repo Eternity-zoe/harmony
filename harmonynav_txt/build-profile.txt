@@ -1,0 +1,54 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "E:/dev/peer-app/peer.p12",
+          "storePassword": "000000183EA2502740EDDC34DE8D3BC3B6C59D423CBF9AF19BBCC08271A751BC106CD8DC8FD21ECD",
+          "keyAlias": "peer",
+          "keyPassword": "00000018F315A6F0825880CDD7F9798AF1C2930E26D08EDE1F3C0417476DBC02FCFB7D791F0111F4",
+          "signAlg": "SHA256withECDSA",
+          "profile": "E:/dev/peer-app/peerRelease.p7b",
+          "certpath": "E:/dev/peer-app/peer.cer"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

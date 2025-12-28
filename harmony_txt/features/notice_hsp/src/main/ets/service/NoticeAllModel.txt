@@ -1,0 +1,62 @@
+import {
+  BaseListV2,
+  getUrl,
+  GroupListResponse,
+  GroupMemberInterface,
+  GroupMemberType,
+  HttpUtilsObj,
+  NoticeInterface,
+  NoticeListResponse,
+  noticeType,
+  PageParams,
+  ServiceList
+} from "utils_har";
+import { LoadingStatus } from "utils_har/src/main/ets/service/dict";
+import { promptAction } from "@kit.ArkUI";
+import json from "@ohos.util.json";
+
+@ObservedV2
+export class NoticeAllListModel extends BaseListV2<noticeType> {
+  @Trace modeList: ServiceList<noticeType> = new ServiceList<noticeType>()
+
+  constructor() {
+    super()
+    this.size=2
+  }
+
+
+  async getList(type:number): Promise<boolean> {
+    try {
+      let listUrl = getUrl('getAllGroupList')
+      let params: PageParams = {
+        pageNum: this.page,
+        pageSize: this.size
+      }
+      let result =
+        await HttpUtilsObj.request<NoticeListResponse>(`${listUrl.url}?type=${type}&pageNum=${this.page}&pageSize=${this.size}`,
+          { method: listUrl.method,   })
+      let data = result.data.data
+      if (this.page == 1) {
+        this.list = []
+        this.modeList.reset()
+      }
+      data.forEach((v: NoticeInterface) => {
+        this.modeList.pushData(new noticeType(v as NoticeInterface))
+      })
+
+
+      this.setPage(this.modeList.totalCount(), result.data.total)
+
+      return true
+    } catch (e) {
+      return false
+    }
+  }
+
+  reset() {
+    this.page = 1
+    this.size = 10
+    this.status = LoadingStatus.MORE
+    this.modeList.reset()
+  }
+}

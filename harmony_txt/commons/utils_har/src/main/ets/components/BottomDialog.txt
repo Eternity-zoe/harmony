@@ -1,0 +1,47 @@
+// 弹窗交互
+@CustomDialog
+@Component
+export struct BottomDialog {
+  controller: CustomDialogController = new CustomDialogController({
+    builder: BottomDialog({}),
+    autoCancel: false
+  })
+  @Prop isBox: boolean = false
+  @State showFlag: Visibility = Visibility.Visible;
+  @State isAutoCancel: boolean = false;
+  @BuilderParam
+  builderContent: (self: BottomDialog) => void
+
+  build() {
+    Stack() {
+      Column() {
+        this.builderContent(this)
+      }
+      .padding(this.isBox ? 0 : 15)
+      .borderRadius({ topLeft: 12, topRight: 12 })
+      .width('100%')
+      .backgroundColor(Color.White)
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+    }
+    .alignContent(Alignment.Bottom)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+    .width('100%')
+    .height('100%')
+    .onClick(() => {
+      this.cancel();
+    })
+    .visibility(this.showFlag)
+    .transition(TransitionEffect.asymmetric(TransitionEffect.move(TransitionEdge.BOTTOM),
+      TransitionEffect.move(TransitionEdge.BOTTOM)).animation({ duration: 300 }))
+  }
+
+  cancel() {
+    this.showFlag = Visibility.Hidden
+    let timer = setTimeout(() => {
+      this.controller.close()
+
+      clearTimeout(timer)
+      timer = 0
+    }, 300)
+  }
+}

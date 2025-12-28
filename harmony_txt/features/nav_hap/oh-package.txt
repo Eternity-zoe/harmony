@@ -1,0 +1,14 @@
+{
+  "name": "nav_hap",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "utils_har": "file:../../commons/utils_har",
+    "permissions_har": "file:../../commons/permissions_har",
+    "@amap/amap_lbs_navi": ">=2.2.3",
+  }
+}
+

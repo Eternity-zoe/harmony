@@ -1,0 +1,42 @@
+{
+  "module": {
+    "name": "nav_hap",
+    "type": "feature",
+    "description": "$string:module_desc",
+    "mainElement": "Nav_hapAbility",
+    "deviceTypes": [
+      "phone",
+      "tablet",
+      "2in1"
+    ],
+
+    "deliveryWithInstall": false,
+    "pages": "$profile:main_pages",
+    "abilities": [
+      {
+        "name": "Nav_hapAbility",
+        "srcEntry": "./ets/nav_hapability/Nav_hapAbility.ets",
+        "description": "$string:Nav_hapAbility_desc",
+        "icon": "$media:layered_image",
+        "label": "$string:Nav_hapAbility_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background",
+        "exported": true,
+        "orientation": "auto_rotation",
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ]
+          }
+        ],
+        "backgroundModes": [
+          "location"
+        ]
+      }
+    ],
+     }
+}

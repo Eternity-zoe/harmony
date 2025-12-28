@@ -1,0 +1,12 @@
+<svg viewBox="0 0 28.9937 28.9935" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="28.993652" height="28.993530" fill="none" customFrame="#000000">
+	<g id="Group 9821" style="mix-blend-mode:normal">
+		<g style="mix-blend-mode:normal">
+			<path id="Ellipse 67" d="M28.9935 14.4967C28.9935 22.5031 22.5031 28.9935 14.4967 28.9935C6.49041 28.9935 0 22.5031 0 14.4967C0 6.49041 6.49041 0 14.4967 0C22.5031 0 28.9935 6.49041 28.9935 14.4967Z" fill="rgb(255,146,108)" fill-rule="evenodd" />
+		</g>
+		<g id="编辑" style="mix-blend-mode:normal">
+			<g style="mix-blend-mode:normal">
+				<path id="形状" d="M23.4028 11.4157L17.8028 5.7157L16.0028 7.4157L21.7028 13.1157L23.4028 11.4157ZM15.1028 8.3157L20.8028 14.0157L13.1028 21.7157L7.40283 21.7157L7.40283 16.0157L15.1028 8.3157ZM15.1028 11.2157L9.40282 16.9157L9.40282 19.7157L12.2028 19.7157L17.9028 14.0157L15.1028 11.2157Z" fill="rgb(255,255,255)" fill-rule="evenodd" />
+			</g>
+		</g>
+	</g>
+</svg>

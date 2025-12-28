@@ -1,0 +1,57 @@
+import {
+  BaseListV2,
+  getUrl,
+  GroupListResponse,
+  GroupMemberInterface,
+  GroupMemberType,
+  HttpUtilsObj,
+  PageParams,
+  ServiceList
+} from "utils_har";
+import { LoadingStatus } from "utils_har/src/main/ets/service/dict";
+import { promptAction } from "@kit.ArkUI";
+
+@ObservedV2
+export class GroupListModel extends BaseListV2<GroupMemberType> {
+  @Trace modeList: ServiceList<GroupMemberType> = new ServiceList<GroupMemberType>()
+
+  constructor() {
+    super()
+  }
+
+
+  async getList(): Promise<boolean> {
+    try {
+      let listUrl = getUrl('GroupList')
+      let params: PageParams = {
+        pageNum: this.page,
+        pageSize: this.size
+      }
+      let result =
+        await HttpUtilsObj.request<GroupListResponse>(`${listUrl.url}?pageNum=${this.page}&pageSize=${this.size}`,
+          { method: listUrl.method,   })
+      let data = result.data.data
+      if (this.page == 1) {
+        this.list = []
+        this.modeList.reset()
+      }
+      data.forEach((v: GroupMemberInterface) => {
+        this.modeList.pushData(new GroupMemberType(v as GroupMemberInterface))
+      })
+
+
+      this.setPage(this.modeList.totalCount(), result.data.total)
+
+      return true
+    } catch (e) {
+      return false
+    }
+  }
+
+  reset() {
+    this.page = 1
+    this.size = 10
+    this.status = LoadingStatus.MORE
+    this.modeList.reset()
+  }
+}

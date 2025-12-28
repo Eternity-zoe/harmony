@@ -1,0 +1,711 @@
+2025-09-18 14:54:37 0-0/hdc I/I00000/HiLog: ========Zeroth log of type: init
+ 2025-09-18 14:54:37 605-605/hdc I/I02C01/hmos_cust_carrier_mount/CustCarrierMount: MountCarrierToShared start
+ 2025-09-18 14:54:37 605-605/hdc I/I02C01/hmos_cust_carrier_mount/CustCarrierMount: success to mount carrier to shared
+ 2025-09-18 14:54:38 1149-1149/hdc W/I02C01/hmos_cust_carrier_mount/CustCarrierMount: not exsit CUST_GLOBAL_CARRIER_DIR or COTA_PARAM_CARRIER_DIR
+ 2025-11-25 16:03:53 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Do response finish. {"confd":"68","call":"not_xdevice","request_id":"20251125160354000192"}
+ 2025-11-25 16:03:53 52717-53948/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: Close socket: 68
+ 2025-11-25 16:03:58 3433-54120/hdc E/A00F00/com.huawei.hmos.aidataservice/AwarenessAnalysis: [JsonUtil.h:getValue:167]: last obj empty, subkey  nearbyCellInfo
+ 2025-11-25 16:03:58 3433-54120/hdc E/A00F00/com.huawei.hmos.aidataservice/AwarenessAnalysis: [SystemEvent.cpp:Notify:42]: OnDataTrigger dataValue is empty
+ 2025-11-25 16:03:58 3433-54120/hdc W/A00F00/com.huawei.hmos.aidataservice/AwarenessAnalysis: [ResidenceProcessor.cpp:BuildResultAndCache:482]: current not empty
+ 2025-11-25 16:03:58 3433-54120/hdc E/A00F00/com.huawei.hmos.aidataservice/AwarenessAnalysis: [SystemEvent.cpp:Notify:42]: OnDataTrigger dataValue is empty
+ 2025-11-25 16:03:58 53347-53347/hdc E/A02300/com.huawei.hmos.location: core/CellScanManager: getCellInfo error slotId:1, error code: 8300003,errMessage:System internal error.
+ 2025-11-25 16:03:58 53347-53347/hdc W/A02300/com.huawei.hmos.location: core/NetworkKitInterceptor: f23ebcda-bd40-432b-bb87-fac0796fc83a|start:/networklocation/v1/onlineLocation
+ 2025-11-25 16:03:58 53347-53347/hdc W/A0FEA0/com.huawei.hmos.location: core/OUCS:  [APPAUTH]--[WARN] reporter init callback failed, Invalid ecc unit.
+ 2025-11-25 16:03:58 53347-53347/hdc W/A02300/com.huawei.hmos.location: core/NetworkKitInterceptor: f23ebcda-bd40-432b-bb87-fac0796fc83a|end:200
+ 2025-11-25 16:03:58 53347-53347/hdc W/A02300/com.huawei.hmos.location: core/TrackerInterceptor: f23ebcda-bd40-432b-bb87-fac0796fc83a|{"eventId":"LocationServerAPI","transId":"f23ebcda-bd40-432b-bb87-fac0796fc83a","result":200,"errorMsg":"Success-drcn","callTime":1764057838516,"extraInfo":{"request_url":"/networklocation/v1/onlineLocation"},"errorCode":"0"}
+ 2025-11-25 16:03:58 53347-53347/hdc W/A02300/com.huawei.hmos.location: core/HttpClientLoc: f23ebcda-bd40-432b-bb87-fac0796fc83a|response success
+ 2025-11-25 16:03:58 53347-53347/hdc E/A02300/com.huawei.hmos.location: core/LocationEvents: LocationEventsReporter init error, name: undefined, message: Invalid ecc unit.
+ 2025-11-25 16:04:00 3310-3310/hdc W/A01C06/com.ohos.sceneboard/ICON: AppIconCalendarCache --> recevice date change event, nowData: 25, dateText: 25,image is transparent: false, image is empty: false
+ 2025-11-25 16:04:00 5212-50255/hdc W/A03D00/com.ohos.formrenderservice/JSAPP: WeatherCardClockCardTag textBuilder onDateChange with result = 04:04.offset=999
+ 2025-11-25 16:04:00 5212-50255/hdc W/A03D00/com.ohos.formrenderservice/JSAPP: WeatherCardClockCardTag getClockText with formId=1830875198,text=0
+ 2025-11-25 16:04:00 5212-50255/hdc W/A03D00/com.ohos.formrenderservice/JSAPP: WeatherCardClockCardTag getClockText with formId=1830875198,text=4
+ 2025-11-25 16:04:00 5212-50255/hdc W/A03D00/com.ohos.formrenderservice/JSAPP: WeatherCardClockCardTag getClockText with formId=1830875198,text=0
+ 2025-11-25 16:04:00 5212-50255/hdc W/A03D00/com.ohos.formrenderservice/JSAPP: WeatherCardClockCardTag getClockText with formId=1830875198,text=4
+ 2025-11-25 16:04:02 53347-53347/hdc E/A02300/com.huawei.hmos.location: core/LocationEvents: LocationEventsReporter init error, name: undefined, message: Invalid ecc unit.
+ 2025-11-25 16:04:04 52717-53201/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: server: got connection from 127.0.0.1 port 54266
+ 2025-11-25 16:04:04 52717-54319/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call Socketlistener 68
+ 2025-11-25 16:04:04 52717-54319/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: recv msg from client: 1{"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160404000310"}
+ 2025-11-25 16:04:04 52717-54319/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: result: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160404000310","confd":68}, len is 169
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [startSocket]: Call getRecvData: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160404000310","confd":68}
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: start requestHandler str, {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160404000310","confd":68}
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Finish requestHandler.
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: module: com.ohos.devicetest.wifiApiHelper
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: method: getWifiLinkedInfo
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: params: {},[object Object]
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: get module getModuleHelper.
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: invoke getWifiLinkedInfo.
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: get wifi linked info: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-17,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":90,"snr":40,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: response str len: 447
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RPC_NAPI: [NAPI]: call doResponse
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call doResponse
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: doResponse success, data: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-17,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":90,"snr":40,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: , con: 68.
+ 2025-11-25 16:04:04 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Do response finish. {"confd":"68","call":"not_xdevice","request_id":"20251125160404000310"}
+ 2025-11-25 16:04:04 52717-54319/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: Close socket: 68
+ 2025-11-25 16:04:06 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [ioctrl_get_frame] get frame fail, Operation timed out
+ 2025-11-25 16:04:06 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [get_ioctr_frame] ETIMEDOUT with THP_STATE_WORKING status
+ 2025-11-25 16:04:06 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [vendor_print_ic_debug_info]
+ 2025-11-25 16:04:06 1718-2166/hdc E/A00000/aptouch_daemon/afehal: read  reg(0x3d) afedbgdata:
+ 2025-11-25 16:04:06 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 5555 0000 ffffadbf ffffc74c 00d6 0000 6963 5bf6 56dc 0000
+ 2025-11-25 16:04:06 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 0000 0000 0001 0000 0001 56df 0000 0000 0000 0801
+ 2025-11-25 16:04:06 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 0cca 0001 0015 0000 0000 6963 0000 0000 6963 0000
+ 2025-11-25 16:04:06 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 391a 56dd 0000 0000 0000 0000 0000 0000 0000 0000
+ 2025-11-25 16:04:06 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [get_ioctr_frame] ret=110, Operation timed out
+ 2025-11-25 16:04:06 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [fts_parse_ioctrl_frame] DT[0003],Po[0000]->gest[0],Index[27051],state[0302],freq[246],Rate[70],Raw[31341,32796,31487],Dbg[0000]
+ 2025-11-25 16:04:06 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [fts_parse_ioctrl_frame] DT[0003],Po[0000]->gest[0],Index[27052],state[0202],freq[246],Rate[70],Raw[31360,32859,31550],Dbg[0000]
+ 2025-11-25 16:04:06 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [fts_parse_ioctrl_frame] DT[0003],Po[0000]->gest[0],Index[27068],state[0201],freq[246],Rate[70],Raw[31118,32711,31545],Dbg[0000]
+ 2025-11-25 16:04:14 52717-53201/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: server: got connection from 127.0.0.1 port 54268
+ 2025-11-25 16:04:14 52717-54676/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call Socketlistener 68
+ 2025-11-25 16:04:14 52717-54676/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: recv msg from client: 1{"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160414000502"}
+ 2025-11-25 16:04:14 52717-54676/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: result: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160414000502","confd":68}, len is 169
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [startSocket]: Call getRecvData: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160414000502","confd":68}
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: start requestHandler str, {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160414000502","confd":68}
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Finish requestHandler.
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: module: com.ohos.devicetest.wifiApiHelper
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: method: getWifiLinkedInfo
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: params: {},[object Object]
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: get module getModuleHelper.
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: invoke getWifiLinkedInfo.
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: get wifi linked info: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-18,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":90,"snr":41,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: response str len: 447
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RPC_NAPI: [NAPI]: call doResponse
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call doResponse
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: doResponse success, data: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-18,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":90,"snr":41,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: , con: 68.
+ 2025-11-25 16:04:14 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Do response finish. {"confd":"68","call":"not_xdevice","request_id":"20251125160414000502"}
+ 2025-11-25 16:04:14 52717-54676/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: Close socket: 68
+ 2025-11-25 16:04:24 52717-53201/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: server: got connection from 127.0.0.1 port 54270
+ 2025-11-25 16:04:24 52717-55056/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call Socketlistener 68
+ 2025-11-25 16:04:24 52717-55056/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: recv msg from client: 1{"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160424000654"}
+ 2025-11-25 16:04:24 52717-55056/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: result: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160424000654","confd":68}, len is 169
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [startSocket]: Call getRecvData: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160424000654","confd":68}
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: start requestHandler str, {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160424000654","confd":68}
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Finish requestHandler.
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: module: com.ohos.devicetest.wifiApiHelper
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: method: getWifiLinkedInfo
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: params: {},[object Object]
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: get module getModuleHelper.
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: invoke getWifiLinkedInfo.
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: get wifi linked info: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-16,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":90,"snr":39,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: response str len: 447
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RPC_NAPI: [NAPI]: call doResponse
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call doResponse
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: doResponse success, data: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-16,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":90,"snr":39,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: , con: 68.
+ 2025-11-25 16:04:24 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Do response finish. {"confd":"68","call":"not_xdevice","request_id":"20251125160424000654"}
+ 2025-11-25 16:04:24 52717-55056/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: Close socket: 68
+ 2025-11-25 16:04:26 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [ioctrl_get_frame] get frame fail, Operation timed out
+ 2025-11-25 16:04:26 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [get_ioctr_frame] ETIMEDOUT with THP_STATE_WORKING status
+ 2025-11-25 16:04:26 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [vendor_print_ic_debug_info]
+ 2025-11-25 16:04:26 1718-2166/hdc E/A00000/aptouch_daemon/afehal: read  reg(0x3d) afedbgdata:
+ 2025-11-25 16:04:26 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 5555 0000 ffffadc1 ffffc760 00d6 0000 6987 6557 56dd 0000
+ 2025-11-25 16:04:26 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 0000 0000 0001 0000 0001 56e0 0000 0000 0000 0801
+ 2025-11-25 16:04:26 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 0cca 0001 0015 0000 0000 6987 0000 0000 6987 0000
+ 2025-11-25 16:04:26 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 3910 56de 0000 0000 0000 0000 0000 0000 0000 0000
+ 2025-11-25 16:04:26 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [get_ioctr_frame] ret=110, Operation timed out
+ 2025-11-25 16:04:26 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [fts_parse_ioctrl_frame] DT[0003],Po[0000]->gest[0],Index[27087],state[0302],freq[246],Rate[70],Raw[31366,32826,31613],Dbg[0000]
+ 2025-11-25 16:04:26 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [fts_parse_ioctrl_frame] DT[0003],Po[0000]->gest[0],Index[27088],state[0202],freq[246],Rate[70],Raw[31248,32818,31575],Dbg[0000]
+ 2025-11-25 16:04:26 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [fts_parse_ioctrl_frame] DT[0003],Po[0000]->gest[0],Index[27104],state[0201],freq[246],Rate[70],Raw[31300,32801,31514],Dbg[0000]
+ 2025-11-25 16:04:32 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: Info_NotifyManager: will disconnect search service
+ 2025-11-25 16:04:32 3367-3367/hdc W/A02112/com.ohos.FusionSearch/[FusionSearch]100_2.0.7.300.545: [CoreAbility], ServiceExtensionAbility onDisconnect start, w: {"deviceId":"","bundleName":"com.ohos.FusionSearch","abilityName":"CoreAbility","moduleName":"core","uri":"","type":"","flags":0,"action":"","parameters":{"moduleName":"core","ohos.aafwk.param.callerAbilityName":"AiDataServiceAbility","ohos.aafwk.param.callerBundleName":"com.huawei.hmos.aidataservice","ohos.aafwk.param.callerPid":3433,"ohos.aafwk.param.callerToken":537513506,"ohos.aafwk.param.callerUid":20020025,"ohos.param.callerAppCloneIndex":0},"fds":{},"entities":[]}
+ 2025-11-25 16:04:32 3367-3367/hdc W/A02112/com.ohos.FusionSearch/[FusionSearch]100_2.0.7.300.545: [CoreAbility], ServiceExtensionAbility onDisconnect success, w: {"deviceId":"","bundleName":"com.ohos.FusionSearch","abilityName":"CoreAbility","moduleName":"core","uri":"","type":"","flags":0,"action":"","parameters":{"moduleName":"core","ohos.aafwk.param.callerAbilityName":"AiDataServiceAbility","ohos.aafwk.param.callerBundleName":"com.huawei.hmos.aidataservice","ohos.aafwk.param.callerPid":3433,"ohos.aafwk.param.callerToken":537513506,"ohos.aafwk.param.callerUid":20020025,"ohos.param.callerAppCloneIndex":0},"fds":{},"entities":[]}
+ 2025-11-25 16:04:32 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: Info_NotifyManager: request to disconnect search service done
+ 2025-11-25 16:04:32 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: Info_NotifyManager: disconnect search service success, connectId: 13595
+ 2025-11-25 16:04:34 52717-53201/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: server: got connection from 127.0.0.1 port 54272
+ 2025-11-25 16:04:34 52717-55404/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call Socketlistener 68
+ 2025-11-25 16:04:34 52717-55404/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: recv msg from client: 1{"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160434000943"}
+ 2025-11-25 16:04:34 52717-55404/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: result: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160434000943","confd":68}, len is 169
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [startSocket]: Call getRecvData: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160434000943","confd":68}
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: start requestHandler str, {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160434000943","confd":68}
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Finish requestHandler.
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: module: com.ohos.devicetest.wifiApiHelper
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: method: getWifiLinkedInfo
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: params: {},[object Object]
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: get module getModuleHelper.
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: invoke getWifiLinkedInfo.
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: get wifi linked info: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-18,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":90,"snr":40,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: response str len: 447
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RPC_NAPI: [NAPI]: call doResponse
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call doResponse
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: doResponse success, data: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-18,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":90,"snr":40,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: , con: 68.
+ 2025-11-25 16:04:34 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Do response finish. {"confd":"68","call":"not_xdevice","request_id":"20251125160434000943"}
+ 2025-11-25 16:04:34 52717-55404/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: Close socket: 68
+ 2025-11-25 16:04:34 52183-52183/hdc E/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]LoginCompleted: unsubscribe success
+ 2025-11-25 16:04:34 52183-52183/hdc E/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]LogoutAccountE: unsubscribe success
+ 2025-11-25 16:04:34 52183-52183/hdc E/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]LoginMergeAppe: unsubscribe success
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: LauncherAbilityManager --> mBundleStatusCallback add bundleName: com.example.peer, userId: 100, appIndex: 0, mUserId 100
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: AppModel --> installationSubscriberCallBack event: usual.event.PACKAGE_ADDED bundleName: com.example.peer appIndex: 0
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: ResourceManager --> deleteAppResourceCacheByBundle,bundleName is com.example.peer
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: IconResourceManager --> deleteIconResourceByBundle, bundleName:com.example.peer
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: MemoryCache --> delete all memory cache com.example.peer
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: IconResourceManager --> deletingIcons remove, bundleName:com.example.peer
+ 2025-11-25 16:04:42 32176-32176/hdc W/A0FF00/com.huawei.hms.adsservice/[HiAd]: AdsDataUtils-78301, Current API version is too low to load data service
+ 2025-11-25 16:04:42 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBMultiWindowManager --> ignore package change event, bundleName: com.example.peer appIndex: 0
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: FormModel --> get all forms from layout
+ 2025-11-25 16:04:42 3310-3310/hdc E/A01B01/com.ohos.sceneboard/HOME: PageDesktopViewModel --> no bundle in formModel(undefined) or appModel(false)
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: PageDesktopViewModel --> The app does not have a shortcut.
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: PageDesktopViewModel --> regroupDataAppListChange, usual.event.PACKAGE_ADDED, com.example.peer 0, false
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: RdbStoreManager --> updateNewInstalledGridInfo:com.example.peer
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: PageDesktopViewModel --> updateAppItemLayoutInfo: this item: com.example.peerEntryAbilityentry0 is exist in gridLayout!
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: PageDesktopViewModel --> getAppListInfo appListInfo layoutInfo 23 23 undefined
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: PageDesktopViewModel --> lightPagingFiltering appListInfo length: 23 waterfallInfolength: 0
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: LayoutViewModel --> updateDesktopLayoutData, reason: lightPagingFiltering, app length: 3
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: SwiperPage --> SwiperPage appListInfoChange, indexInSwiper: 0, mAppListInfo.length: 9
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: SwiperPage --> SwiperPage appListInfoChange, indexInSwiper: 1, mAppListInfo.length: 10
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: SwiperPage --> SwiperPage appListInfoChange, indexInSwiper: 2, mAppListInfo.length: 4
+ 2025-11-25 16:04:42 3310-55803/hdc W/A01B01/com.ohos.sceneboard/HOME: taskPool_isExistInGridLayout --> isExistInGridLayout query start gridlayout_info
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: BundleManagerFwk --> getIconResourceFromFwk for com.example.peer entry EntryAbility 0 false undefined begin
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: CheckEmptyUtils --> isEmptyPixelMap getPixelBytesNumber throw error code: 501, return false
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: FormModel --> com.example.peer, no cards after filter form center card
+ 2025-11-25 16:04:42 3310-55805/hdc W/A01B01/com.ohos.sceneboard/HOME: taskPool_isExistInGridLayout --> isExistInGridLayout query start gridlayout_info
+ 2025-11-25 16:04:42 3310-55843/hdc W/A01B01/com.ohos.sceneboard/HOME: taskPool_isExistInGridLayout --> isExistInGridLayout query end false
+ 2025-11-25 16:04:42 3310-55843/hdc W/A01B01/com.ohos.sceneboard/HOME: taskPool_isExistInGridLayout --> isExistInGridLayout query end false
+ 2025-11-25 16:04:42 3310-55808/hdc W/A01B00/com.ohos.sceneboard/SCB: IconResourceUtils --> getIconResource from bms getLauncherAbilityResourceInfo for com.example.peer 0
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: DesktopItem --> build item typeId[0],iconId[16777219],cardId[undefined],folderId[undefined],formStackId[undefined],rowColumn[2,1], page[1],area[1, 1],iconResource[undefined],moduleName[entry],abilityName[EntryAbility],appName[label], isFolderChange:false
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01C06/com.ohos.sceneboard/ICON: AppIconEvent --> init icon image bundleName: com.example.peer,appIndex: 0,shortcutId: ,appIconId: 16777219
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01C06/com.ohos.sceneboard/ICON: AppIconEvent --> dynamic icon: false
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: PageDesktopViewModel --> buildCreateRegionFolderMenu not support
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01C06/com.ohos.sceneboard/ICON: ShortcutViewModel --> checkShortCutInfo length: 0
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: PageDesktopViewModel --> bundleName: com.example.peer not support card, formInfoList: undefined, appIndex :0}
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: AppShareUtils --> Whether the app support share, appInfo: com.example.peer, 0, 0, , undefined
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: AppShareUtils --> Apply default rule, appDistributionType: app_gallery, specifiedDistributionType:
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01C06/com.ohos.sceneboard/ICON: AppIconDisableMaskEvent --> enable: com.example.peer_0_false
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01C06/com.ohos.sceneboard/ICON: AppIconModel --> disableShadow:true, isBarPhone:true, isOnlineTheme:false, extra:true
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: RdbStoreManager --> insertGridLayoutInfo start, length=1, isOuter=false
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: BundleManagerFwk --> getIconResourceFromFwk for com.example.peer entry EntryAbility 0 false undefined begin
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: CheckEmptyUtils --> isEmptyPixelMap getPixelBytesNumber throw error code: 501, return false
+ 2025-11-25 16:04:42 3310-55808/hdc W/A01B00/com.ohos.sceneboard/SCB: GraphicUtils --> getHdsLayeredIcon bundleName: com.example.peer
+ 2025-11-25 16:04:42 3310-55808/hdc W/A01B00/com.ohos.sceneboard/SCB: GraphicUtils --> com.example.peer Layered background Image, size: (512, 512), pixelFormat: 4, leftTopPixel is transparent: false, 245-121-44-254
+ 2025-11-25 16:04:42 3310-55808/hdc W/A01B00/com.ohos.sceneboard/SCB: GraphicUtils --> com.example.peer Layered foreground Image, size: (512, 512), pixelFormat: 4, leftTopPixel is transparent: true, 0-0-0-0
+ 2025-11-25 16:04:42 3310-55805/hdc W/A01B00/com.ohos.sceneboard/SCB: IconResourceUtils --> getIconResource from bms getLauncherAbilityResourceInfo for com.example.peer 0
+ 2025-11-25 16:04:42 3310-55808/hdc W/A01B00/com.ohos.sceneboard/SCB: GraphicUtils --> combinePic from HdsLayeredIcon, bundleName: com.example.peer, iconSizeOfGrid: 56.888888888888886
+ 2025-11-25 16:04:42 38695-38695/hdc E/A06666/AppGalleryService/AG/AppGallery: [DeviceInfo]:getDeviceCapability fail, 14700101 : Error : System parameter not found
+ 2025-11-25 16:04:42 3310-3310/hdc E/A00F00/com.ohos.sceneboard/AIDispatcherEngineOH: AiDispatchServiceManager:dispatchMessage callbackMap size is:1
+ 2025-11-25 16:04:42 3310-55805/hdc W/A01B00/com.ohos.sceneboard/SCB: GraphicUtils --> getHdsLayeredIcon bundleName: com.example.peer
+ 2025-11-25 16:04:42 3310-55805/hdc W/A01B00/com.ohos.sceneboard/SCB: GraphicUtils --> com.example.peer Layered background Image, size: (512, 512), pixelFormat: 4, leftTopPixel is transparent: false, 245-121-44-254
+ 2025-11-25 16:04:42 3310-55805/hdc W/A01B00/com.ohos.sceneboard/SCB: GraphicUtils --> com.example.peer Layered foreground Image, size: (512, 512), pixelFormat: 4, leftTopPixel is transparent: true, 0-0-0-0
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: TaskQueue --> stop run task, queueName NotificationSubscribeManager, isFreeze: false, runningCount: 0, tasks length: 0
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: TaskQueue --> stop run task, queueName RdbStore, isFreeze: false, runningCount: 0, tasks length: 0
+ 2025-11-25 16:04:42 60531-60531/hdc E/A06666/.huawei.hmos.aidispatchservice/AIDispatch_51108400: HaEventValueBuilder:buildApiCallStatEventValue::requestMsg is null
+ 2025-11-25 16:04:42 3310-55808/hdc W/A01B00/com.ohos.sceneboard/SCB: GraphicUtils --> combinePic from HdsLayeredIcon, bundleName: com.example.peer, iconSizeOfGrid: 56.888888888888886
+ 2025-11-25 16:04:42 38695-38695/hdc W/A06666/AppGalleryService/AG/AppGallery: [AppRunModeImpl]:isAgreedFromSettings cache, return from:HarServiceMarketStaticSubscriberExtAbility
+ 2025-11-25 16:04:42 38695-38695/hdc W/A06666/AppGalleryService/AG/AppGallery: [antiFraud.FeatureSwitchHelper]:Device api level is 17, current not support.
+ 2025-11-25 16:04:42 38695-38695/hdc E/A06666/AppGalleryService/AG/AppGallery: [DeviceInfo]:getDeviceCapability fail, 14700101 : Error : System parameter not found
+ 2025-11-25 16:04:42 38695-38695/hdc E/A06666/AppGalleryService/AG/AppGallery: [DeviceInfo]:getDeviceCapability fail, 14700101 : Error : System parameter not found
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: BundleManagerFwk --> getIconResourceFromFwk for com.example.peer entry EntryAbility  0 false  undefined end
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: MemoryCache --> setCacheIconPicTypeToMemory: cacheKey com.example.peer#entryEntryAbility0 iconType adaptive, foregroundLength:12458, backgroundLength:93734, combinePicLength:53042
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: IconResourceManager --> combinePicSrc is empty: false, bundleName: com.example.peer, combinePicLength:53042
+ 2025-11-25 16:04:42 38695-38695/hdc E/A06666/AppGalleryService/AG/AppGallery: [DeviceInfo]:getDeviceCapability fail, 14700101 : Error : System parameter not found
+ 2025-11-25 16:04:42 38695-38695/hdc E/A06666/AppGalleryService/AG/AppGallery: [DeviceInfo]:getDeviceCapability fail, 14700101 : Error : System parameter not found
+ 2025-11-25 16:04:42 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: Info_NotifyManager: will connect search service, connectId: 13628
+ 2025-11-25 16:04:42 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: Info_DataItemNotifyHelper: notify to App0x00010xB, size: 1, changeType: insertOrUpdate, notifyDataType: incremental, entityIds: ["e843fa81-c130-43bf-84c4-0c2e461ed443"]
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: DbCache --> setIconResource insert: 222 iconInfo.iconType adaptive,bundleName com.example.peer combinePicLength:53042, foregroundLength:12458, backgroundLength:93734
+ 2025-11-25 16:04:42 3367-3367/hdc W/A02112/com.ohos.FusionSearch/[FusionSearch]100_2.0.7.300.545: [CoreAbility], ServiceExtensionAbility onConnect start, w: {"deviceId":"","bundleName":"com.ohos.FusionSearch","abilityName":"CoreAbility","moduleName":"core","uri":"","type":"","flags":0,"action":"","parameters":{"moduleName":"core","ohos.aafwk.param.callerAbilityName":"AiDataServiceAbility","ohos.aafwk.param.callerAppId":"com.huawei.hmos.aidataservice_BBF47nJKeQL0aCBKuleIxTCUOBi/mmJXBRpGq1jfIOvdXT/sv6hMrwdrnO5khuu9bNiX21mI4XY+kfW/g1c8c/BvM6mnHscqvaQdFmgUL2taMoSzMRWLSKUF9a5aEc9k2w==","ohos.aafwk.param.callerAppIdentifier":"5765880207853016403","ohos.aafwk.param.callerBundleName":"com.huawei.hmos.aidataservice","ohos.aafwk.param.callerPid":3433,"ohos.aafwk.param.callerToken":537513506,"ohos.aafwk.param.callerUid":20020025,"ohos.param.callerAppCloneIndex":0},"fds":{},"entities":[]}
+ 2025-11-25 16:04:42 3367-3367/hdc W/A02112/com.ohos.FusionSearch/[FusionSearch]100_2.0.7.300.545: [CoreAbility], ServiceExtensionAbility onConnect success, want
+ 2025-11-25 16:04:42 38695-55890/hdc E/A00001/AppGalleryService/napi_downloadinstallmanage: group not found: <private>
+ 2025-11-25 16:04:42 38695-55890/hdc E/A06666/AppGalleryService/AG/AppGallery: [ShaderProfileUtil]:chown failed, Error: group not found
+ 2025-11-25 16:04:42 3367-3367/hdc W/A02114/com.ohos.FusionSearch/[FusionSearch]: c entry traceId:kjuyglmkhf, before transform notifyDataType:incremental App0x00010xB insertOrUpdate |size: 1
+ 2025-11-25 16:04:42 3367-3367/hdc W/A06666/com.ohos.FusionSearch/fusionSearchPafLog: traceId:kjuyglmkhf, fusion data abstract all is , AIDataProcess, DataCenterSync|App|insertOrUpdate|incremental, {1,label,e843fa8,2,0,EntryAbility};
+ 2025-11-25 16:04:42 3310-55772/hdc W/A01B01/com.ohos.sceneboard/HOME: taskPool --> queryGridLayoutInfo start
+ 2025-11-25 16:04:42 38695-38695/hdc E/A06666/AppGalleryService/AG/AppGallery: [DeviceInfo]:getDeviceCapability fail, 14700101 : Error : System parameter not found
+ 2025-11-25 16:04:42 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: FormUtil: getFormsInfo failed: {"code":16500100}
+ 2025-11-25 16:04:42 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: Info_NotifyManager: connect search service success, connectId: 13628
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: BundleManagerFwk --> getIconResourceFromFwk for com.example.peer entry EntryAbility  0 false  undefined end
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: MemoryCache --> setCacheIconPicTypeToMemory: cacheKey com.example.peer#entryEntryAbility0 iconType adaptive, foregroundLength:12458, backgroundLength:93734, combinePicLength:53042
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: IconResourceManager --> combinePicSrc is empty: false, bundleName: com.example.peer, combinePicLength:53042
+ 2025-11-25 16:04:42 38695-38695/hdc W/A06666/AppGalleryService/AG/AppGallery: [AppRunModeImpl]:isAgreedFromSettings cache, return from:BaseService
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01C06/com.ohos.sceneboard/ICON: AppIconModel --> disableShadow:true, isBarPhone:true, isOnlineTheme:false, extra:true
+ 2025-11-25 16:04:42 38695-38695/hdc W/A00001/AppGalleryService/NK_COMM_TS: HaHelper onEvent failed, not init.
+ 2025-11-25 16:04:42 3367-3708/hdc W/A02114/com.ohos.FusionSearch/FusionSearchCore: traceId: kjuyglmkhf,[Processing Time] CalcFea finish ,detail [CustomFieldCompatibility->cost:0;AttrFeaCompute->cost:0;AIDataTokenizerFeaCompute->cost:0;PrimaryKeyCompute->cost:0;]
+ 2025-11-25 16:04:42 3367-3708/hdc W/A02112/com.ohos.FusionSearch/FusionSearchCore: traceId: kjuyglmkhf,[Processing Time] AIDataInsert end. costDoFea:38,costMakeFile:0,costJson2Record:0,costRecord2Json:0,costWriteToBinLog:0,costFlush:0,
+ 2025-11-25 16:04:42 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: DbCache --> setIconResource insert: 223 iconInfo.iconType adaptive,bundleName com.example.peer combinePicLength:53042, foregroundLength:12458, backgroundLength:93734
+ 2025-11-25 16:04:42 3310-55847/hdc W/A01B01/com.ohos.sceneboard/HOME: taskPool --> queryGridLayoutInfo rowCount 0
+ 2025-11-25 16:04:42 38695-38695/hdc W/A06666/AppGalleryService/AG/AppGallery: [AppRunModeImpl]:isAgreedFromSettings cache, return from:AppClassifyStub
+ 2025-11-25 16:04:42 38695-38695/hdc E/A06666/AppGalleryService/AG/AppGallery: [DeviceInfo]:getDeviceCapability fail, 14700101 : Error : System parameter not found
+ 2025-11-25 16:04:42 54493-54493/hdc W/A00F00/om.huawei.hmos.aidataservice.1/AiDataService_5.11.3.360: RawfileConfigLoadUtil: load outer config fail, will load inner config: request_debug/request_debug_config.json, error:-119
+ 2025-11-25 16:04:42 3310-55844/hdc W/A01B01/com.ohos.sceneboard/HOME: taskPool --> insertGridLayoutInfo com.example.peer0 0 439
+ 2025-11-25 16:04:42 54493-54493/hdc W/A00001/om.huawei.hmos.aidataservice.1/NK_URL_TS: NetworkService createHttpClient failed, clientId:1656ca95-bb52-4093-aee7-99c6c8347205 already created!
+ 2025-11-25 16:04:42 3367-3708/hdc W/A02114/com.ohos.FusionSearch/FusionSearchCore: traceId: kjuyglmkhf,[Processing Time] UpdateRecordNumber end cost 28
+ 2025-11-25 16:04:42 3367-3367/hdc W/A02112/com.ohos.FusionSearch/[FusionSearch]100_2.0.7.300.545: traceId: kjuyglmkhf,[Processing Time] ts:22,cpp:70,total:92
+ 2025-11-25 16:04:42 38695-38695/hdc W/A0FEA0/AppGalleryService/OUCS: [APPAUTH]--[WARN] reporter init callback failed, Invalid ecc unit.
+ 2025-11-25 16:04:42 54493-54493/hdc E/A00F00/om.huawei.hmos.aidataservice.1/AiDataService_5.11.3.360: HiAnalyticsService: init failed err code: 10008018 , err message: Invalid ecc unit.
+ 2025-11-25 16:04:42 38695-38695/hdc W/A0FEA0/AppGalleryService/OUCS: [APPAUTH]--[WARN] reporter init callback failed, Invalid ecc unit.
+ 2025-11-25 16:04:42 38695-38695/hdc W/A0FEA0/AppGalleryService/OUCS: [APPAUTH]--[WARN] reporter init callback failed, Invalid ecc unit.
+ 2025-11-25 16:04:42 38695-38695/hdc W/A00001/AppGalleryService/NK_COMM_TS: HaHelper onEvent failed, not init.
+ 2025-11-25 16:04:42 38695-38695/hdc E/A06666/AppGalleryService/AG/AppGallery: [ShortcutManager]:resLimitInfo is empty
+ 2025-11-25 16:04:42 38695-38695/hdc W/A00001/AppGalleryService/NK_COMM_TS: HaHelper onEvent failed, not init.
+ 2025-11-25 16:04:42 38695-38695/hdc W/A00001/AppGalleryService/NK_COMM_TS: HaHelper onEvent failed, not init.
+ 2025-11-25 16:04:42 38695-38695/hdc W/A00001/AppGalleryService/NK_COMM_TS: HaHelper onEvent failed, not init.
+ 2025-11-25 16:04:42 38695-38695/hdc W/A00001/AppGalleryService/NK_COMM_TS: HaHelper onEvent failed, not init.
+ 2025-11-25 16:04:42 55841-55841/hdc E/A00001/wei.hmos.asde: staticSubscriber/NK_COMM_TS: NetworkStatus init error: setCallback is not function of CommonCpp
+ 2025-11-25 16:04:42 38695-38695/hdc W/A00001/AppGalleryService/NK_COMM_TS: HaHelper onEvent failed, not init.
+ 2025-11-25 16:04:42 53858-53858/hdc W/A00900/eetimeservice: staticSubscriber/JsAPP: [MEETIME_AccountService] StaticSubscriber onReceiveEvent event is usual.event.PACKAGE_ADDED
+ 2025-11-25 16:04:42 55841-55841/hdc W/A06666/wei.hmos.asde: staticSubscriber/PafLog_TS: LogService PafLogger so load failed, PafLoggerNapi:undefined
+ 2025-11-25 16:04:42 55841-55841/hdc W/A06666/wei.hmos.asde: staticSubscriber/PafLog_TS: NapiChannels PafLogger so load failed, PafLoggerNapi:undefined
+ 2025-11-25 16:04:42 55841-55841/hdc E/A06666/wei.hmos.asde: staticSubscriber/PafLog_TS: initConfig error cppConfig is undefined
+ 2025-11-25 16:04:42 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: FormUtil: getFormsInfo failed: {"code":16500100}
+ 2025-11-25 16:04:42 55841-55841/hdc E/A03900/wei.hmos.asde: staticSubscriber/Ace: getEnumNumberByResourceId error, code: undefined, message: Cannot read property resourceManager of undefined
+ 2025-11-25 16:04:42 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/PafLog_TS: The callInfoMaxLength must be a number. Use 0 instead.
+ 2025-11-25 16:04:42 55841-55841/hdc E/A00001/wei.hmos.asde: staticSubscriber/NK_COMM_TS: HaHelper init error:{"code":10008018,"message":"Invalid ecc unit."}
+ 2025-11-25 16:04:42 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AISuggestionService:checkCeliaRefreshState celia card long time no refresh, need register
+ 2025-11-25 16:04:42 60531-60531/hdc E/A00F00/.huawei.hmos.aidispatchservice/AIDispatcherEngineOH: AISuggestionServiceImpl:dispatchMessage callbackMap size is:1
+ 2025-11-25 16:04:42 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: LauncherActionProcessor:preprocess payload is invalid
+ 2025-11-25 16:04:42 55892-55892/hdc W/A06666/com.huawei.hmos.clouddrive/FLayout/FLCore-Reusable: card block do not support reusable
+ 2025-11-25 16:04:42 55892-55892/hdc W/A06666/com.huawei.hmos.clouddrive/FLayout/FLCore-Reusable: card scrollbar do not support reusable
+ 2025-11-25 16:04:42 55892-55892/hdc W/A06666/com.huawei.hmos.clouddrive/FLayout/FLCore-Reusable: card dynamicchildren do not support reusable
+ 2025-11-25 16:04:42 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: LauncherManager:getFormDistributions default size = 0
+ 2025-11-25 16:04:42 55892-55892/hdc E/A03900/com.huawei.hmos.clouddrive/Ace: getEnumNumberByResourceId error, code: undefined, message: Cannot read property resourceManager of undefined
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: LauncherScreenLayoutChangeRecCommand:recommendInHalfProcess -> recId:12e5f14f652d4ac088ab0bafaa217a8d
+ 2025-11-25 16:04:43 55892-55892/hdc W/A06666/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]EventManager: subscriber is null
+ 2025-11-25 16:04:43 55892-55892/hdc W/A06666/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]EventManager: subscriber is null
+ 2025-11-25 16:04:43 55892-55892/hdc W/A06666/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]SyncUtil: ck_service_sa syncError subscribe begin
+ 2025-11-25 16:04:43 55892-55892/hdc W/A06666/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]DataShareUtil: key cloudSyncConfigStatus already exist value, not need update.
+ 2025-11-25 16:04:43 55892-55892/hdc W/A06666/com.huawei.hmos.clouddrive/PafLog_TS: The callInfoMaxLength must be a number. Use 0 instead.
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]GrsRouteUtil: get grs urls in memory is empty
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/Address/AddressService: getAddress called before init
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: clouddrive_layout setAddress err:"getAddress called before init"
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]HAManager: report  err eventType = 1 isReport = false
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]HAManager: report  err eventType = 1 isReport = false
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/Address/AddressService: getAddress called before init
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: clouddrive_layout setAddress err:"getAddress called before init"
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]HAManager: report  err eventType = 1 isReport = false
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/Address/AddressService: getAddress called before init
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: clouddrive_layout setAddress err:"getAddress called before init"
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]HAManager: report  err eventType = 1 isReport = false
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/Address/AddressService: getAddress called before init
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: LauncherManager:getFormDistributions default size = 0
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: clouddrive_layout setAddress err:"getAddress called before init"
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: LauncherPlacementMode:getPlacementContexts -> launcherFormList is null or empty
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]HAManager: report  err eventType = 1 isReport = false
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/Address/AddressService: getAddress called before init
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: clouddrive_layout setAddress err:"getAddress called before init"
+ 2025-11-25 16:04:43 55892-55993/hdc W/A06666/com.huawei.hmos.clouddrive/PafLog_TS: The callInfoMaxLength must be an integer. Use 0.
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]HAManager: report  err eventType = 1 isReport = false
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/Address/AddressService: getAddress called before init
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: clouddrive_layout setAddress err:"getAddress called before init"
+ 2025-11-25 16:04:43 55892-56066/hdc W/A06666/com.huawei.hmos.clouddrive/PafLog_CPP: [LogServiceManager.cpp(CreateLogService:73)] call CreateLogService, but reuse the LogService
+ 2025-11-25 16:04:43 55892-56066/hdc W/A06666/com.huawei.hmos.clouddrive/PafLog_CPP: [LogServiceManager.cpp(SetDefaultLogService:27)] defaultLogService already exist
+ 2025-11-25 16:04:43 55892-56080/hdc E/A00000/com.huawei.hmos.clouddrive/cloudkit_adapter: dlopen error /system/lib64/libcloudkit_client.z.so
+ 2025-11-25 16:04:43 55892-56080/hdc E/A00000/com.huawei.hmos.clouddrive/cloudkit_adapter: GetCloudBackupApiSymbol error 1
+ 2025-11-25 16:04:43 55892-56080/hdc E/A00000/com.huawei.hmos.clouddrive/cloudkit_proxy: CKGetVersion method get fail
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]SyncUtil: ck_service_sa syncError subscribe ckVersionInfo:
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]SyncUtil: ck_service_sa syncError subscribe version null
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: LauncherManager:getFormDistributions default size = 0
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: ExternalLauncherPlacementMode:getExternalPlacementContexts -> launcherFormList is null or empty
+ 2025-11-25 16:04:43 55892-56077/hdc W/A06666/com.huawei.hmos.clouddrive/PafLog_TS: The callInfoMaxLength must be an integer. Use 0.
+ 2025-11-25 16:04:43 55892-56077/hdc W/A06666/com.huawei.hmos.clouddrive/PafLog_CPP: [LogServiceManager.cpp(CreateLogService:73)] call CreateLogService, but reuse the LogService
+ 2025-11-25 16:04:43 55892-56077/hdc W/A06666/com.huawei.hmos.clouddrive/PafLog_CPP: [LogServiceManager.cpp(SetDefaultLogService:27)] defaultLogService already exist
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: DecayParamsFeatureHandler:fillMaxDecayParams abilityDetailList is EMPTY
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: IntentModelFeatureHandler:execute dsServiceIntentScoreMap is empty
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: CeliaMemoryFeatureHandler:execute services is empty
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: FileUtil:readFile: /data/storage/el1/base/files/global_black_config.json not exist
+ 2025-11-25 16:04:43 55892-56080/hdc W/A06666/com.huawei.hmos.clouddrive/PafLog_TS: The callInfoMaxLength must be an integer. Use 0.
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: config hiAnalytics 'clouddrive_default' failed: {"code":10008018,"message":"Invalid ecc unit."}
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]CommonBaseTask: cancel task error: BusinessError: The task to cancel does not exist, taskpool:: task is not executed or has been executed
+ 2025-11-25 16:04:43 55892-56080/hdc W/A06666/com.huawei.hmos.clouddrive/PafLog_CPP: [LogServiceManager.cpp(CreateLogService:73)] call CreateLogService, but reuse the LogService
+ 2025-11-25 16:04:43 55892-56080/hdc W/A06666/com.huawei.hmos.clouddrive/PafLog_CPP: [LogServiceManager.cpp(SetDefaultLogService:27)] defaultLogService already exist
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: CrowdHelper:isNewUserByUseTime never refresh
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]CommonBaseTask: cancel task error: BusinessError: The task to cancel does not exist, taskpool:: task is not executed or has been executed
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: FileUtil:readFile: /data/storage/el1/base/files/global_black_config.json not exist
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]SyncUtil: get schema cloud not support: com.huawei.hms.textautofill
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]SyncUtil: getAppVersionCode getBundleInfo err: {"code":17700001}
+ 2025-11-25 16:04:43 55892-56066/hdc W/A00000/com.huawei.hmos.clouddrive/chromium: [1125/160443.145993:WARNING:network_change_notifier_napi.cpp(192)] it's isCallJsInited
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmsapp.appgallery(Fallback), modify to uid from launcher:20020024
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.settings(Fallback), modify to uid from launcher:20020065
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.photos(Fallback), modify to uid from launcher:20020048
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.notepad(Fallback), modify to uid from launcher:20020075
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.health(Fallback), modify to uid from launcher:20020029
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.browser(Fallback), modify to uid from launcher:20020071
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.vmall(Fallback), modify to uid from launcher:20020066
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.ailife(Fallback), modify to uid from launcher:20020026
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.camera(Fallback), modify to uid from launcher:20020039
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.email(Fallback), modify to uid from launcher:20020079
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.hiskytone(Fallback), modify to uid from launcher:20020067
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.maps.app(Fallback), modify to uid from launcher:20020053
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.meetime(Fallback), modify to uid from launcher:20020121
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.remotecontroller(Fallback), modify to uid from launcher:20020085
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmos.soundrecorder(Fallback), modify to uid from launcher:20020112
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmsapp.books(Fallback), modify to uid from launcher:20020070
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmsapp.gamecenter(Fallback), modify to uid from launcher:20020072
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmsapp.himovie(Fallback), modify to uid from launcher:20020046
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmsapp.litegames(Fallback), modify to uid from launcher:20020084
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: AbilityInstallFilter:isAppAvailable wrong uid 0 for com.huawei.hmsapp.music(Fallback), modify to uid from launcher:20020062
+ 2025-11-25 16:04:43 55934-55934/hdc E/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: DislikeInfoRepo:queryByServiceId serviceId isEmpty
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: LauncherServiceRankModule:addFusionServiceToExpertSystem fusionPortfolioIds EMPTY
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: IntentRankModel:getEventIntentServices -> no services, intent:10031004
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: IntentRankModel:getEventIntentServices -> no services, intent:10071004
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: IntentRankModel:getEventIntentServices -> no services, intent:10111005
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: IntentRankModel:getEventIntentServices -> no services, intent:10111007
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: IntentRankModel:getEventIntentServices -> no services, intent:10201002
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: IntentRankModel:getEventIntentServices -> no services, intent:1003100400000000
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: IntentRankModel:getEventIntentServices -> no services, intent:1007100430010000
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: IntentRankModel:getEventIntentServices -> no services, intent:1007100430020000
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: IntentRankModel:getEventIntentServices -> no services, intent:1011100530010000
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: IntentRankModel:getEventIntentServices -> no services, intent:1011100730010000
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: IntentRankModel:getEventIntentServices -> no services, intent:1020100230010000
+ 2025-11-25 16:04:43 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: BundleUtil: getCallingInfo exception: BusinessError 17700021: The specified uid is invalid.
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: config hiAnalytics 'clouddrive_cloudsync' failed: {"code":10008018,"message":"Invalid ecc unit."}
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: config hiAnalytics 'clouddrive_cloudalbum' failed: {"code":10008018,"message":"Invalid ecc unit."}
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: config hiAnalytics 'clouddrive_cloudbackup' failed: {"code":10008018,"message":"Invalid ecc unit."}
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: config hiAnalytics 'clouddrive_syncdisk' failed: {"code":10008018,"message":"Invalid ecc unit."}
+ 2025-11-25 16:04:43 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: BundleUtil: getCallingInfo exception: BusinessError 17700021: The specified uid is invalid.
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: config hiAnalytics 'clouddrive_common' failed: {"code":10008018,"message":"Invalid ecc unit."}
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: report event 'CloudDrive' failed: {"code":10008001,"message":"No config found please call setConfigOptions function first."}
+ 2025-11-25 16:04:43 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: EntitiesConfigLoader: cannot find entity config var given table name
+ 2025-11-25 16:04:43 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: ArkDataIndexHandler: unfinished, will return true if preIndex is not empty; otherwise, return false and delete index
+ 2025-11-25 16:04:43 55934-55934/hdc E/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: LauncherPlacementModule:placeService -> placementContexts is empty
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: LauncherScreenLayoutChangeRecCommand:refreshCeliaCard -> launcherRefreshDataList is empty!
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: LauncherScreenLayoutChangeRecCommand:recommendInHalfProcess -> results is empty
+ 2025-11-25 16:04:43 60531-60531/hdc E/A06666/.huawei.hmos.aidispatchservice/AIDispatch_51108400: AiDispatchRemoteAbilityStub:processDispatchData:serviceCallbackonFailed NotifyUserActionByLauncher code:-400
+ 2025-11-25 16:04:43 55934-55934/hdc W/A06666/com.huawei.hmos.aidispatch.1/SubDispatch_51108400: LauncherManager:getFormDistributions default size = 0
+ 2025-11-25 16:04:43 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: EntitiesConfigLoader: cannot find entity config var given table name
+ 2025-11-25 16:04:43 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: ArkDataIndexHandler: unfinished, will return true if preIndex is not empty; otherwise, return false and delete index
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: report event 'CloudDrive' failed: {"code":10008001,"message":"No config found please call setConfigOptions function first."}
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: report event 'CloudDrive' failed: {"code":10008001,"message":"No config found please call setConfigOptions function first."}
+ 2025-11-25 16:04:43 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: BundleUtil: getCallingInfo exception: BusinessError 17700021: The specified uid is invalid.
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]SyncUtil: get schema cloud not support: com.huawei.hmsapp.totemweather
+ 2025-11-25 16:04:43 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: EntitiesConfigLoader: cannot find entity config var given table name
+ 2025-11-25 16:04:43 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: ArkDataIndexHandler: unfinished, will return true if preIndex is not empty; otherwise, return false and delete index
+ 2025-11-25 16:04:43 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: Info_DataItemNotifyHelper: notify to App0x00010xB, size: 1, changeType: insertOrUpdate, notifyDataType: incremental, entityIds: ["439"]
+ 2025-11-25 16:04:43 3367-3367/hdc W/A02114/com.ohos.FusionSearch/[FusionSearch]: c entry traceId:mismyxrxaf, before transform notifyDataType:incremental App0x00010xB insertOrUpdate |size: 1
+ 2025-11-25 16:04:43 3367-3367/hdc W/A06666/com.ohos.FusionSearch/fusionSearchPafLog: traceId:mismyxrxaf, fusion data abstract all is , AIDataProcess, DataCenterSync|App|insertOrUpdate|incremental, {1,label,439,1,0,EntryAbility};
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]AppUtil: isPackageInstall error: {"code":17700001}
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]SyncUtil: get schema pkg: com.huawei.hmos.intelligentscene not install
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]SyncUtil: getAppVersionCode getBundleInfo err: {"code":17700001}
+ 2025-11-25 16:04:43 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]AppUtil: isPackageInstall error: {"code":17700001}
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]SyncUtil: get schema pkg: cn.biandangroup.biandan not install
+ 2025-11-25 16:04:43 55892-55996/hdc W/A00000/com.huawei.hmos.clouddrive/chromium: [1125/160443.243204:WARNING:network_change_notifier_napi.cpp(192)] it's isCallJsInited
+ 2025-11-25 16:04:43 3367-3708/hdc W/A02114/com.ohos.FusionSearch/FusionSearchCore: traceId: mismyxrxaf,[Processing Time] CalcFea finish ,detail [CustomFieldCompatibility->cost:0;AttrFeaCompute->cost:0;AIDataTokenizerFeaCompute->cost:0;PrimaryKeyCompute->cost:0;]
+ 2025-11-25 16:04:43 3367-3708/hdc W/A02112/com.ohos.FusionSearch/FusionSearchCore: traceId: mismyxrxaf,[Processing Time] AIDataInsert end. costDoFea:23,costMakeFile:0,costJson2Record:0,costRecord2Json:0,costWriteToBinLog:0,costFlush:0,
+ 2025-11-25 16:04:43 3367-3708/hdc W/A02114/com.ohos.FusionSearch/FusionSearchCore: traceId: mismyxrxaf,[Processing Time] UpdateRecordNumber end cost 0
+ 2025-11-25 16:04:43 3367-3367/hdc W/A02112/com.ohos.FusionSearch/[FusionSearch]100_2.0.7.300.545: traceId: mismyxrxaf,[Processing Time] ts:2,cpp:26,total:29
+ 2025-11-25 16:04:43 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: BundleUtil: getCallingInfo exception: BusinessError 17700021: The specified uid is invalid.
+ 2025-11-25 16:04:43 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: AppAtomicServiceConvertor: invalid dataEntities
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]CommonBaseTask: cancel task error: BusinessError: The task to cancel does not exist, taskpool:: task is not executed or has been executed
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]NegativeScreen: proxy update kv cloudAlbumState already is exit, not need update.
+ 2025-11-25 16:04:43 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: EntitiesConfigLoader: cannot find entity config var given table name
+ 2025-11-25 16:04:43 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: ArkDataIndexHandler: unfinished, will return true if preIndex is not empty; otherwise, return false and delete index
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]CommonBaseTask: cancel task error: BusinessError: The task to cancel does not exist, taskpool:: task is not executed or has been executed
+ 2025-11-25 16:04:43 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: Info_DataItemNotifyHelper: notify to App0x00010xB, size: 1, changeType: delete, notifyDataType: incremental, entityIds: ["438"]
+ 2025-11-25 16:04:43 3367-3367/hdc W/A02114/com.ohos.FusionSearch/[FusionSearch]: c entry traceId:abjvemcuhm, before transform notifyDataType:incremental App0x00010xB delete |size: 1
+ 2025-11-25 16:04:43 3367-3367/hdc W/A06666/com.ohos.FusionSearch/fusionSearchPafLog: traceId:abjvemcuhm, fusion data abstract all is , AIDataProcess, DataCenterSync|App|delete|incremental, {1,undefined,438,undefined,undefined,};
+ 2025-11-25 16:04:43 3367-3708/hdc W/A02114/com.ohos.FusionSearch/FusionSearchCore: traceId: abjvemcuhm,[Processing Time] CalcFea finish ,detail [CustomFieldCompatibility->cost:0;PrimaryKeyCompute->cost:0;]
+ 2025-11-25 16:04:43 3367-3708/hdc W/A02112/com.ohos.FusionSearch/FusionSearchCore: traceId: abjvemcuhm,[Processing Time] AIDataInsert end. costDoFea:0,costMakeFile:0,costJson2Record:0,costRecord2Json:0,costWriteToBinLog:0,costFlush:0,
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: report event 'CloudDrive' failed: {"code":10008001,"message":"No config found please call setConfigOptions function first."}
+ 2025-11-25 16:04:43 3367-3708/hdc W/A02114/com.ohos.FusionSearch/FusionSearchCore: traceId: abjvemcuhm,[Processing Time] UpdateRecordNumber end cost 0
+ 2025-11-25 16:04:43 3367-3367/hdc W/A02112/com.ohos.FusionSearch/[FusionSearch]100_2.0.7.300.545: traceId: abjvemcuhm,[Processing Time] ts:3,cpp:1,total:5
+ 2025-11-25 16:04:43 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: BundleUtil: getCallingInfo exception: BusinessError 17700021: The specified uid is invalid.
+ 2025-11-25 16:04:43 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: UpdateDataItemActuator: execute checked entities is empty
+ 2025-11-25 16:04:43 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: EntitiesConfigLoader: cannot find entity config var given table name
+ 2025-11-25 16:04:43 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: ArkDataIndexHandler: unfinished, will return true if preIndex is not empty; otherwise, return false and delete index
+ 2025-11-25 16:04:43 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: BundleUtil: getCallingInfo exception: BusinessError 17700021: The specified uid is invalid.
+ 2025-11-25 16:04:43 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: AppAtomicServiceConvertor: invalid dataEntities
+ 2025-11-25 16:04:43 55892-56075/hdc W/A00000/com.huawei.hmos.clouddrive/chromium: [1125/160443.338482:WARNING:network_change_notifier_napi.cpp(192)] it's isCallJsInited
+ 2025-11-25 16:04:43 3433-3433/hdc E/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: EntitiesConfigLoader: cannot find entity config var given table name
+ 2025-11-25 16:04:43 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: ArkDataIndexHandler: unfinished, will return true if preIndex is not empty; otherwise, return false and delete index
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]CommonBaseTask: cancel task error: BusinessError: The task to cancel does not exist, taskpool:: task is not executed or has been executed
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: report event 'CloudDrive' failed: {"code":10008001,"message":"No config found please call setConfigOptions function first."}
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]CommonBaseTask: cancel task error: BusinessError: The task to cancel does not exist, taskpool:: task is not executed or has been executed
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]NegativeScreen: proxy update kv cloudAlbumState already is exit, not need update.
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]CommonBaseTask: cancel task error: BusinessError: The task to cancel does not exist, taskpool:: task is not executed or has been executed
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: report event 'CloudDrive' failed: {"code":10008001,"message":"No config found please call setConfigOptions function first."}
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]CommonBaseTask: cancel task error: BusinessError: The task to cancel does not exist, taskpool:: task is not executed or has been executed
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: report event 'CloudDrive' failed: {"code":10008001,"message":"No config found please call setConfigOptions function first."}
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]CommonBaseTask: cancel task error: BusinessError: The task to cancel does not exist, taskpool:: task is not executed or has been executed
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]CommonBaseTask: cancel task error: BusinessError: The task to cancel does not exist, taskpool:: task is not executed or has been executed
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]NegativeScreen: proxy update kv cloudFsmState already is exit, not need update.
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/EvntColl/HaInstance: report event 'CloudDrive' failed: {"code":10008001,"message":"No config found please call setConfigOptions function first."}
+ 2025-11-25 16:04:43 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]SyncDataShareU: updateEntryTips same, not need update
+ 2025-11-25 16:04:44 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:44 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:44 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: FormModel --> get all forms from layout
+ 2025-11-25 16:04:44 52717-53201/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: server: got connection from 127.0.0.1 port 54274
+ 2025-11-25 16:04:44 52717-56140/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call Socketlistener 68
+ 2025-11-25 16:04:44 52717-56140/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: recv msg from client: 1{"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160445000160"}
+ 2025-11-25 16:04:44 52717-56140/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: result: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160445000160","confd":68}, len is 169
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [startSocket]: Call getRecvData: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160445000160","confd":68}
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: start requestHandler str, {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160445000160","confd":68}
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Finish requestHandler.
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: module: com.ohos.devicetest.wifiApiHelper
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: method: getWifiLinkedInfo
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: params: {},[object Object]
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: get module getModuleHelper.
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: invoke getWifiLinkedInfo.
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: get wifi linked info: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-19,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":67,"snr":40,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: response str len: 447
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RPC_NAPI: [NAPI]: call doResponse
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call doResponse
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: doResponse success, data: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-19,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":67,"snr":40,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: , con: 68.
+ 2025-11-25 16:04:44 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Do response finish. {"confd":"68","call":"not_xdevice","request_id":"20251125160445000160"}
+ 2025-11-25 16:04:44 52717-56140/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: Close socket: 68
+ 2025-11-25 16:04:45 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]Backup: BackupNotificationUtil-firstOverview for oobeRestore is null or undefeined
+ 2025-11-25 16:04:45 55892-56076/hdc E/A00000/com.huawei.hmos.clouddrive/cloudkit_adapter: dlopen error /system/lib64/libcloudkit_client.z.so
+ 2025-11-25 16:04:45 55892-56076/hdc E/A00000/com.huawei.hmos.clouddrive/cloudkit_adapter: GetCloudBackupApiSymbol error 1
+ 2025-11-25 16:04:45 55892-56076/hdc E/A00000/com.huawei.hmos.clouddrive/cloudkit_proxy: CKGetVersion method get fail
+ 2025-11-25 16:04:45 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]schedulerNotif: ck version null
+ 2025-11-25 16:04:45 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]EventManager: subscriber is null
+ 2025-11-25 16:04:45 55892-55892/hdc E/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]ParseUtil: jsonParse fail, error: SyntaxError: Unexpected Text in JSON
+ 2025-11-25 16:04:45 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]Backup: [BackupServiceAbility]-onDestroy: reset context
+ 2025-11-25 16:04:45 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]Backup: RestoreUtil-queryTags error,tags is null
+ 2025-11-25 16:04:45 55892-55892/hdc W/A00147/com.huawei.hmos.clouddrive/[Cloud-6.0.0.301]Backup: RestoreUtil-retryStartRestoreTaskWhenProcessStart fail, condition is not match
+ 2025-11-25 16:04:45 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [ioctrl_get_frame] get frame fail, Operation timed out
+ 2025-11-25 16:04:45 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [get_ioctr_frame] ETIMEDOUT with THP_STATE_WORKING status
+ 2025-11-25 16:04:45 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [vendor_print_ic_debug_info]
+ 2025-11-25 16:04:45 1718-2166/hdc E/A00000/aptouch_daemon/afehal: read  reg(0x3d) afedbgdata:
+ 2025-11-25 16:04:45 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 5555 0000 ffffadc3 ffffc774 00d6 0000 69ab 6eb9 56de 0000
+ 2025-11-25 16:04:45 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 0000 0000 0001 0000 0001 56e1 0000 0000 0000 0801
+ 2025-11-25 16:04:45 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 0cca 0001 0015 0000 0000 69ab 0000 0000 69ab 0000
+ 2025-11-25 16:04:45 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 3911 56df 0000 0000 0000 0000 0000 0000 0000 0000
+ 2025-11-25 16:04:45 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [get_ioctr_frame] ret=110, Operation timed out
+ 2025-11-25 16:04:45 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [fts_parse_ioctrl_frame] DT[0003],Po[0000]->gest[0],Index[27123],state[0302],freq[246],Rate[70],Raw[31424,32823,31534],Dbg[0000]
+ 2025-11-25 16:04:45 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [fts_parse_ioctrl_frame] DT[0003],Po[0000]->gest[0],Index[27124],state[0202],freq[246],Rate[70],Raw[31336,32834,31528],Dbg[0000]
+ 2025-11-25 16:04:45 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [fts_parse_ioctrl_frame] DT[0003],Po[0000]->gest[0],Index[27140],state[0201],freq[246],Rate[70],Raw[31261,32911,31572],Dbg[0000]
+ 2025-11-25 16:04:52 60531-60531/hdc E/A00F00/.huawei.hmos.aidispatchservice/AIDispatcherEngineOH: AISuggestionServiceImpl:dispatchMessage callbackMap size is:2
+ 2025-11-25 16:04:52 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AIDispatcherEngineOH: UpService: invalid connection, no need to unbind.
+ 2025-11-25 16:04:55 52717-53201/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: server: got connection from 127.0.0.1 port 54276
+ 2025-11-25 16:04:55 52717-56481/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call Socketlistener 68
+ 2025-11-25 16:04:55 52717-56481/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: recv msg from client: 1{"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160455000301"}
+ 2025-11-25 16:04:55 52717-56481/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: result: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160455000301","confd":68}, len is 169
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [startSocket]: Call getRecvData: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160455000301","confd":68}
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: start requestHandler str, {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160455000301","confd":68}
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Finish requestHandler.
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: module: com.ohos.devicetest.wifiApiHelper
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: method: getWifiLinkedInfo
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: params: {},[object Object]
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: get module getModuleHelper.
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: invoke getWifiLinkedInfo.
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: get wifi linked info: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-17,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":67,"snr":36,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: response str len: 447
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RPC_NAPI: [NAPI]: call doResponse
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call doResponse
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: doResponse success, data: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-17,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":67,"snr":36,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: , con: 68.
+ 2025-11-25 16:04:55 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Do response finish. {"confd":"68","call":"not_xdevice","request_id":"20251125160455000301"}
+ 2025-11-25 16:04:55 52717-56481/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: Close socket: 68
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBRootSceneSession --> onPendingSceneSessionActivation sceneInfo.persistentId:1551 callState: 0 callerPersistentId: 0 windowMode: 0 appIndex: 0 needClearInNotShowRecent: false
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneSessionManager --> [SCBMain]startSceneFromOther:{"appIndex":0,"isLockedInRecent":false,"screenId":0,"persistentId":1551,"callerPersistentId":0,"callerBundleName":"","callerAbilityName":"","toPersistentId":0,"launchType":0,"callState":0,"isNewInstance":false,"fullScreenStart":false,"rotationStrategy":0,"_windowMode":1,"needFindOtherScreen":true,"isAbilityHook":false,"isClearSession":false,"isPersistentRecover":false,"focusedOnShow":true,"isCastScene":false,"isStartByLaunchTypeConfig":false,"isCalledRightlyByCallerId":false,"isAtomicService":false,"isStartupInstallFree":false,"needClearInNotShowRecent":false,"isHide":false,"isNewAppInstance":false,"appInstanceKey":"","isFromIcon":false,"isScreenIdNotSpecified":false,"extendsInfo":{},"bundleName":"com.example.peer","moduleName":"entry","abilityName":"EntryAbility","withAnimation":true,"want":{"deviceId":"","bundleName":"com.example.peer","abilityName":"EntryAbility","moduleName":"entry","uri":"","type":"","flags":0,"action":"","parameters":{"isCallBySCB":false,"isShellCall":true,"moduleName":"entry","ohos.aafwk.param.callerAbilityName":"","ohos.aafwk.param.callerBundleName":"","ohos.aafwk.param.callerNativeName":"_hdcd","ohos.aafwk.param.callerPid":56542,"ohos.aafwk.param.callerToken":805606157,"ohos.aafwk.param.callerUid":2000,"ohos.ability.param.realCallerKey":"56542:2000","ohos.dlp.params.sandbox":false,"ohos.param.callerAppCloneIndex":0,"ohos.extra.param.key.form_identity":""},"fds":{},"entities":[]}}
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneSessionManager --> isExclusion, app startup detect
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B00/com.ohos.sceneboard/SCB: ExclusiveChecker --> Check exclusive for bundleName: com.example.peer, mode: FULL_SCREEN
+ 2025-11-25 16:04:56 3310-3310/hdc E/A01B00/com.ohos.sceneboard/SCB: ExclusiveChecker --> getRssData result is empty
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: SCBScenePanel --> [SCBMain]onStartSceneFromOther by sceneInfo:{persistentId: 1551, bundleName:com.example.peer, moduleName:entry, abilityName:EntryAbility}.
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B09/com.ohos.sceneboard/RECENT: SCBScenePanelSession --> setBgBlurEnable, isBlurEnable: true, caller function name: showWallpaperAfterRotate
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: SCBScenePanel --> getSceneSessionByPersistentId find nothing, id 1551
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: SCBScenePanel --> Failed to get scene containerSession with session id: 1551
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSplitViewAnimationManager --> BackAndOneSplitAnimationBreak containerSession is not availiable
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: SCBScenePanel --> [SCBMain]onStartSceneFromOther isNewWant false. StartApp:com.example.peer
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01C06/com.ohos.sceneboard/ICON: AppIconClockEvent --> success to updateTimer, focus is false, isVisible is false
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01C06/com.ohos.sceneboard/ICON: AppIconClockEvent --> success to updateTimer, focus is false, isVisible is false
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: SCBScenePanel --> [SCBMain]onStartSceneFromOther EntryAbility/com.example.peer/entry/0(persistentId: 1551)(containerId: 1326) isActive:false isStartCard:false needBlurAnimation:true scenePanelState:0
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: SCBScenePanel --> [SCBMain]onStartSceneFromOther do not need minimize former scene, activeContainer is null? true
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneContainerSession --> [SCBMain] Request scene container session activation, name: EntryAbility/com.example.peer/entry/0(persistentId: 1551)(containerId: 1326) isNewActive: false, isPersist: true, reason: undefined
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneContainerSession --> [SCBSceneContainerSession]set border radius from topLeft: 0, topRight: 0,
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: bottomLeft: 0, bottomRight: 0 to 31.       reason: init, extra info: EntryAbility/com.example.peer/entry/0(persistentId: 1551)(containerId: 1326)
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneContainerSession --> [SCBSceneContainerSession]set sceneAlpha from 0 to 1.       reason: init, extra info: EntryAbility/com.example.peer/entry/0(persistentId: 1551)(containerId: 1326)
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: PageDesktopViewModel --> localEventListener receive event: launcher.event.REQUEST_FORM_RECYCLE
+ 2025-11-25 16:04:56 4569-4569/hdc W/A000FF/neboard: EngineServiceAbility:1/ThemeEngine: NextThemeEngine --> freeze engine, freezeReasonSet=, reason=0
+ 2025-11-25 16:04:56 4569-4569/hdc W/A000FF/neboard: EngineServiceAbility:1/ThemeEngine: SoundManager --> soundPool is null
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: LauncherVisualEffectManager --> oldState: false, newState: false effectType: recentEffect
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: LauncherVisualEffectManager --> checkBlurAnimIsInvalid return.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: SCBSceneContainer --> [SCBMain] EntryAbility/com.example.peer/entry/0(persistentId: 1551)(containerId: 1326) enableShow change from false to true. Detail:isPrebuildStageEnableShow:false, showInRecent:false, sceneContainerSession.enableShow:true, showInScrolling:false
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: PageDesktopModel --> findTransitionController bundleName: com.example.peer, abilityName: EntryAbility, startType: 0, formCardId: undefined, cardId: undefined, extraId: undefined, appIndex: 0, shortcutId: undefined, appInstanceKey: %{public}s
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBTransitionManager --> find controller get openFolderId: -1
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBTransitionManager --> Find controller success ? true, findData: {"bundleName":"com.example.peer","abilityName":"EntryAbility","appIndex":0,"appIconId":"","iconRadius":0,"appIconNumber":0,"startAppType":0}
+ 2025-11-25 16:04:56 3310-3310/hdc E/A01A00/com.ohos.sceneboard/SYS_UI: OverlayStartAnimHelper --> overlayCardInfo is invalid
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: SCBScenePanel --> [SCBMain]onStartSceneFromOther !isActive call sceneContainerZoomIn
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneContainerSession --> [SCBScenePanel]set sceneAlpha from 1 to 0.       reason: sceneContainerZoomIn, extra info: EntryAbility/com.example.peer/entry/0(persistentId: 1551)(containerId: 1326)
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBTransitionManager --> notifySceneTransitionIn isTransitionInFromOther: true
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneContainerSession --> addTransitionCount 1326, 0
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneContainerSession --> add failed. EntryAbility/com.example.peer/entry/0(persistentId: 1551)(containerId: 1326) already existed in array
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneContainerSession --> getTransitionCount from session 1326, 1
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneContainerSession --> [SCBScenePanel]set sceneAlpha from 0 to 1.       reason: sceneContainerZoomIn, extra info: EntryAbility/com.example.peer/entry/0(persistentId: 1551)(containerId: 1326)
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01C06/com.ohos.sceneboard/ICON: AppIconClockEvent --> success to updateTimer, focus is false, isVisible is false
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01C06/com.ohos.sceneboard/ICON: AppIconClockEvent --> success to updateTimer, focus is false, isVisible is false
+ 2025-11-25 16:04:56 3310-3310/hdc E/A01B0A/com.ohos.sceneboard/GESTURE: SCBGestureDockModel --> Failed to hideTextInput: input method client detached.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A01B0A/com.ohos.sceneboard/GESTURE: SCBGestureDockModel --> Failed to hideTextInput: input method client detached.
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: LiveCapsuleListVm --> App 20020031, foreground: true, orientation: 0
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: LiveCapsuleListVm --> start to toggleCapsuleList, param:  {"isUpwards":false,"isUpdateImmediately":false,"needAnimation":true}
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: LiveCapsuleListVm --> Visible is not changed, stop toggleCapsuleList.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:56 3433-3433/hdc W/A00F00/com.huawei.hmos.aidataservice/AiDataService_5.11.3.360: SelfSubscribeMessageHandler: no valid self subscribe handler
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBar-Index --> isEnable changed: true, statusBarOpacity is 1, immersive is false, enable animation: false
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBarVM --> System bar property change from #FFFFFFFF to #FF000000 #00FFFFFF false
+ 2025-11-25 16:04:56 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBarBridgeView --> onPluginContentColorChange #FF000000
+ 2025-11-25 16:04:56 55964-55964/hdc E/A00000/com.example.peer/mapcore: SurfaceManager::Init: napi_unwrap fail
+ 2025-11-25 16:04:56 55964-55964/hdc E/A00000/com.example.peer/mapcore: create surface 0x5a532fc780 id 1000
+ 2025-11-25 16:04:56 55964-55964/hdc E/A00000/com.example.peer/mapcore: clone aMapXComponentCallback_  0x5a53300200
+ 2025-11-25 16:04:56 55964-55964/hdc E/A00000/com.example.peer/mapcore: SurfaceManager::Init: deviceId = 1000
+ 2025-11-25 16:04:56 55964-55964/hdc E/A00000/com.example.peer/mapcore: SurfaceManager::SetNativeXComponent this = 0x5b611f92a0 nativeXComponent=0x5a533006f8 ID=1000
+ 2025-11-25 16:04:56 55964-55964/hdc E/A00000/com.example.peer/mapcore: RegisterCallback: nativeXComponent 0x5a533006f8
+ 2025-11-25 16:04:56 55964-55964/hdc E/A00000/com.example.peer/mapcore: xcomponent size 1224  2341
+ 2025-11-25 16:04:56 55964-55964/hdc E/A00000/com.example.peer/mapcore: createEnv, id = 1000 glenv 0x5a52edfe90
+ 2025-11-25 16:04:56 55964-55964/hdc E/A00000/com.example.peer/mapcore: create gl = 0x5a52edfe90, w = 1224, h = 2341.
+ 2025-11-25 16:04:56 55964-55964/hdc E/A00000/com.example.peer/mapcore: gl env create success. glwindow 0x5a52edfb10 gldisplay 0x5a43871a60 glsurface 0x5a533586c0 glcontext 0x5a5334b1d0
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneContainerSession --> getTransitionCount from session 1326, 1
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneContainerSession --> [SCBScenePanel]set border radius from topLeft: 31, topRight: 31,
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: bottomLeft: 31, bottomRight: 31 to 0.       reason: sceneContainerZoomIn, extra info: EntryAbility/com.example.peer/entry/0(persistentId: 1551)(containerId: 1326)
+ 2025-11-25 16:04:56 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneContainerSession --> clearTransitionCount 1326, 1
+ 2025-11-25 16:04:57 56582-56582/hdc W/A05612/commonUI/ASP: [SPC][PermissionDialog][PermissionDialogPage]: dialog is showing
+ 2025-11-25 16:04:57 3310-3310/hdc W/A01B09/com.ohos.sceneboard/RECENT: SCBScenePanelSession --> setBgBlurEnable, isBlurEnable: false, caller function name: onBlurTransitionFinish
+ 2025-11-25 16:04:57 56681-56681/hdc E/A02300/com.huawei.hmos.location: core/L_DownloadSettingManager: unable to access /system/etc/nlp_beta.json
+ 2025-11-25 16:04:57 56681-56681/hdc E/A02300/com.huawei.hmos.location: core/LocationEvents: LocationEventsReporter init error, name: undefined, message: Invalid ecc unit.
+ 2025-11-25 16:04:57 3433-56402/hdc E/A00F00/com.huawei.hmos.aidataservice/AwarenessAnalysis: [JsonUtil.h:getValue:167]: last obj empty, subkey  nearbyCellInfo
+ 2025-11-25 16:04:57 3433-56402/hdc E/A00F00/com.huawei.hmos.aidataservice/AwarenessAnalysis: [SystemEvent.cpp:Notify:42]: OnDataTrigger dataValue is empty
+ 2025-11-25 16:04:57 3433-56402/hdc W/A00F00/com.huawei.hmos.aidataservice/AwarenessAnalysis: [ResidenceProcessor.cpp:BuildResultAndCache:482]: current not empty
+ 2025-11-25 16:04:57 3433-56402/hdc E/A00F00/com.huawei.hmos.aidataservice/AwarenessAnalysis: [SystemEvent.cpp:Notify:42]: OnDataTrigger dataValue is empty
+ 2025-11-25 16:04:57 56681-56681/hdc E/A02300/com.huawei.hmos.location: core/CellScanManager: getCellInfo error slotId:1, error code: 8300003,errMessage:System internal error.
+ 2025-11-25 16:04:58 56681-56681/hdc W/A02300/com.huawei.hmos.location: core/NetworkKitInterceptor: 07d20c0f-13f8-4fda-a6ec-1cd8fa450308|start:/networklocation/v1/onlineLocation
+ 2025-11-25 16:04:58 56681-56681/hdc W/A0FEA0/com.huawei.hmos.location: core/OUCS:  [APPAUTH]--[WARN] reporter init callback failed, Invalid ecc unit.
+ 2025-11-25 16:04:58 56681-56681/hdc W/A00001/com.huawei.hmos.location: core/NK_COMM_TS: NetworkStatus netCapabilitiesChange firstChange not need notify
+ 2025-11-25 16:04:58 56681-56681/hdc W/A02300/com.huawei.hmos.location: core/NetworkKitInterceptor: 07d20c0f-13f8-4fda-a6ec-1cd8fa450308|end:200
+ 2025-11-25 16:04:58 56681-56681/hdc W/A02300/com.huawei.hmos.location: core/TrackerInterceptor: 07d20c0f-13f8-4fda-a6ec-1cd8fa450308|{"eventId":"LocationServerAPI","transId":"07d20c0f-13f8-4fda-a6ec-1cd8fa450308","result":200,"errorMsg":"Success-drcn","callTime":1764057897989,"extraInfo":{"request_url":"/networklocation/v1/onlineLocation"},"errorCode":"0"}
+ 2025-11-25 16:04:58 56681-56681/hdc W/A02300/com.huawei.hmos.location: core/HttpClientLoc: 07d20c0f-13f8-4fda-a6ec-1cd8fa450308|response success
+ 2025-11-25 16:04:58 56681-56681/hdc E/A02300/com.huawei.hmos.location: core/LocationEvents: LocationEventsReporter init error, name: undefined, message: Invalid ecc unit.
+ 2025-11-25 16:04:59 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:59 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:04:59 3310-3310/hdc W/A01C05/com.ohos.sceneboard/FORM: FormHostService --> cards num not reach limit, no need to recycle
+ 2025-11-25 16:05:00 3310-3310/hdc W/A01C06/com.ohos.sceneboard/ICON: AppIconCalendarCache --> recevice date change event, nowData: 25, dateText: 25,image is transparent: false, image is empty: false
+ 2025-11-25 16:05:00 5212-50255/hdc W/A03D00/com.ohos.formrenderservice/JSAPP: WeatherCardClockCardTag textBuilder onDateChange with result = 04:05.offset=999
+ 2025-11-25 16:05:00 5212-50255/hdc W/A03D00/com.ohos.formrenderservice/JSAPP: WeatherCardClockCardTag getClockText with formId=1830875198,text=0
+ 2025-11-25 16:05:00 5212-50255/hdc W/A03D00/com.ohos.formrenderservice/JSAPP: WeatherCardClockCardTag getClockText with formId=1830875198,text=4
+ 2025-11-25 16:05:00 5212-50255/hdc W/A03D00/com.ohos.formrenderservice/JSAPP: WeatherCardClockCardTag getClockText with formId=1830875198,text=0
+ 2025-11-25 16:05:00 5212-50255/hdc W/A03D00/com.ohos.formrenderservice/JSAPP: WeatherCardClockCardTag getClockText with formId=1830875198,text=5
+ 2025-11-25 16:05:02 56582-56582/hdc E/A05612/commonUI/ASP: [SPC][DEFAULT][MapKitUtils]: Failed to get current location. code = 3301200, message = BussinessError 3301200: Failed to obtain the geographical location.
+ 2025-11-25 16:05:02 56681-56681/hdc E/A02300/com.huawei.hmos.location: core/LocationEvents: LocationEventsReporter init error, name: undefined, message: Invalid ecc unit.
+ 2025-11-25 16:05:04 23040-53573/hdc E/A03100/uitest/UiTestKit_Addon: SessionDeath3!
+ 2025-11-25 16:05:05 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [ioctrl_get_frame] get frame fail, Operation timed out
+ 2025-11-25 16:05:05 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [get_ioctr_frame] ETIMEDOUT with THP_STATE_WORKING status
+ 2025-11-25 16:05:05 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [vendor_print_ic_debug_info]
+ 2025-11-25 16:05:05 1718-2166/hdc E/A00000/aptouch_daemon/afehal: read  reg(0x3d) afedbgdata:
+ 2025-11-25 16:05:05 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 5555 0000 ffffadc5 ffffc788 00d6 0000 69cf 781b 56df 0000
+ 2025-11-25 16:05:05 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 0000 0000 0001 0000 0001 56e2 0000 0000 0000 0801
+ 2025-11-25 16:05:05 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 0cca 0001 0015 0000 0000 69cf 0000 0000 69cf 0000
+ 2025-11-25 16:05:05 1718-2166/hdc E/A00000/aptouch_daemon/afehal: 3911 56e0 0000 0000 0000 0000 0000 0000 0000 0000
+ 2025-11-25 16:05:05 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [get_ioctr_frame] ret=110, Operation timed out
+ 2025-11-25 16:05:05 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [fts_parse_ioctrl_frame] DT[0003],Po[0000]->gest[0],Index[27159],state[0302],freq[246],Rate[70],Raw[30758,32678,30849],Dbg[0000]
+ 2025-11-25 16:05:05 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [fts_parse_ioctrl_frame] DT[0003],Po[0000]->gest[0],Index[27160],state[0202],freq[246],Rate[70],Raw[30918,32474,30731],Dbg[0000]
+ 2025-11-25 16:05:05 1718-2166/hdc E/A00000/aptouch_daemon/afehal: [fts_parse_ioctrl_frame] DT[0003],Po[0000]->gest[0],Index[27176],state[0201],freq[246],Rate[70],Raw[30901,32730,30868],Dbg[0000]
+ 2025-11-25 16:05:05 52717-53201/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: server: got connection from 127.0.0.1 port 54278
+ 2025-11-25 16:05:05 52717-57106/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call Socketlistener 68
+ 2025-11-25 16:05:05 52717-57106/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: recv msg from client: 1{"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160505000735"}
+ 2025-11-25 16:05:05 52717-57106/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: result: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160505000735","confd":68}, len is 169
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [startSocket]: Call getRecvData: {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160505000735","confd":68}
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: start requestHandler str, {"client":"127.0.0.1","method":"getWifiLinkedInfo","module":"com.ohos.devicetest.wifiApiHelper","params":["context","{}"],"request_id":"20251125160505000735","confd":68}
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Finish requestHandler.
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: module: com.ohos.devicetest.wifiApiHelper
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: method: getWifiLinkedInfo
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: params: {},[object Object]
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: get module getModuleHelper.
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: invoke getWifiLinkedInfo.
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [wifiApiHelper]: get wifi linked info: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-18,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":114,"snr":39,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: response str len: 448
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RPC_NAPI: [NAPI]: call doResponse
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: call doResponse
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: doResponse success, data: {"ssid":"openlab","bssid":"34:a2:a2:cf:13:90","networkId":0,"rssi":-18,"band":2,"linkSpeed":192,"frequency":5180,"isHidden":false,"isRestricted":false,"chload":114,"snr":39,"macAddress":"c2:83:48:8c:04:9c","macType":0,"ipAddress":2886741199,"suppState":9,"connState":4,"wifiStandard":5,"maxSupportedRxLinkSpeed":192,"maxSupportedTxLinkSpeed":192,"rxLinkSpeed":173,"channelWidth":0,"supportedWifiCategory":1,"isHiLinkNetwork":false,"wifiLinkType":0}
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: , con: 68.
+ 2025-11-25 16:05:05 52717-52717/hdc I/A0F1E2/com.ohos.devicetest/DeviceTestAgent: [moduleAdapter]: Do response finish. {"confd":"68","call":"not_xdevice","request_id":"20251125160505000735"}
+ 2025-11-25 16:05:05 52717-57106/hdc I/A0F1E2/com.ohos.devicetest/RpcServer: [RPC SERVER]: Close socket: 68
+ 2025-11-25 16:05:05 23040-57122/hdc E/A03100/uitest/UiTestKit_Addon: SessionDeath3!
+ 2025-11-25 16:05:06 3310-56550/hdc W/A01B01/com.ohos.sceneboard/HOME: StartAndExitVisualEffectManager --> power mode changed, current mode: 602
+ 2025-11-25 16:05:06 3310-3310/hdc W/A01B01/com.ohos.sceneboard/HOME: StartAndExitVisualEffectManager --> power mode changed, current mode: 602
+ 2025-11-25 16:05:06 3310-3310/hdc E/A01B01/com.ohos.sceneboard/HOME: AIBarViewModel --> Game event data parameters are null
+ 2025-11-25 16:05:06 23040-57184/hdc E/A03100/uitest/UiTestKit_Addon: SessionDeath3!
+ 2025-11-25 16:05:06 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:05:06 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:05:06 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:05:06 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBScreenSessionManager --> return main screen.
+ 2025-11-25 16:05:06 23040-57185/hdc E/A03100/uitest/UiTestKit_Addon: SessionDeath3!
+ 2025-11-25 16:05:07 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBSceneSessionManager --> No scene func: 25 has registered!
+ 2025-11-25 16:05:07 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBSceneSessionManager --> No scene func: 25 has registered!
+ 2025-11-25 16:05:07 3310-3310/hdc E/A01B0A/com.ohos.sceneboard/GESTURE: SCBGestureDockModel --> Failed to hideTextInput: input method client detached.
+ 2025-11-25 16:05:07 3310-3310/hdc E/A01B0A/com.ohos.sceneboard/GESTURE: SCBGestureDockModel --> Failed to hideTextInput: input method client detached.
+ 2025-11-25 16:05:07 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBar-Index --> down currentTouchId = 0
+ 2025-11-25 16:05:07 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBar-Index --> onTouchEvent touchStart, startX: 11.25925925925926, startY: 11.25925925925926
+ 2025-11-25 16:05:07 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBar-Index --> onTouchEvent touchEnd, progress : 0 info: onTouchEvent->up or cancel
+ 2025-11-25 16:05:07 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBar-Index --> down currentTouchId = 0
+ 2025-11-25 16:05:07 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBar-Index --> onTouchEvent touchStart, startX: 11.25925925925926, startY: 11.25925925925926
+ 2025-11-25 16:05:07 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBar-Index --> onTouchEvent touchEnd, progress : 0 info: onTouchEvent->up or cancel
+ 2025-11-25 16:05:07 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBar-Index --> down currentTouchId = 0
+ 2025-11-25 16:05:07 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBar-Index --> onTouchEvent touchStart, startX: 11.25925925925926, startY: 11.25925925925926
+ 2025-11-25 16:05:07 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBar-Index --> onTouchEvent touchEnd, progress : 0 info: onTouchEvent->up or cancel
+ 2025-11-25 16:05:07 1348-57344/hdc E/A03101/tp_host/TS_HAL: huawei_tp_run_command: call
+ 2025-11-25 16:05:08 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBar-Index --> down currentTouchId = 0
+ 2025-11-25 16:05:08 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBar-Index --> onTouchEvent touchStart, startX: 11.25925925925926, startY: 11.25925925925926
+ 2025-11-25 16:05:08 3310-3310/hdc W/A01A00/com.ohos.sceneboard/SYS_UI: StatusBar-Index --> onTouchEvent touchEnd, progress : 0 info: onTouchEvent->up or cancel
+ 2025-11-25 16:05:08 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBSceneSessionManager --> No scene func: 25 has registered!
+ 2025-11-25 16:05:08 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBSceneSessionManager --> No scene func: 25 has registered!
+ 2025-11-25 16:05:08 1348-57344/hdc E/A03101/tp_host/TS_HAL: huawei_tp_run_command: call
+ 2025-11-25 16:05:09 3310-3310/hdc E/A01B0A/com.ohos.sceneboard/GESTURE: SCBGestureDockModel --> Failed to hideTextInput: input method client detached.
+ 2025-11-25 16:05:09 3310-3310/hdc E/A01B0A/com.ohos.sceneboard/GESTURE: SCBGestureDockModel --> Failed to hideTextInput: input method client detached.
+ 2025-11-25 16:05:09 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneSessionManager --> sessionDisplayChange sessionDisplayChangeCallback is undefined
+ 2025-11-25 16:05:09 56582-56582/hdc W/A05612/commonUI/ASP: [SPC][PermissionDialog][Model]: destroyWindow success.
+ 2025-11-25 16:05:09 56582-56582/hdc W/A05612/commonUI/ASP: [SPC][PermissionDialog][Model]: terminate session with result, resultCode: 1, reqPerms: [ohos.permission.APPROXIMATELY_LOCATION], result: [0].
+ 2025-11-25 16:05:09 56582-56582/hdc E/A05612/commonUI/ASP: [SPC][PermissionDialog][Ability]: setNonSystemFloatingWindows failed, shouldHide: false, 1001, window is nullptr..
+ 2025-11-25 16:05:09 56582-56582/hdc E/A05612/commonUI/ASP: [SPC][PermissionDialog][Ability]: fail to call off window event: code: 1300002, message: This window state is abnormal..
+ 2025-11-25 16:05:09 56582-56582/hdc E/A05612/commonUI/ASP: [SPC][PermissionDialog][Ability]: setNonSystemFloatingWindows failed, shouldHide: false, 1001, window is nullptr..
+ 2025-11-25 16:05:09 56582-56582/hdc E/A05612/commonUI/ASP: [SPC][PermissionDialog][Ability]: destroy window failed, code: 1300002, message: This window state is abnormal..
+ 2025-11-25 16:05:09 56725-56725/hdc W/A05612/commonUI/ASP: [SPC][PermissionDialog][PermissionDialogPage]: dialog is showing
+ 2025-11-25 16:05:09 57430-57430/hdc E/A02300/com.huawei.hmos.location: core/L_DownloadSettingManager: unable to access /system/etc/nlp_beta.json
+ 2025-11-25 16:05:09 57430-57430/hdc E/A02300/com.huawei.hmos.location: core/LocationEvents: LocationEventsReporter init error, name: undefined, message: Invalid ecc unit.
+ 2025-11-25 16:05:09 3433-57550/hdc E/A00F00/com.huawei.hmos.aidataservice/AwarenessAnalysis: [JsonUtil.h:getValue:167]: last obj empty, subkey  nearbyCellInfo
+ 2025-11-25 16:05:09 3433-57550/hdc E/A00F00/com.huawei.hmos.aidataservice/AwarenessAnalysis: [SystemEvent.cpp:Notify:42]: OnDataTrigger dataValue is empty
+ 2025-11-25 16:05:09 3433-57550/hdc W/A00F00/com.huawei.hmos.aidataservice/AwarenessAnalysis: [ResidenceProcessor.cpp:BuildResultAndCache:482]: current not empty
+ 2025-11-25 16:05:09 3433-57550/hdc E/A00F00/com.huawei.hmos.aidataservice/AwarenessAnalysis: [SystemEvent.cpp:Notify:42]: OnDataTrigger dataValue is empty
+ 2025-11-25 16:05:10 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBSceneSessionManager --> No scene func: 25 has registered!
+ 2025-11-25 16:05:10 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBSceneSessionManager --> No scene func: 25 has registered!
+ 2025-11-25 16:05:10 3310-3310/hdc E/A01B0A/com.ohos.sceneboard/GESTURE: SCBGestureDockModel --> Failed to hideTextInput: input method client detached.
+ 2025-11-25 16:05:10 57430-57430/hdc E/A02300/com.huawei.hmos.location: core/CellScanManager: getCellInfo error slotId:1, error code: 8300003,errMessage:System internal error.
+ 2025-11-25 16:05:10 57430-57430/hdc W/A02300/com.huawei.hmos.location: core/NetworkKitInterceptor: 24f9d09d-de7d-4354-91af-d243f28ae3d4|start:/networklocation/v1/onlineLocation
+ 2025-11-25 16:05:10 3310-3310/hdc E/A01B0A/com.ohos.sceneboard/GESTURE: SCBGestureDockModel --> Failed to hideTextInput: input method client detached.
+ 2025-11-25 16:05:10 57430-57430/hdc W/A0FEA0/com.huawei.hmos.location: core/OUCS:  [APPAUTH]--[WARN] reporter init callback failed, Invalid ecc unit.
+ 2025-11-25 16:05:10 57430-57430/hdc W/A00001/com.huawei.hmos.location: core/NK_COMM_TS: NetworkStatus netCapabilitiesChange firstChange not need notify
+ 2025-11-25 16:05:10 3310-3310/hdc W/A04200/com.ohos.sceneboard/WINDOW: SCBSceneSessionManager --> sessionDisplayChange sessionDisplayChangeCallback is undefined
+ 2025-11-25 16:05:10 56725-56725/hdc W/A05612/commonUI/ASP: [SPC][PermissionDialog][Model]: destroyWindow success.
+ 2025-11-25 16:05:10 56725-56725/hdc W/A05612/commonUI/ASP: [SPC][PermissionDialog][Model]: terminate session with result, resultCode: 1, reqPerms: [ohos.permission.LOCATION], result: [0].
+ 2025-11-25 16:05:10 56725-56725/hdc E/A05612/commonUI/ASP: [SPC][PermissionDialog][Ability]: setNonSystemFloatingWindows failed, shouldHide: false, 1001, window is nullptr..
+ 2025-11-25 16:05:10 56725-56725/hdc E/A05612/commonUI/ASP: [SPC][PermissionDialog][Ability]: fail to call off window event: code: 1300002, message: This window state is abnormal..
+ 2025-11-25 16:05:10 56725-56725/hdc E/A05612/commonUI/ASP: [SPC][PermissionDialog][Ability]: setNonSystemFloatingWindows failed, shouldHide: false, 1001, window is nullptr..
+ 2025-11-25 16:05:10 56725-56725/hdc E/A05612/commonUI/ASP: [SPC][PermissionDialog][Ability]: destroy window failed, code: 1300002, message: This window state is abnormal..
+ 2025-11-25 16:05:10 57430-57430/hdc E/A02300/com.huawei.hmos.location: core/LocationEvents: LocationEventsReporter init error, name: undefined, message: Invalid ecc unit.
+ 2025-11-25 16:05:10 57430-57430/hdc E/A02300/com.huawei.hmos.location: core/LocationEvents: LocationEventsReporter init error, name: undefined, message: Invalid ecc unit.
+ 2025-11-25 16:05:10 57430-57430/hdc W/A02300/com.huawei.hmos.location: core/NetworkKitInterceptor: 24f9d09d-de7d-4354-91af-d243f28ae3d4|end:200
+ 2025-11-25 16:05:10 57430-57430/hdc W/A02300/com.huawei.hmos.location: core/TrackerInterceptor: 24f9d09d-de7d-4354-91af-d243f28ae3d4|{"eventId":"LocationServerAPI","transId":"24f9d09d-de7d-4354-91af-d243f28ae3d4","result":200,"errorMsg":"Success-drcn","callTime":1764057910292,"extraInfo":{"request_url":"/networklocation/v1/onlineLocation"},"errorCode":"0"}
+ 2025-11-25 16:05:10 57430-57430/hdc W/A02300/com.huawei.hmos.location: core/HttpClientLoc: 24f9d09d-de7d-4354-91af-d243f28ae3d4|response success
+ 2025-11-25 16:05:10 57430-57430/hdc E/A02300/com.huawei.hmos.location: core/LocationEvents: LocationEventsReporter init error, name: undefined, message: Invalid ecc unit.
+ 2025-11-25 16:05:10 3310-3310/hdc E/A04200/com.ohos.sceneboard/WINDOW: SCBSceneSessionManager --> No scene func: 25 has registered!

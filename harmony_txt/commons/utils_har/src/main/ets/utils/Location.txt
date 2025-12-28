@@ -1,0 +1,24 @@
+import { GetLocation, Location, WordMap } from "permissions_har"
+import { PreferencesUtil } from "./PreferencesUtil"
+import { promptAction } from "@kit.ArkUI"
+
+export const getUserLocation = async (): Promise<Location> => {
+  try {
+    let city: Record<string, string | number | WordMap> | null = PreferencesUtil.getCityInfo()
+    if (city != null) {
+      let address: Location = {
+        "latitude": city.lat as number,
+        "longitude": city.lng as number
+      }
+      return address
+    } else {
+      let location = await GetLocation.getLocation()
+      return location
+    }
+  } catch (e) {
+    promptAction.showToast({
+      message: '获取定位失败'
+    })
+    return e
+  }
+}

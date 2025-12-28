@@ -1,0 +1,51 @@
+import { getUrl, HttpUtilsObj, LoadingDialogs } from "utils_har"
+import { promptAction, UIContext } from "@kit.ArkUI"
+
+export class GroupMemberOut {
+  private loading: boolean = false
+  static instance: GroupMemberOut
+  private LoadingDialogsUtil: LoadingDialogs | null = null
+  private uiContext: UIContext | null = null
+
+  private constructor() {
+    this.LoadingDialogsUtil = new LoadingDialogs()
+    this.uiContext = new UIContext()
+    this.loading = false
+  }
+
+
+  static getInstance(): GroupMemberOut {
+    if (!GroupMemberOut.instance) {
+      GroupMemberOut.instance = new GroupMemberOut()
+    }
+    return GroupMemberOut.instance
+  }
+
+  public async out(group_id: number, user_id: number, role: string): Promise<boolean> {
+    try {
+      if (this.loading) {
+        promptAction.showToast({
+          message: '请勿重复提交'
+        })
+        return false
+      }
+      this.loading = true
+      this.LoadingDialogsUtil?.open(this?.uiContext as UIContext)
+      let url = getUrl('GroupMemberOut')
+      let params: Record<string, string | number> = {
+        "user_id": user_id,
+        "roles": role,
+        "group_id": group_id
+      }
+      let result = await HttpUtilsObj.request(url.url, { method: url.method, extraData: JSON.stringify(params) })
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      console.log('result', result)
+      return true
+    } catch (e) {
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      return false
+    }
+  }
+}

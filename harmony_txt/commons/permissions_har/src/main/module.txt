@@ -1,0 +1,112 @@
+{
+  "module": {
+    "name": "permissions_har",
+    "type": "har",
+    "deviceTypes": [
+      "default",
+      "tablet",
+      "2in1"
+    ],
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.READ_MEDIA",
+        "reason": "$string:request_permission_read_media",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility","Nav_hapAbility"
+          ],
+          "when": "always"
+        }
+      },
+      {
+        "name": "ohos.permission.WRITE_MEDIA",
+        "reason": "$string:request_permission_write_media",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility","Nav_hapAbility"
+
+          ],
+          "when": "always"
+        }
+      },
+      {
+        "name": "ohos.permission.GET_NETWORK_INFO",
+        "reason": "$string:NETWORK_INFO",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility","Nav_hapAbility"
+
+          ],
+          "when": "always"
+        }
+
+      },
+      {
+        "name": "ohos.permission.KEEP_BACKGROUND_RUNNING",
+        "reason": "$string:KEEP_BACKGROUND_RUNNING_TEXT",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility","Nav_hapAbility"
+
+          ],
+          "when": "always"
+        }
+      },
+      {
+        "name": "ohos.permission.INTERNET",
+        "reason": "$string:INTERNET",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility","Nav_hapAbility"
+
+          ],
+          "when": "always"
+        }
+      },
+      {
+        "name": "ohos.permission.APPROXIMATELY_LOCATION",
+        "reason": "$string:APPROXIMATELY_LOCATION",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility","Nav_hapAbility"
+
+          ],
+          "when": "always"
+        }
+
+      },
+      {
+        "name": "ohos.permission.LOCATION",
+        "reason": "$string:LOCATIONS",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility","Nav_hapAbility"
+
+          ],
+          "when": "always"
+        }
+      },
+      {
+        "name": "ohos.permission.GET_BUNDLE_INFO",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility","Nav_hapAbility"
+
+          ],
+          "when": "always"
+        }
+      },
+      {
+        "name": "ohos.permission.LOCATION_IN_BACKGROUND",
+        "reason": "$string:Harmony_navi_permission_reason",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility","Nav_hapAbility"
+
+          ],
+          "when": "always"
+        }
+      }
+    ]
+  }
+}

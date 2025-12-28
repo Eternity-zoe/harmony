@@ -1,0 +1,311 @@
+import { MapComponent, mapCommon, map, petalMaps } from '@kit.MapKit';
+import { AsyncCallback } from '@kit.BasicServicesKit';
+import { navi } from '@kit.MapKit';
+import { LengthMetrics, promptAction } from '@kit.ArkUI';
+import {
+  Dict,
+  DictIcon,
+  FontColor,
+  FontSize,
+  getUserLocation,
+  LoadingDialogs,
+  MapRouter,
+  NavMethodTypeDict
+} from 'utils_har';
+import { HMRouterMgr } from '@hadss/hmrouter';
+import { common } from '@kit.AbilityKit';
+import { GetLocation } from 'permissions_har';
+
+
+@ComponentV2
+struct Item {
+  @Param @Require info: DictIcon
+  @Param @Require active: number
+
+  build() {
+    Column() {
+      Image(this.info.icon)
+        .width(50)
+        .height(50)
+      Text(this.info.label)
+        .fontSize(FontSize.TINY)
+        .fontColor(this.active == this.info.value ? Color.White : Color.Black)
+        .margin({
+          top: 20
+        })
+    }
+    .padding(15)
+    .borderRadius(12)
+    .alignItems(HorizontalAlign.Center)
+    .width(100)
+    .backgroundColor(this.active == this.info.value ? FontColor.THEME_RED : Color.White)
+    .border({
+      width: 1,
+      color: this.active == this.info.value ? FontColor.THEME_RED : FontColor.GRAY1
+    })
+  }
+}
+
+@ComponentV2
+export struct Route {
+  private TAG = "HuaweiMapDemo";
+  private mapOptions?: mapCommon.MapOptions;
+  private callback?: AsyncCallback<map.MapComponentController>;
+  private mapController?: map.MapComponentController;
+  private mapEventManager?: map.MapEventManager;
+  private mapPolyline: Array<map.MapPolyline> = [];
+  private LoadingDialogs = new LoadingDialogs()
+  @Local activeMethod: number = 1
+  @Param @Require startLat: number = 0
+  @Param @Require startLng: number = 0
+  @Param @Require endLat: number = 0
+  @Param @Require endLng: number = 0
+
+  aboutToAppear(): void {
+    // 地图初始化参数，设置地图中心点坐标及层级
+    this.mapOptions = {
+      position: {
+        target: {
+          latitude: this.startLat,
+          longitude: this.startLng
+        },
+        zoom: 15
+      }
+    };
+
+    // 地图初始化的回调
+    this.callback = async (err, mapController) => {
+      if (!err) {
+        // 获取地图的控制器类，用来操作地图
+        this.mapController = mapController;
+        this.mapEventManager = this.mapController.getEventManager();
+        let callback = async () => {
+          try {
+            await this.testWalkingRoutes()
+          } catch (e) {
+            promptAction.showToast({
+              message: '导航失败，请尝试其他方式',
+              alignment: Alignment.Bottom
+            })
+          }
+          console.info(this.TAG, `on-mapLoad`);
+        }
+        this.mapEventManager.on("mapLoad", callback);
+      }
+    };
+  }
+
+  /**
+   * 获取驾车路线规划
+   */
+  async getDrivingRoutes() {
+    let params: navi.DrivingRouteParams = {
+      // 起点的经纬度
+      origins: [{
+        "latitude": this.startLat,
+        "longitude": this.startLng
+      }],
+      // 终点的经纬度
+      destination: {
+        "latitude": this.endLat,
+        "longitude": this.endLng
+      },
+      language: "zh_CN"
+    };
+
+    try {
+      const result = await navi.getDrivingRoutes(params);
+
+
+      await this.plotRouteOnMap(result)
+
+    } catch (e) {
+      promptAction.showDialog({
+        title: "catch",
+        message: e.message
+      })
+    }
+  }
+
+  /**
+   * 步行路线规划
+   */
+  async testWalkingRoutes() {
+    let params: navi.RouteParams = {
+      origins: [{
+        "latitude": this.startLat,
+        "longitude": this.startLng
+      }],
+      // 终点的经纬度
+      destination: {
+        "latitude": this.endLat,
+        "longitude": this.endLng
+      },
+      language: "zh_CN"
+    };
+    const result = await navi.getWalkingRoutes(params);
+    await this.plotRouteOnMap(result)
+    console.info("Succeeded in getting walking routes.");
+  }
+
+  /**
+   * 骑行路线规划
+   */
+  async testCyclingRoutes() {
+    let params: navi.RouteParams = {
+      origins: [{
+        "latitude": this.startLat,
+        "longitude": this.startLng
+      }],
+      // 终点的经纬度
+      destination: {
+        "latitude": this.endLat,
+        "longitude": this.endLng
+      },
+      language: "zh_CN"
+    };
+    const result = await navi.getCyclingRoutes(params);
+
+    await this.plotRouteOnMap(result)
+    console.info("Succeeded in getting cycling routes.");
+  }
+
+  /**
+   * 添加路线
+   * @param result
+   */
+  private async plotRouteOnMap(result: navi.RouteResult) {
+    if (this.mapPolyline.length) {
+      this.mapPolyline.forEach(rote => {
+        rote.remove()
+      })
+      this.mapPolyline = []
+    }
+    for (const rote of result.routes) {
+      let polylineOption: mapCommon.MapPolylineOptions = {
+        points: result.routes[0].overviewPolyline!,
+        clickable: true,
+        startCap: mapCommon.CapStyle.BUTT,
+        endCap: mapCommon.CapStyle.BUTT,
+        geodesic: false,
+        jointType: mapCommon.JointType.BEVEL,
+        visible: true,
+        width: 20,
+        zIndex: 10,
+        gradient: false,
+        color: 0xFF2970FF
+      }
+      let polyline = await this.mapController?.addPolyline(polylineOption);
+      this.mapPolyline.push(polyline as map.MapPolyline)
+    }
+    let location: mapCommon.LatLngBounds = {
+      northeast: {
+        "latitude": this.startLat,
+        "longitude": this.startLng
+      },
+      southwest: {
+        "latitude": this.endLat,
+        "longitude": this.endLng
+      }
+    };
+    let cameraUpdate = map.newLatLngBounds(location, 200);
+    this.mapController?.moveCamera(cameraUpdate); // 调整地图视口显示完整路线
+
+  }
+
+  async toNav() {
+    try {
+      this.LoadingDialogs.open(this.getUIContext())
+      let location = await GetLocation.getLocation()
+      let params: petalMaps.NaviParams = {
+        destinationPosition: {
+          latitude: this.endLat,
+          longitude: this.endLng,
+        },
+        destinationName: '济南市',
+        vehicleType: this.activeMethod
+      };
+
+      promptAction.showDialog({
+        title: 'params',
+        message: JSON.stringify(params)
+      })
+      await petalMaps.openMapNavi(this.getUIContext().getHostContext() as common.UIAbilityContext, params);
+
+    } catch (e) {
+
+    } finally {
+      this.LoadingDialogs.close()
+    }
+  }
+
+  build() {
+    Column() {
+      RelativeContainer() {
+        MapComponent({ mapOptions: this.mapOptions, mapCallback: this.callback }).width('100%').height('100%');
+        Column() {
+          Flex({ justifyContent: FlexAlign.SpaceBetween, space: { main: LengthMetrics.vp(10) } }) {
+            ForEach(NavMethodTypeDict.list, (item: DictIcon) => {
+              Item({
+                info: item,
+                active: this.activeMethod
+              })
+                .onClick(async () => {
+                  try {
+                    if (item.value == 1) {
+                      await this.testWalkingRoutes()
+                    } else if (item.value == 2) {
+                      await this.testCyclingRoutes()
+                    } else if (item.value == 0) {
+                      await this.getDrivingRoutes()
+                    }
+                    this.activeMethod = item.value as number
+                  } catch (e) {
+                    promptAction.showToast({
+                      message: '导航失败，请尝试其他方式',
+                      alignment: Alignment.Bottom
+                    })
+                  }
+                })
+            }, (item: DictIcon) => item.value.toString())
+          }
+
+          Flex({ justifyContent: FlexAlign.End, space: { main: LengthMetrics.vp(10) } }) {
+            Button("返回")
+              .onClick(e => {
+                HMRouterMgr.pop()
+              })
+            Button("导航").onClick(e => {
+              // this.toNav()
+              let params: Record<string, string | number> = {
+                "startLat": this.startLat,
+                "startLng": this.startLng,
+                "endLat": this.endLat,
+                "endLng": this.endLng,
+                "method": this.activeMethod
+              }
+              HMRouterMgr.push({ pageUrl: MapRouter.TrajectoryAnimation, param: params })
+            })
+          }
+          .margin({
+            top: 20
+          })
+        }
+        .padding(15)
+        .backgroundColor(Color.White)
+        .borderRadius({
+          topLeft: 12,
+          topRight: 12
+        })
+        .width('100%')
+        .alignRules({
+          bottom: { anchor: "__container__", align: VerticalAlign.Bottom },
+          left: { anchor: "__container__", align: HorizontalAlign.Start },
+        })
+      }
+
+    }
+  }
+}
+
+

@@ -1,0 +1,83 @@
+import { ComponentContent, promptAction } from "@kit.ArkUI";
+import { FontSize, PopupWarning } from "../../../../../Index";
+import { WxceedingWarningInterface } from "../../interface/interface";
+import { FontColor } from "../../theme/Color";
+import { PromptActionClass } from "../PromptActionClass";
+
+@ComponentV2
+struct LoadingDialogExample {
+  @Param @Require data: WxceedingWarningInterface
+
+  build() {
+    Column() {
+      Image($r('app.media.hongseyujing'))
+        .width(80)
+        .height(80)
+        .margin({ bottom: 20 })
+      Text("靠近安全距离边界")
+        .fontSize(FontSize.TINY)
+        .fontColor(FontColor.THEME)
+        .margin({
+          bottom: 20
+        })
+
+
+      Flex({ justifyContent: FlexAlign.Start, wrap: FlexWrap.Wrap }) {
+
+        Text("请勿离开安全区域，如果离开，群组管理员将收到通知")
+          .fontSize(FontSize.TINY)
+          .fontColor(FontColor.THEME_RED)
+      }
+      .margin({
+        bottom: 20
+      })
+
+
+      Column() {
+        Text("我知道了")
+          .fontSize(FontSize.TINY)
+          .fontColor(Color.White)
+      }
+      .onClick(e => {
+        PopupWarning.closeApproachingWarning()
+      })
+      .borderRadius(40)
+      .alignItems(HorizontalAlign.Center)
+      .justifyContent(FlexAlign.Center)
+      .width('100%')
+      .height(40)
+      .backgroundColor(FontColor.THEME)
+    }
+    .alignItems(HorizontalAlign.Center)
+    .borderRadius(12)
+    .padding(15)
+    .width('80%')
+    .backgroundColor(Color.White)
+    .justifyContent(FlexAlign.Center)
+  }
+}
+
+@Builder
+function LoadingBuilder(content: WxceedingWarningInterface) {
+  LoadingDialogExample({ data: content })
+}
+
+/**
+ * 靠近安全距离边界
+ */
+export class ApproachingWarning {
+  open(uiContent: UIContext, data: WxceedingWarningInterface) {
+    let component: ComponentContent<WxceedingWarningInterface> =
+      new ComponentContent(uiContent, wrapBuilder(LoadingBuilder), data);
+    PromptActionClass.setContext(uiContent)
+    PromptActionClass.setContentNode(component)
+    PromptActionClass.openDialog();
+  }
+
+  close() {
+    PromptActionClass.closeDialog()
+    // LoadingDialogs.dialogController.close()
+  }
+}
+
+

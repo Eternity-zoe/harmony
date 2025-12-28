@@ -1,0 +1,182 @@
+import { MapsInitializer, MapView, MapViewComponent } from "@amap/amap_lbs_navi"
+import { NaviSetting } from '@amap/amap_lbs_navi'
+import { AMapPrivacyAgreeStatus, AMapPrivacyInfoStatus, AMapPrivacyShowStatus } from '@amap/amap_lbs_common'
+
+import bundleManager from '@ohos.bundle.bundleManager'
+import abilityAccessCtrl, { PermissionRequestResult, Permissions } from '@ohos.abilityAccessCtrl'
+import { BusinessError } from '@ohos.base'
+import common from '@ohos.app.ability.common'
+import { textBuilder } from './Test'
+import { Want } from "@kit.AbilityKit"
+
+MapsInitializer.setDebugMode(false)
+
+@Entry
+@Component
+struct Index {
+  private context = getContext(this);
+  @Provide('pageInfos') pageInfos: NavPathStack = new NavPathStack()
+
+  // pkg
+  getPackageName(context: Context): string {
+
+    let flag = bundleManager.BundleFlag.GET_BUNDLE_INFO_WITH_SIGNATURE_INFO;
+    try {
+      let bundleInfo = bundleManager.getBundleInfoForSelfSync(flag)
+      let appId = bundleInfo.signatureInfo.appId;
+      console.error(`appId 路径 ${appId}`)
+      return appId
+    } catch (e) {
+
+    }
+    return '';
+  }
+
+  onPageShow(): void {
+    // 同意隐私协议
+    NaviSetting.updatePrivacyShow(AMapPrivacyShowStatus.DidShow, AMapPrivacyInfoStatus.DidContain, getContext(this));
+    NaviSetting.updatePrivacyAgree(AMapPrivacyAgreeStatus.DidAgree, getContext(this));
+    console.info('获取资源绝对路径1 ' + getContext(this).getApplicationContext().resourceDir)
+    console.info('获取资源绝对路径2 ' + getContext(this).resourceDir)
+    this.checkPermissions();
+    this.getPackageName(getContext(this))
+  }
+
+  async checkPermissions(): Promise<void> {
+    const permissions: Array<Permissions> = ['ohos.permission.LOCATION'];
+    let grantStatus: abilityAccessCtrl.GrantStatus = await this.checkAccessToken(permissions[0]);
+
+    if (grantStatus === abilityAccessCtrl.GrantStatus.PERMISSION_GRANTED) {
+      // 已经授权，可以继续访问目标操作
+    } else {
+      // 申请日历权限
+      const permissions: Array<Permissions> = ['ohos.permission.LOCATION'];
+
+      this.reqPermissionsFromUser([
+        'ohos.permission.APPROXIMATELY_LOCATION',
+        'ohos.permission.LOCATION',
+      ]);
+    }
+  }
+
+  async checkAccessToken(permission: Permissions): Promise<abilityAccessCtrl.GrantStatus> {
+    let atManager: abilityAccessCtrl.AtManager = abilityAccessCtrl.createAtManager();
+    let grantStatus: abilityAccessCtrl.GrantStatus = abilityAccessCtrl.GrantStatus.PERMISSION_DENIED;
+
+    // 获取应用程序的accessTokenID
+    let tokenId: number = 0;
+    try {
+      let bundleInfo: bundleManager.BundleInfo =
+        await bundleManager.getBundleInfoForSelf(bundleManager.BundleFlag.GET_BUNDLE_INFO_WITH_APPLICATION);
+      let appInfo: bundleManager.ApplicationInfo = bundleInfo.appInfo;
+      tokenId = appInfo.accessTokenId;
+    } catch (error) {
+      let err: BusinessError = error as BusinessError;
+      console.error(`Failed to get bundle info for self. Code is ${err.code}, message is ${err.message}`);
+    }
+
+    // 校验应用是否被授予权限
+    try {
+      grantStatus = await atManager.checkAccessToken(tokenId, permission);
+    } catch (error) {
+      let err: BusinessError = error as BusinessError;
+      console.error(`Failed to check access token. Code is ${err.code}, message is ${err.message}`);
+    }
+
+    return grantStatus;
+  }
+
+  reqPermissionsFromUser(permissions: Array<Permissions>): void {
+    let context: Context = getContext(this) as common.UIAbilityContext;
+    let atManager: abilityAccessCtrl.AtManager = abilityAccessCtrl.createAtManager();
+    // requestPermissionsFromUser会判断权限的授权状态来决定是否唤起弹窗
+    atManager.requestPermissionsFromUser(context, permissions).then((data: PermissionRequestResult) => {
+      let grantStatus: Array<number> = data.authResults;
+      let length: number = grantStatus.length;
+      for (let i = 0; i < length; i++) {
+        if (grantStatus[i] === 0) {
+          // 用户授权，可以继续访问目标操作
+        } else {
+          // 用户拒绝授权，提示用户必须授权才能访问当前页面的功能，并引导用户到系统设置中打开相应的权限
+          this.openPermissionsInSystemSettings()
+          return;
+        }
+      }
+      // 授权成功
+    }).catch((err: BusinessError) => {
+      console.error(`Failed to request permissions from user. Code is ${err.code}, message is ${err.message}`);
+    })
+  }
+
+  private openPermissionsInSystemSettings(): void {
+    let context: common.UIAbilityContext | undefined = globalThis.getInstance().getContext('context');
+    let wantInfo: Want = {
+      bundleName: "com.huawei.hmos.settings",
+      abilityName: "com.huawei.hmos.settings.MainAbility",
+      uri: 'application_info_entry',
+      parameters: {
+        settingsParamBundleName: 'com.example.myapplication' // 打开指定应用的详情页面
+      }
+    }
+    context?.startAbility(wantInfo).then(() => {
+      // ...
+    }).catch((err: BusinessError) => {
+      // ...
+    })
+  }
+
+  @Builder
+  PageMap(name: string) {
+    textBuilder()
+  }
+
+  //显示地图
+  @Builder
+  buildMapShow() {
+    Column() {
+      MapViewComponent({ type: 'native', soName: 'AMapOpenNavi' })
+    }.width('100%')
+    .height('10%')
+  }
+
+  build() {
+    Navigation(this.pageInfos) {
+      Scroll() {
+        Column() {
+          //初始化地图
+          // this.buildMapShow()
+
+          Column() {
+            Button('测试')
+              .ButtonCommonStyle()
+              .onClick(() => {
+                this.pageInfos.pushPath({ name: 'UseExtraGpsDataComponent' })
+              })
+          }
+        }
+      }
+    }
+    .title('导航Demo')
+    .navDestination(this.PageMap)
+    .mode(NavigationMode.Stack)
+    .titleMode(NavigationTitleMode.Full)
+  }
+}
+
+
+@Extend(Button)
+function ButtonCommonStyle() {
+  .stateEffect(true)
+  .type(ButtonType.Normal)
+  .width('100%')
+  .backgroundColor(Color.Transparent)
+  .align(Alignment.Start)
+  .fontColor(Color.Black)
+  .padding({
+    left: 32,
+    top: 16,
+    bottom: 16,
+    right: 16
+  })
+  .backgroundColor(Color.White)
+}

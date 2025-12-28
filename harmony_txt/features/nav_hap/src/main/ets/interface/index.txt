@@ -1,0 +1,6 @@
+import { Location } from "permissions_har";
+
+export interface PointInterface {
+  start: Location,
+  end: Location
+}

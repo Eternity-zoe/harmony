@@ -1,0 +1,87 @@
+// export enum FontColor {
+//   THEME = '#12204C',
+//   THEME_GREEN = '#ff70ea54',
+//   THEME_RED = '#FF7272',
+//   BLACK = '#333',
+//   GRAY = '#C2C6BB',
+//   GRAY1 = "#F1F1F1",
+// }
+//
+
+const LIGHT: Record<string, string> = {
+  'THEME': '#12204C',
+  'THEME_GREEN': '#ff70ea54',
+  'THEME_RED': '#FF7272',
+  'BLACK': '#333',
+  'GRAY': '#C2C6BB',
+  'GRAY1': "#F1F1F1",
+  'BG_GAY': "#F1F1F1",
+  'INPUT_COLOR':"#333"
+}
+const DARK: Record<string, string> = {
+  'THEME': '#ff86a5ff',
+  'THEME_GREEN': '#ff70ea54',
+  'THEME_RED': '#FF7272',
+  'BLACK': '#333',
+  'GRAY': '#C2C6BB',
+  'GRAY1': "#F1F1F1",
+  'BG_GAY': "#F1F1F1",
+  'BG_BLACK': "#ffffff",
+  'INPUT_COLOR':"#333",
+  'INPUT_PL_COLOR':"#666",
+}
+
+
+/** 全局主题存储键（用于 AppStorage 访问） */
+export const THEME_KEY = 'app_current_theme';
+
+export class FontColorV2Model {
+  static instance: FontColorV2Model
+  THEME: string = '#12204C'
+  THEME_GREEN: string = '#ff70ea54'
+  THEME_RED: string = '#FF7272'
+  BLACK: string = '#333'
+  GRAY: string = '#C2C6BB'
+  GRAY1: string = "#F1F1F1"
+  BG_GAY: string = "#F1F1F1"
+  BG_BLACK: string = "#F5F5F5"
+  INPUT_COLOR: string = "#333"
+  INPUT_PL_COLOR: string = "#666"
+
+  private constructor() {
+  }
+
+
+  updateTheme(theme: number = 0) {
+    let key = Object.keys(LIGHT)
+    if (key && key.length) {
+      let color = theme == 0 ? DARK : LIGHT
+
+      this.THEME = color.THEME
+      this.THEME_GREEN = color.THEME_GREEN
+      this.THEME_RED = color.THEME_RED
+      this.BLACK = color.BLACK
+      this.GRAY = color.GRAY
+      this.GRAY1 = color.GRAY1
+      this.BG_GAY = color.BG_GAY
+      this.INPUT_COLOR = color.INPUT_COLOR
+      this.INPUT_PL_COLOR = color.INPUT_PL_COLOR
+      this.BG_BLACK = color.BG_BLACK
+    }
+  }
+
+  /**
+   * @param THEME 0 开始暗黑模式 1未开启暗黑模式
+   * @returns
+   */
+  static getInstance() {
+    if (!FontColorV2Model.instance) {
+      FontColorV2Model.instance = new FontColorV2Model()
+    }
+
+    return FontColorV2Model.instance
+  }
+}
+
+
+export const FontColor = FontColorV2Model.getInstance()

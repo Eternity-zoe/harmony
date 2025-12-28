@@ -1,0 +1,35 @@
+import { scanCore, scanBarcode } from '@kit.ScanKit';
+// 导入默认界面扫码需要的日志模块和错误码模块
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+import { promptAction } from '@kit.ArkUI';
+
+
+export class ScanUtil {
+  async open(Context: Context): Promise<string> {
+    try {
+
+      let options: scanBarcode.ScanOptions = {
+        scanTypes: [scanCore.ScanType.ALL],
+        enableMultiMode: true,
+        enableAlbum: true
+      };
+      // 可调用getHostContext接口获取当前页面关联的Context
+      let result: scanBarcode.ScanResult = await scanBarcode.startScanForResult(Context, options)
+      let group = result.originalValue
+      if (!group || group.trim() == '') {
+        promptAction.showToast({
+          message: '获取群组失败'
+        })
+        return ''
+      } else {
+        return group
+      }
+    } catch (error) {
+      // promptAction.showDialog({
+      //   message: `Failed to start the scanning service. Code:${error.code}, message: ${error.message}`
+      // })
+      return ''
+    }
+  }
+}

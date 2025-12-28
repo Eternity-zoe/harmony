@@ -1,0 +1,183 @@
+import { HMRouter, HMRouterMgr } from "@hadss/hmrouter";
+import {
+  Base,
+  FontColor,
+  FontSize,
+  getUrl,
+  GroupMemberInterface,
+  GroupMemberType,
+  GroupRouter,
+  HttpUtilsObj,
+  RolesType,
+  WifiType
+} from "utils_har";
+import { LengthMetrics } from "@kit.ArkUI";
+import { GroupMemberNotice } from "../components/group_member_notice/GroupMemberNotice";
+import { Trajectory } from "map_hsp";
+import { deviceInfo } from "@kit.BasicServicesKit";
+import { GroupMemberTrajectory } from "../components/group_member_trajectory/GroupMemberTrajectory";
+
+@HMRouter({
+  pageUrl: GroupRouter.MemberDetail,
+  dialog: true,
+  animator: 'BottomDialogAnimator'
+})
+@ComponentV2
+export struct GroupMemberDetail {
+  @Local memberId: number = 0
+  @Local groupId: number = 0
+  @Local productModel: string = ''
+  @Local info: GroupMemberType | null = null
+
+  aboutToAppear(): void {
+    let params = HMRouterMgr.getCurrentParam() as Record<string, number>
+    console.log('params', JSON.stringify(params))
+    if (params && params.memberId) {
+      this.memberId = params.memberId
+      this.groupId = params.groupId
+    }
+
+
+    this.getDetail()
+  }
+
+  async getDetail() {
+    let url = getUrl('GetMemberDetail')
+    let result = await HttpUtilsObj.request<Base<GroupMemberType>>(`${url.url}/${this.groupId}/${this.memberId}`,
+      { method: url.method })
+    this.info = result.data
+  }
+
+  build() {
+    Column() {
+      Flex({ justifyContent: FlexAlign.Start, alignItems: ItemAlign.Center, space: { main: LengthMetrics.vp(10) } }) {
+        Image(this.info?.user?.portrait || $r('app.media.default'))
+          .borderRadius(80)
+          .width(80)
+          .height(80)
+
+
+        Column() {
+
+          Flex({
+            justifyContent: FlexAlign.Start,
+            alignItems: ItemAlign.Center,
+            space: { main: LengthMetrics.vp(10) }
+          }) {
+            Text(this.info?.user?.username)
+            Text(RolesType.getLabelByValue(this.info?.role as string))
+            if (this.info?.share_status == 1) {
+              if (this.info?.status == 1) {
+                Text('在线')
+                  .fontColor(FontColor.THEME_GREEN)
+                  .fontSize(FontSize.TINY)
+              } else {
+                Text('失联')
+                  .fontColor(FontColor.THEME_RED)
+                  .fontSize(FontSize.TINY)
+
+              }
+            }
+          }
+          .margin({
+            bottom: 10
+          })
+
+          Flex({
+            justifyContent: FlexAlign.Start,
+            alignItems: ItemAlign.Center,
+            space: { main: LengthMetrics.vp(4) }
+          }) {
+            Text('电量：')
+              .fontSize(FontSize.TINY)
+
+            Text(this.info?.user?.device?.battery.toString())
+              .fontSize(FontSize.TINY)
+
+          }
+          .margin({
+            bottom: 10
+          })
+
+          Flex({
+            justifyContent: FlexAlign.Start,
+            alignItems: ItemAlign.Center,
+            space: { main: LengthMetrics.vp(4) }
+          }) {
+            Text('wifi：')
+              .fontSize(FontSize.TINY)
+
+            Text(WifiType.getLabelByValue(this.info?.user?.device?.signal_status as number))
+              .fontSize(FontSize.TINY)
+
+          }
+          .margin({
+            bottom: 10
+          })
+
+          Flex({
+            justifyContent: FlexAlign.Start,
+            alignItems: ItemAlign.Center,
+            space: { main: LengthMetrics.vp(10) }
+          }) {
+            Text("最近更新时间")
+              .fontSize(FontSize.TINY)
+
+            Text(this.info?.user?.device?.last_active_time_desc)
+              .fontSize(FontSize.TINY)
+
+          }
+          .margin({
+            bottom: 10
+          })
+
+        }
+        .layoutWeight(1)
+      }
+      .margin({
+        bottom: 10
+      })
+
+      Tabs() {
+        TabContent() {
+          Scroll() {
+            if (this.info?.id) {
+              GroupMemberTrajectory({
+                deviceId: this.info?.user?.device?.id,
+                username: this.info.user?.username,
+                portrait: this.info.user?.portrait
+              })
+            }
+          }
+          .width('100%')
+          .height('100%')
+
+        }
+        .width('100%')
+        .height('100%')
+        .tabBar("轨迹")
+
+        TabContent() {
+          GroupMemberNotice({
+            userId: this.memberId,
+            groupId: this.groupId
+          })
+        }.tabBar("通知")
+      }
+      .layoutWeight(1)
+    }
+    .padding({
+      left: 15,
+      right: 15,
+      top: 15,
+      bottom: 15,
+    })
+    .borderRadius({
+      topLeft: 12,
+      topRight: 12
+    })
+    .backgroundColor(Color.White)
+    .width('100%')
+    .height('100%')
+  }
+}

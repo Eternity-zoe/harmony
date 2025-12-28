@@ -1,0 +1,414 @@
+import { BottomDialog, FontColor, FontSize, LoadingDialogs, ShowToast } from "../../../../Index"
+import { LengthMetrics } from "@kit.ArkUI"
+import {
+  PhotoPickerComponent,
+  PickerController,
+  PickerOptions,
+  DataType,
+  BaseItemInfo,
+  ItemInfo,
+  PhotoBrowserInfo,
+  ItemType,
+  ClickType,
+  MaxCountType,
+  PhotoBrowserRange,
+  PhotoBrowserUIElement,
+  ItemsDeletedCallback,
+  ExceedMaxSelectedCallback,
+  CurrentAlbumDeletedCallback,
+  videoPlayStateChangedCallback,
+  VideoPlayerState
+} from '@ohos.file.PhotoPickerComponent';
+import { dataSharePredicates } from '@kit.ArkData';
+import { photoAccessHelper } from '@kit.MediaLibraryKit';
+import { common } from '@kit.AbilityKit';
+import fs from '@ohos.file.fs'
+import { BusinessError } from "@kit.BasicServicesKit";
+import { UploadImageUtil, UploadResult } from "../utils/UploadImageUtil";
+
+interface CopyResult {
+  status: string,
+  value: string
+}
+
+@ComponentV2
+export struct UploadImage {
+  //上传图片数量限制
+  @Param Limit: number = 1
+  @Param @Require FileList: Array<UploadResult>
+  @Event $FileList: (value: Array<UploadResult>) => void = (arr: Array<UploadResult>) => {
+  }
+  protected CallBack: (list: Array<UploadResult>) => void = () => {
+  }
+
+  /**
+   * 删除图片
+   * @param item
+   */
+  delete(item: UploadResult) {
+    this.$FileList(this.FileList.filter(v => v.key != item.key))
+  }
+
+  async uploadImage(list: Array<string>): Promise<Array<UploadResult | boolean>> {
+    try {
+      let context = this.getUIContext().getHostContext() as common.UIAbilityContext
+      let cacheDir = context.cacheDir //缓存目录
+      //将图片放入缓存
+      let image = await this.cacheImage(list, cacheDir)
+      if (!image.length) {
+        return Promise.reject(false)
+      }
+      let imageUrl = await UploadImageUtil.upload(image) as Array<UploadResult>
+      this.$FileList([...this.FileList,...imageUrl])
+      //将图片从缓存中删除
+      return imageUrl
+    } catch (e) {
+      console.log('error', JSON.stringify(e));
+      return Promise.reject(false)
+    }
+  }
+
+  /**
+   * 将图片放入缓存1
+   */
+  async cacheImage(list: Array<string>, dir: string): Promise<Array<string>> {
+    let arr: Array<Promise<string>> = []
+    list.forEach(v => {
+      arr.push(this.saveImage(v, dir))
+    })
+    let result = await Promise.allSettled(arr) as Array<CopyResult>
+    let image = result.filter(v => v.status == 'fulfilled').map(v => v.value)
+    return image
+  }
+
+  /**
+   * 将文件放入缓存2
+   * @param v
+   * @param dir
+   * @returns
+   */
+  saveImage(v: string, dir: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      fs.open(v, fs.OpenMode.READ_ONLY, (err: BusinessError, file: fs.File) => {
+        if (err) {
+          console.error("open failed with error message: " + err.message + ", error code: " + err.code);
+          ShowToast(err.message || '打开图片失败')
+          reject({ message: err.message })
+        } else {
+          let fileName = v.split('/').pop() || 'text.jpg'
+          let path = `${dir}/${fileName}`
+          fs.copyFile(file.fd, path).then(res => {
+            fs.closeSync(file);
+            resolve(path)
+          }).catch((e: BusinessError) => {
+            ShowToast(e.message || '打开图片失败')
+            console.error("copyFile failed with error message: " + e.message + ", error code: " + e.code);
+            fs.closeSync(file);
+            reject({ message: e.message })
+          })
+        }
+      })
+
+
+    })
+  }
+
+  @Builder
+  checkImageBuilder(self: BottomDialog) {
+    PickerSelectImage({
+      Limit: this.Limit - this.FileList.length,
+      CallBack: async (list: Array<string>) => {
+        let LoadingDialogsObj = new LoadingDialogs()
+        try {
+          self.cancel()
+          LoadingDialogsObj.open(this.getUIContext())
+          await this.uploadImage(list)
+          this.CallBack(this.FileList)
+          LoadingDialogsObj.close()
+        } catch (e) {
+          LoadingDialogsObj.close()
+          console.log('error', JSON.stringify(e))
+        }
+      }
+    })
+  }
+
+  checkImageDialogController: CustomDialogController = new CustomDialogController({
+    builder: BottomDialog({
+      builderContent: (self: BottomDialog) => {
+        this.checkImageBuilder(self)
+      }
+    }),
+    customStyle: true,
+  })
+
+  build() {
+    Flex({
+      justifyContent: FlexAlign.Start,
+      wrap: FlexWrap.Wrap,
+      space: { main: LengthMetrics.vp(10), cross: LengthMetrics.vp(10) }
+    }) {
+      ForEach(this.FileList, (
+        item: UploadResult
+      ) => {
+        Stack() {
+          Image(item.file_url)
+            .width('100%')
+            .height('100%')
+
+          SymbolGlyph($r('sys.symbol.xmark_circle_fill'))
+            .fontSize(FontSize.MODERATE)
+            .fontColor([FontColor.THEME])
+            .onClick(e => {
+              this.delete(item)
+            })
+        }
+        .alignContent(Alignment.TopEnd)
+        .border({
+          width: 1,
+          color: FontColor.THEME
+        })
+        .width(80)
+        .height(80)
+        .borderRadius(5)
+
+      }, (item: UploadResult) => item.key)
+
+
+      Column() {
+        SymbolGlyph($r('sys.symbol.camera_fill'))
+          .fontSize(FontSize.MODERATE)
+          .fontColor([FontColor.THEME])
+      }
+      .visibility(this.FileList.length < this.Limit ? Visibility.Visible : Visibility.Hidden)
+      .alignItems(HorizontalAlign.Center)
+      .justifyContent(FlexAlign.Center)
+      .border({
+        width: 1,
+        color: FontColor.THEME
+      })
+      .width(80)
+      .height(80)
+      .borderRadius(5)
+      .onClick(e => {
+        this.checkImageDialogController.open()
+      })
+    }
+  }
+}
+
+
+@Component
+struct PickerSelectImage {
+  pickerOptions: PickerOptions = new PickerOptions();
+  @State pickerController: PickerController = new PickerController();
+  @State selectUris: string[] = [];
+  @State currentUri: string = '';
+  @State isBrowserShow: boolean = false;
+  @Prop Limit: number
+  private selectedItemsDeletedCallback: ItemsDeletedCallback =
+    (baseItemInfos: Array<BaseItemInfo>) => this.onSelectedItemsDeleted(baseItemInfos);
+  private exceedMaxSelectedCallback: ExceedMaxSelectedCallback =
+    (exceedMaxCountType: MaxCountType) => this.onExceedMaxSelected(exceedMaxCountType);
+  private currentAlbumDeletedCallback: CurrentAlbumDeletedCallback = () => this.onCurrentAlbumDeleted();
+  private videoPlayStateChangedCallback: videoPlayStateChangedCallback =
+    (state: VideoPlayerState) => this.videoPlayStateChanged(state);
+  private thumbnail: PixelMap[] = [];
+  private assets: photoAccessHelper.PhotoAsset[] = [];
+
+  aboutToAppear() {
+    this.pickerOptions.MIMEType = photoAccessHelper.PhotoViewMIMETypes.IMAGE_TYPE;
+    this.pickerOptions.maxSelectNumber = this.Limit;
+    this.pickerOptions.maxPhotoSelectNumber = this.Limit;
+    this.pickerOptions.isSearchSupported = false;
+    this.pickerOptions.isPhotoTakingSupported = false;
+    this.pickerOptions.photoBrowserCheckboxPosition = [0.5, 0.5];
+    // 其他属性.....
+  }
+
+  protected CallBack: (selectUris: Array<string>) => void = () => {
+  }
+
+  private onSelect(uri: string): void {
+    // 添加。
+    if (uri) {
+      this.selectUris.push(uri);
+    }
+  }
+
+  private onDeselect(uri: string): void {
+    // 移除。
+    if (uri) {
+      this.selectUris = this.selectUris.filter((item: string) => {
+        return item != uri;
+      })
+    }
+  }
+
+  private onItemClicked(itemInfo: ItemInfo, clickType: ClickType): boolean {
+    if (!itemInfo) {
+      return false;
+    }
+    let type: ItemType | undefined = itemInfo.itemType;
+    let uri: string | undefined = itemInfo.uri;
+    if (type === ItemType.CAMERA) {
+      // 点击相机item。
+      return true; // 返回true则拉起系统相机，若应用需要自行处理则返回false。
+    } else {
+      if (clickType === ClickType.SELECTED) {
+        // 应用做自己的业务处理（注：非长耗时操作，例如opensync大文件）。
+        if (uri) {
+          this.selectUris.push(uri);
+          this.pickerOptions.preselectedUris = [...this.selectUris];
+        }
+        return true; // 返回true则勾选，否则则不响应勾选。
+      } else {
+        if (uri) {
+          this.selectUris = this.selectUris.filter((item: string) => {
+            return item != uri;
+          });
+          this.pickerOptions.preselectedUris = [...this.selectUris];
+        }
+      }
+      return true;
+    }
+  }
+
+  private onEnterPhotoBrowser(photoBrowserInfo: PhotoBrowserInfo): boolean {
+    // 进入大图的回调。
+    this.isBrowserShow = true;
+    return true;
+  }
+
+  private onExitPhotoBrowser(photoBrowserInfo: PhotoBrowserInfo): boolean {
+    // 退出大图的回调。
+    this.isBrowserShow = false;
+    return true;
+  }
+
+  private onPickerControllerReady(): void {
+    // 接收到该回调后，便可通过pickerController相关接口向picker发送数据，在此之前不生效。
+    let elements: number[] = [PhotoBrowserUIElement.BACK_BUTTON];
+    this.pickerController.setPhotoBrowserUIElementVisibility(elements, false); // 设置大图页不显示返回按钮。
+  }
+
+  private onPhotoBrowserChanged(browserItemInfo: BaseItemInfo): boolean {
+    // 大图左右滑动的回调。
+    this.currentUri = browserItemInfo.uri ?? '';
+    return true;
+  }
+
+  private onSelectedItemsDeleted(baseItemInfos: Array<BaseItemInfo>): void {
+    // 已勾选图片被删除时的回调。
+  }
+
+  private onExceedMaxSelected(exceedMaxCountType: MaxCountType): void {
+    // 超过最大选择数量再次点击时的回调。
+  }
+
+  private onCurrentAlbumDeleted(): void {
+    // 当前相册被删除时的回调。
+  }
+
+  private videoPlayStateChanged(state: VideoPlayerState): void {
+    // 当视频播放状态变化时回调。
+  }
+
+  build() {
+    Flex({
+      direction: FlexDirection.Column,
+      justifyContent: FlexAlign.Center,
+      alignItems: ItemAlign.Center
+    }) {
+      Column() {
+        if (this.isBrowserShow) {
+          // 这里模拟应用自己的大图返回按钮。
+          Row() {
+            Button("退出大图").width('33%').height('8%').backgroundColor(FontColor.THEME).onClick(() => {
+              this.pickerController.exitPhotoBrowser();
+            })
+          }.margin({ bottom: 20 })
+        }
+
+        PhotoPickerComponent({
+          pickerOptions: this.pickerOptions,
+          // onSelect: (uri: string): void => this.onSelect(uri),
+          // onDeselect: (uri: string): void => this.onDeselect(uri),
+          onItemClicked: (itemInfo: ItemInfo, clickType: ClickType): boolean => this.onItemClicked(itemInfo,
+            clickType), // 该接口可替代上面两个接口。
+          onEnterPhotoBrowser: (photoBrowserInfo: PhotoBrowserInfo): boolean => this.onEnterPhotoBrowser(photoBrowserInfo),
+          onExitPhotoBrowser: (photoBrowserInfo: PhotoBrowserInfo): boolean => this.onExitPhotoBrowser(photoBrowserInfo),
+          onPickerControllerReady: (): void => this.onPickerControllerReady(),
+          onPhotoBrowserChanged: (browserItemInfo: BaseItemInfo): boolean => this.onPhotoBrowserChanged(browserItemInfo),
+          onSelectedItemsDeleted: this.selectedItemsDeletedCallback,
+          onExceedMaxSelected: this.exceedMaxSelectedCallback,
+          onCurrentAlbumDeleted: this.currentAlbumDeletedCallback,
+          onVideoPlayStateChanged: this.videoPlayStateChangedCallback,
+          pickerController: this.pickerController,
+        }).height('60%').width('100%')
+
+        // 这里模拟应用侧底部的选择栏。
+        if (this.isBrowserShow) {
+          Row() {
+            ForEach(this.assets, async (asset: photoAccessHelper.PhotoAsset, index) => {
+              if (asset.uri === this.currentUri) {
+                Image(this.thumbnail[index])
+                  .height('10%')
+                  .width('10%')
+                  .onClick(() => {
+                  })
+                  .borderWidth(1)
+                  .borderColor('red')
+              } else {
+                Image(this.thumbnail[index]).height('10%').width('10%').onClick(() => {
+                  this.pickerController.setData(DataType.SET_SELECTED_URIS, this.selectUris);
+                  this.pickerController.setPhotoBrowserItem(asset.uri, PhotoBrowserRange.ALL);
+                })
+              }
+            }, (uri: string) => JSON.stringify(uri))
+          }
+        } else {
+          Flex({
+            justifyContent: FlexAlign.Center,
+            alignItems: ItemAlign.Center,
+            space: { main: LengthMetrics.vp(10) }
+          }) {
+            Button('预览').width('33%').height('5%').backgroundColor(FontColor.THEME).onClick(async () => {
+              if (this.selectUris.length > 0) {
+                this.thumbnail = [];
+                this.assets = [];
+                for (let selectUri of this.selectUris) {
+                  let predicates: dataSharePredicates.DataSharePredicates =
+                    new dataSharePredicates.DataSharePredicates();
+                  predicates.equalTo(photoAccessHelper.PhotoKeys.URI, selectUri);
+                  let fetchOptions: photoAccessHelper.FetchOptions = {
+                    fetchColumns: [],
+                    predicates: predicates
+                  };
+                  let context: Context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+                  let photoHelper = photoAccessHelper.getPhotoAccessHelper(context);
+                  let fetchResult: photoAccessHelper.FetchResult<photoAccessHelper.PhotoAsset> =
+                    await photoHelper.getAssets(fetchOptions);
+                  let asset = await fetchResult.getFirstObject()
+                  this.assets.push(asset);
+                  this.thumbnail.push(await asset.getThumbnail())
+                }
+                this.pickerController.setPhotoBrowserItem(this.selectUris[0], PhotoBrowserRange.SELECTED_ONLY);
+              }
+            })
+            Button('确定')
+              .backgroundColor(FontColor.THEME)
+              .onClick(e => {
+                this.CallBack(this.selectUris)
+              })
+          }
+          .margin({ top: 10 })
+
+        }
+      }
+    }
+    .onClick(e => {
+
+    })
+  }
+}

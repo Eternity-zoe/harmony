@@ -1,0 +1,185 @@
+import { HMRouter, HMRouterMgr } from "@hadss/hmrouter";
+import {
+  Base,
+  FontColor,
+  getUrl,
+  GroupInfoResponse,
+  GroupRouter,
+  GroupTypeModel,
+  HttpUtilsObj,
+  NavBar,
+  noticeType,
+  NoYet,
+  SliderListV2,
+  UserInfo
+} from "utils_har";
+import { NoticeItem } from "../components/notice-item/NoticeItem";
+import { LengthMetrics, SymbolGlyphModifier } from "@kit.ArkUI";
+import { GroupDetailComponentType } from "../service/GroupInfo";
+import { emitter } from "@kit.BasicServicesKit";
+import { LoadingStatus } from "utils_har/src/main/ets/service/dict"
+import { NoticeListModel } from "../service/GroupNoticeModel";
+
+@HMRouter({
+  pageUrl: GroupRouter.Detail
+})
+@ComponentV2
+export struct GroupDetail {
+  @Local groupId: number = 0
+  @Local name: string = '群组详情'
+  @Local groupInfo: GroupTypeModel | null = null
+  @Local userId: number = 0
+  @Local noticeList: Array<noticeType> = []
+  @Local list: Array<noticeType> = []
+  @Local isRefreshing: boolean = false
+  @Local status: LoadingStatus = LoadingStatus.MORE
+  @Local noticeModel: NoticeListModel = new NoticeListModel()
+
+  aboutToAppear(): void {
+    let params = HMRouterMgr.getCurrentParam() as Record<string, number | string>
+    this.groupId = params.id as number
+    this.name = params.name as string
+    this.getGroupDetail()
+    this.getList()
+  }
+
+  /**
+   * 获取群组详情
+   */
+  async getGroupDetail() {
+    try {
+      let detailUrl = getUrl('GroupDetail')
+      let result = await HttpUtilsObj.request<GroupInfoResponse>(`${detailUrl.url}?id=${this.groupId}`,
+        { method: detailUrl.method, })
+      let userInfoUtil = await UserInfo.getInstance()
+      this.userId = userInfoUtil.getUserId() as number
+      this.groupInfo = result.data
+    } catch (e) {
+    }
+  }
+
+  async getList() {
+    this.status = LoadingStatus.LOADING
+    await this.noticeModel.getList(this.groupId)
+    this.status = this.noticeModel.status
+    if (this.isRefreshing) {
+      let timer = setTimeout(() => {
+        console.log('关闭下拉刷新')
+        this.isRefreshing = false
+        clearInterval(timer)
+        timer = 0
+      }, 400)
+    }
+  }
+
+  search() {
+    this.noticeModel.reset()
+    this.getList()
+  }
+
+  handleRefreshing() {
+    if (!this.isRefreshing) {
+      this.isRefreshing = true
+      this.search()
+    }
+
+  }
+
+  handleReachEnd() {
+    console.log('触底')
+    if (this.noticeModel.status == LoadingStatus.MORE) {
+      this.getList()
+
+    }
+  }
+
+  @Builder
+  BuilderItem() {
+    if (this.noticeModel.modeList.list.length > 0) {
+      Column() {
+        LazyForEach(this.noticeModel.modeList, (item: noticeType) => {
+          NoticeItem({
+            item: item,
+          })
+        }, (item: noticeType) => item.id.toString())
+      }
+    } else {
+      NoYet()
+    }
+
+  }
+
+  // async getNoticeList() {
+  //   let url = getUrl('getGroupList')
+  //   let result =
+  //     await HttpUtilsObj.request<Base<Array<noticeType>>>(`${url.url}/${this.groupId}`, { method: url.method })
+  //   this.noticeList = result.data
+  //
+  //   console.log('result', JSON.stringify(result))
+  //   console.log('this.noticeList', JSON.stringify(this.noticeList))
+  // }
+
+  build() {
+    Column() {
+      NavBar({
+        title: this.name
+      })
+
+
+      Column() {
+        SliderListV2({
+          isRefreshing: this.isRefreshing,
+          status: this.status,
+          handleRefreshing: () => {
+            this.handleRefreshing()
+          },
+          handleReachEnd: () => {
+            this.handleReachEnd()
+          },
+          builderItem: () => {
+            this.BuilderItem()
+          }
+        })
+      }
+      .align(Alignment.TopStart)
+      .width('100%')
+      .layoutWeight(1)
+
+
+      Flex({ justifyContent: FlexAlign.SpaceBetween, space: { main: LengthMetrics.vp(10) } }) {
+        Button("群组详情")
+          .onClick(e => {
+            HMRouterMgr.push({
+              pageUrl: GroupRouter.Info,
+              param: { type: GroupDetailComponentType.INFO, id: this.groupId }
+            })
+          })
+        Button("成员")
+          .onClick(e => {
+            HMRouterMgr.push({
+              pageUrl: GroupRouter.Info,
+              param: { type: GroupDetailComponentType.MENBER, id: this.groupId }
+            })
+          })
+
+        // if (this.groupInfo?.create_id == this.userId) {
+        //   Button("修改")
+        // }
+        Button("更多")
+          .onClick(e => {
+            HMRouterMgr.push({
+              pageUrl: GroupRouter.Info,
+              param: { type: GroupDetailComponentType.MORE, id: this.groupId }
+            })
+          })
+      }
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+
+    }
+    .padding({ left: 15, right: 15 })
+    .backgroundColor(FontColor.GRAY1)
+    .width('100%')
+    .height('100%')
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+  }
+}

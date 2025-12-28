@@ -1,0 +1,136 @@
+import { HMDefaultGlobalAnimator, HMNavigation, HMRouter } from "@hadss/hmrouter";
+import { AttributeUpdater } from "@kit.ArkUI";
+import { Group } from "group_hsp";
+import { CustomizeMap, HwHomeMapComponent } from "map_hsp";
+import { User } from "user_hsp";
+import { TabbarItem } from "../components/TabbarItem";
+import { TabbarModel, TabbarModelItem } from "../service/TabbarModel";
+import { batteryInfo } from '@kit.BasicServicesKit';
+import { connection } from '@kit.NetworkKit';
+import { backgroundTaskManager } from '@kit.BackgroundTasksKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+import { wantAgent, WantAgent } from '@kit.AbilityKit';
+import { Notice } from "notice_hsp";
+import { BackgroundTask, FontColor, PreferencesUtil, UserInfo, WebSocketUtil } from "utils_har";
+import common from '@ohos.app.ability.common';
+import ApplicationStateChangeCallback from '@ohos.app.ability.ApplicationStateChangeCallback';
+
+@HMRouter({
+  pageUrl: 'pages/home'
+})
+@ComponentV2
+export struct Home {
+  private tabList = new TabbarModel().getList()
+  @Provider('activeTab') activeTab: number = 1
+  private controller: TabsController = new TabsController();
+  private context: Context = this.getUIContext().getHostContext() as Context;
+  private backgroundTaskUtil: BackgroundTask = BackgroundTask.getInstance('后台任务')
+  private socket: WebSocketUtil = WebSocketUtil.getInstance()
+
+  aboutToAppear(): void {
+    this.openWebsocket()
+    let callback: ApplicationStateChangeCallback = {
+      onApplicationForeground: async () => {
+        console.log('APP进入前台了')
+        //停止后台任务
+        await this.backgroundTaskUtil.endTask()
+        //开始前台任务
+        this.socket.open()
+      },
+      onApplicationBackground: async () => {
+        console.log('APP进入后台了')
+        //停止前台任务
+        await this.socket.reset()
+        //开启后台任务
+        this.backgroundTaskUtil.setName('后台任务')
+        this.backgroundTaskUtil.startTime()
+      }
+    }
+    this.context.getApplicationContext().on('applicationStateChange', callback)
+  }
+
+  async startTask() {
+    let BackgroundTaskUtil = BackgroundTask.getInstance()
+    if (!BackgroundTaskUtil.getTaskStatus()) {
+      // await BackgroundTaskUtil.startTask()
+    }
+  }
+
+  /**
+   * 开启websocket
+   */
+  async openWebsocket() {
+    let token = PreferencesUtil.getToken()
+    if (token) {
+      let user = await UserInfo.getInstance()
+      await user.refresh()
+      if (user.getUserId()) {
+        this.socket.open()
+      }
+    }
+  }
+
+  /**
+   * 关闭websocket
+   */
+  async closeSocket() {
+    await this.socket.reset()
+  }
+
+  async getWIFI() {
+    try {
+      let result = await connection.getDefaultNet()
+      let data = await connection.getNetCapabilities(result)
+      console.log('网络状态1', JSON.stringify(data.bearerTypes))
+    } catch (e) {
+      console.log('获取网络状态失败', JSON.stringify(e))
+    }
+  }
+
+  @Builder
+  TabbarItem(item: TabbarModelItem) {
+    TabbarItem({
+      item: item, change: () => {
+        let index = this.tabList.findIndex(v => v.value == this.activeTab)
+        this.controller.changeIndex(index as number)
+      }
+    })
+  }
+
+  build() {
+    Tabs({ barPosition: BarPosition.End, controller: this.controller }) {
+      TabContent() {
+        Column() {
+          // CustomizeMap()
+          HwHomeMapComponent()
+        }
+      }
+      .tabBar(this.TabbarItem(this.tabList[0]))
+
+
+      TabContent() {
+        Group()
+      }
+      .tabBar(this.TabbarItem(this.tabList[1]))
+
+
+      TabContent() {
+        Notice()
+      }
+      .tabBar(this.TabbarItem(this.tabList[2]))
+
+
+      TabContent() {
+        User()
+      }
+      .tabBar(this.TabbarItem(this.tabList[3]))
+
+    }
+    .scrollable(false)
+    .backgroundColor(FontColor.BG_GAY)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+    .onChange(e => {
+      this.activeTab = this.tabList[e].value
+    })
+  }
+}

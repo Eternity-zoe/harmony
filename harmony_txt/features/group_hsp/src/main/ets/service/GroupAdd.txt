@@ -1,0 +1,83 @@
+import { getAaid, getUrl, HttpUtilsObj, LoadingDialogs } from "utils_har"
+import { promptAction, UIContext } from "@kit.ArkUI"
+import { LatLng } from "@amap/amap_lbs_map3d"
+
+@ObservedV2
+export class GroupAdd {
+  constructor(group_name: string = '', group_type: number = 0, group_desc: string = '', device_sn: string = '',
+    member_num: string = '',
+    start_time: string = '', end_time: string = '', type: number = 0, scope: number = 0, location: Array<LatLng> = []) {
+    this.group_name = group_name
+    this.group_type = group_type
+    this.group_desc = group_desc
+    this.member_num = member_num
+    this.start_time = start_time
+    this.end_time = end_time
+    this.type = type
+    this.scope = scope
+    this.location = location
+    this.device_sn = ''
+    this.uiContext = new UIContext()
+    this.LoadingDialogsUtil = new LoadingDialogs()
+    this.getAaid()
+  }
+
+  @Trace group_name: string
+  @Trace group_type: number
+  @Trace group_desc: string
+  @Trace device_sn: string
+  @Trace member_num: string
+  @Trace start_time: string
+  @Trace end_time: string
+  @Trace type: number
+  @Trace scope: number
+  @Trace location: Array<LatLng>
+  private uiContext: UIContext | null = null
+  private LoadingDialogsUtil: LoadingDialogs | null = null
+  private loading: boolean = false
+
+  async getAaid() {
+    this.device_sn = await getAaid()
+  }
+
+
+  async submit(cover: string): Promise<boolean> {
+    try {
+      if (this.loading) {
+        promptAction.showToast({
+          message: '请勿重复提交',
+          alignment: Alignment.Center
+        })
+        return false
+      }
+      this.LoadingDialogsUtil?.open(this.uiContext as UIContext)
+      let addUrl = getUrl('GroupAdd')
+      let data: Record<string, string | number | Array<LatLng>> = {
+        "group_name": this.group_name,
+        "group_type": this.group_type,
+        "group_desc": this.group_desc,
+        "device_sn": this.device_sn,
+        "member_num": parseInt(this.member_num),
+        "start_time": this.start_time,
+        "end_time": this.end_time,
+        "cover": cover,
+        "type": this.type,
+        "location": this.location,
+        "scope": this.scope
+      }
+      console.log(JSON.stringify(data))
+      console.log(typeof data.member_num)
+      this.loading = true
+      let result = await HttpUtilsObj.request(addUrl.url, { method: addUrl.method, extraData: JSON.stringify(data) })
+      console.log('result', JSON.stringify(result))
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      return true
+    } catch (e) {
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+
+      return false
+    }
+  }
+}

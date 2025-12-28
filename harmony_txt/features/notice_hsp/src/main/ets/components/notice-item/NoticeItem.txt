@@ -1,0 +1,112 @@
+import { FontColor, FontSize, formatDates, noticeType, NoticeTypeDict } from "utils_har"
+import { LengthMetrics, promptAction } from "@kit.ArkUI"
+import { NoticeDelete } from "../../service/NoticeDel"
+import { ShowToast } from "utils_har/src/main/ets/components/PromptActionClass"
+import { emitter } from "@kit.BasicServicesKit"
+
+@ComponentV2
+export struct NoticeItem {
+  @Param @Require item: noticeType
+  @Param isMy: boolean = false
+
+  build() {
+    Flex({
+      justifyContent: FlexAlign.SpaceBetween,
+      alignItems: ItemAlign.Start,
+      space: { main: LengthMetrics.vp(10) }
+    }) {
+      Image(NoticeTypeDict.getLabelByItem(this.item.type)?.icon || $r('app.media.notice_icon_address'))
+        .width(20)
+        .height(20)
+      Column() {
+        Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
+          Text('')
+            .fontSize(FontSize.TINY)
+            .fontColor(FontColor.BLACK)
+          Text(formatDates(new Date(this.item.create_time), 'yyyy-MM-dd hh:mm:ss'))
+            .fontSize(FontSize.TINY)
+            .fontColor(FontColor.GRAY)
+        }
+
+        Row() {
+          Text(this.item.title)
+            .textAlign(TextAlign.Start)
+            .margin({ top: 10 })
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .maxFontSize(2)
+            .fontSize(FontSize.SMALL)
+            .fontColor(FontColor.BLACK)
+        }
+        .justifyContent(FlexAlign.Start)
+        .width('100%')
+
+        Row() {
+          Text(this.item.content)
+            .textAlign(TextAlign.Start)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .maxLines(2)
+            .margin({ top: 10 })
+            .fontSize(FontSize.TINY)
+            .fontColor(FontColor.BLACK)
+        }
+        .justifyContent(FlexAlign.Start)
+        .width('100%')
+
+        Flex({ justifyContent: FlexAlign.Start, alignItems: ItemAlign.Center, space: { main: LengthMetrics.vp(4) } }) {
+          Image(this.item.group.cover || $r('app.media.default'))
+            .borderRadius(30)
+            .width(30)
+            .height(30)
+          Text(this.item.group.group_name)
+            .fontSize(FontSize.TINY)
+            .fontColor(FontColor.GRAY)
+        }
+        .margin({ top: 10 })
+
+        Flex({ justifyContent: FlexAlign.Start, alignItems: ItemAlign.Center, space: { main: LengthMetrics.vp(4) } }) {
+          Image(this.item.user.portrait || $r('app.media.default'))
+            .borderRadius(30)
+            .width(30)
+            .height(30)
+          Text(this.item.user.username)
+            .fontSize(FontSize.TINY)
+            .fontColor(FontColor.GRAY)
+        }
+        .margin({ top: 10 })
+
+        if (this.isMy) {
+          Flex({ justifyContent: FlexAlign.End }) {
+            Button("删除").onClick(async (event: ClickEvent) => {
+              let result = await promptAction.showDialog({
+                title: '提示',
+                message: "确定删除吗？",
+                buttons: [
+                  { text: '取消', color: FontColor.GRAY },
+                  { text: '立刻删除', color: FontColor.THEME_RED },
+                ]
+              })
+
+              if (result.index == 1) {
+                let NoticeDeleteUtil = NoticeDelete.getInstance()
+                let res = await NoticeDeleteUtil.delete(this.item.id)
+                if (res) {
+                  ShowToast("删除成功")
+                  emitter.emit('updateNoticeMyList')
+                } else {
+                  // ShowToast("删除失败")
+                }
+              }
+            })
+          }
+        }
+
+
+      }
+      .layoutWeight(1)
+    }
+    .margin({ top: 10 })
+    .backgroundColor('#fff')
+    .padding(15)
+    .borderRadius(12)
+  }
+}

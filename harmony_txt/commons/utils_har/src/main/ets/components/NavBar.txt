@@ -1,0 +1,28 @@
+import { HMRouterMgr } from "@hadss/hmrouter"
+import { FontColor, FontSize } from "../../../../Index"
+
+@ComponentV2
+export struct NavBar {
+  @Param title: string = ''
+
+  build() {
+    Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
+      SymbolGlyph($r('sys.symbol.chevron_left'))
+        .fontSize(FontSize.MODERATE)
+        .fontColor([FontColor.THEME])
+        .onClick(e => {
+          HMRouterMgr.pop()
+        })
+
+
+      Text(this.title)
+        .fontColor(FontColor.INPUT_COLOR)
+
+
+      Text(' ')
+    }
+    .height(40)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
+
+  }
+}

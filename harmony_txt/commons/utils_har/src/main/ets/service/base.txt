@@ -1,0 +1,122 @@
+import { LoadingStatus } from "./dict"
+
+@ObservedV2
+export class BaseListV2<T> {
+  @Trace list: Array<T> = []
+  @Trace page: number = 1
+  @Trace size: number = 10
+  @Trace status: LoadingStatus = LoadingStatus.MORE
+
+  setPage(listLength: number, total: number) {
+    if (listLength >= total) {
+      this.status = LoadingStatus.NO_MORE
+    } else {
+      this.page++
+      this.status = LoadingStatus.MORE
+    }
+
+
+  }
+
+
+  reset() {
+    this.page = 1
+    this.size = 10
+    this.status = LoadingStatus.MORE
+    this.list = []
+  }
+}
+
+export class BasicDataSource<T> implements IDataSource {
+  private listeners: DataChangeListener[] = [];
+  private originDataArray: T[] = [];
+
+  public totalCount(): number {
+    return this.originDataArray.length;
+  }
+
+  public getData(index: number): T {
+    return this.originDataArray[index];
+  }
+
+
+
+
+  registerDataChangeListener(listener: DataChangeListener): void {
+    if (this.listeners.indexOf(listener) < 0) {
+      console.info('add listener');
+      this.listeners.push(listener);
+    }
+  }
+
+  unregisterDataChangeListener(listener: DataChangeListener): void {
+    const pos = this.listeners.indexOf(listener);
+    if (pos >= 0) {
+      console.info('remove listener');
+      this.listeners.splice(pos, 1);
+    }
+  }
+
+  notifyDataReload(): void {
+    this.listeners.forEach(listener => {
+      listener.onDataReloaded();
+    })
+  }
+
+  notifyDataAdd(index: number): void {
+    this.listeners.forEach(listener => {
+      listener.onDataAdd(index);
+    })
+  }
+
+  notifyDataChange(index: number): void {
+    this.listeners.forEach(listener => {
+      listener.onDataChange(index);
+    })
+  }
+
+  notifyDataDelete(index: number): void {
+    this.listeners.forEach(listener => {
+      listener.onDataDelete(index);
+    })
+  }
+
+  notifyDataMove(from: number, to: number): void {
+    this.listeners.forEach(listener => {
+      listener.onDataMove(from, to);
+    })
+  }
+}
+
+@ObservedV2
+export class ServiceList<T> extends BasicDataSource<T> {
+  @Trace list: T[] = [];
+
+  constructor() {
+    super()
+  }
+
+  // 数据更新方法（下拉刷新时调用）
+  updateData(newData: T[]) {
+    this.list = newData;
+    this.notifyDataReload(); // 触发数据重载
+  }
+
+  public totalCount(): number {
+    return this.list.length;
+  }
+
+  public getData(index: number): T {
+    return this.list[index];
+  }
+
+  public pushData(data: T): void {
+    this.list.push(data);
+    this.notifyDataAdd(this.list.length - 1);
+  }
+
+  reset() {
+    this.list = []
+    this.notifyDataReload(); // 触发数据重载
+  }
+}

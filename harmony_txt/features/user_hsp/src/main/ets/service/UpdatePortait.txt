@@ -1,0 +1,53 @@
+import { promptAction, UIContext } from "@kit.ArkUI"
+import { editSettingParams, EditUserInfo, getUrl, HttpUtilsObj, LoadingDialogs } from "utils_har"
+
+@ObservedV2
+export class updateUserPortrait {
+  private loading: boolean = false
+  private LoadingDialogsUtil: LoadingDialogs | null = null
+  private uiContext: UIContext | null = null
+  static instance: updateUserPortrait
+  @Trace public username: string = ''
+  @Trace public gender: number = 0
+  @Trace public age: string = ''
+
+  constructor() {
+    this.LoadingDialogsUtil = new LoadingDialogs()
+    this.uiContext = new UIContext()
+    this.loading = false
+  }
+
+
+  static getInstance(): updateUserPortrait {
+    if (!updateUserPortrait.instance) {
+      updateUserPortrait.instance = new updateUserPortrait()
+    }
+    return updateUserPortrait.instance
+  }
+
+  public async entry(portrait: string): Promise<boolean> {
+    try {
+      if (this.loading) {
+        promptAction.showToast({
+          message: '请勿重复提交'
+        })
+        return false
+      }
+      this.loading = true
+      let data: Record<string, string> = {
+        "portrait": portrait
+      }
+      this.LoadingDialogsUtil?.open(this?.uiContext as UIContext)
+      let url = getUrl('updateUserPortrait')
+      console.log('data', JSON.stringify(data))
+      let result = await HttpUtilsObj.request(url.url, { method: url.method, extraData: JSON.stringify(data) })
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      return true
+    } catch (e) {
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      return false
+    }
+  }
+}

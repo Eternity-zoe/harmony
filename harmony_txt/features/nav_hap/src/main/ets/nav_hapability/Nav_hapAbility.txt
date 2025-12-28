@@ -1,0 +1,68 @@
+import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { window } from '@kit.ArkUI';
+import { HMAnimatorHandle, HMRouter, HMRouterMgr } from '@hadss/hmrouter';
+import { PreferencesUtil } from 'utils_har';
+
+// import { PreferencesUtil } from 'utils_har';
+
+const DOMAIN = 0x0000;
+
+export default class Nav_hapAbility extends UIAbility {
+  onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Nav_hapAbility onCreate');
+    //
+    if (PreferencesUtil.getInstance == undefined) {
+      PreferencesUtil.getInstance(this.context, 'nav')
+    }
+    console.log(' PreferencesUtil.getInstance', JSON.stringify(PreferencesUtil.getInstance))
+    const receivedParams = want.parameters;
+    // PreferencesUtil.setAbilityParams(receivedParams as Record<string, object>)
+    // HMRouterMgr.init({ context: this.context });
+    // HMRouterMgr.unRegisterGlobalAnimator('BottomDialogAnimator','standard');
+    // 将参数存入全局变量或通过持久化方式传递到页面
+
+    // const animatorMap = HMRouter.getAnimatorHandler().getAnimatorMap();
+    // console.log('当前动画器列表:', Array.from(animatorMap.keys()));
+  }
+
+  onDestroy(): void {
+    console.log('清空abliity的参数')
+    // PreferencesUtil.clearAbilityParams()
+
+    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Nav_hapAbility onDestroy');
+  }
+
+  onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam) {
+    const receivedParams = want.parameters;
+    // PreferencesUtil.setAbilityParams(receivedParams as Record<string, object>)
+  }
+
+  onWindowStageCreate(windowStage: window.WindowStage): void {
+    // Main window is created, set main page for this ability
+    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Nav_hapAbility onWindowStageCreate');
+
+    windowStage.loadContent('pages/Index', (err) => {
+      if (err.code) {
+        hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
+        return;
+      }
+      hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
+    });
+  }
+
+  onWindowStageDestroy(): void {
+    // Main window is destroyed, release UI related resources
+    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Nav_hapAbility onWindowStageDestroy');
+  }
+
+  onForeground(): void {
+    // Ability has brought to foreground
+    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Nav_hapAbility onForeground');
+  }
+
+  onBackground(): void {
+    // Ability has back to background
+    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Nav_hapAbility onBackground');
+  }
+}

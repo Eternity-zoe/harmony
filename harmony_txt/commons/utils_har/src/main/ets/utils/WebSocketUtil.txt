@@ -1,0 +1,234 @@
+import { webSocket } from '@kit.NetworkKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+import { SocketStatus } from '../service/dict';
+import { getWebSocketUrl } from '../config';
+import { BackgroundTask, Message, PeerSocket, PopupWarning, PreferencesUtil, UserInfo } from '../../../../Index';
+import { promptAction, PromptAction } from '@kit.ArkUI';
+
+class OutValue {
+  status: number = 0
+  message: string = ""
+}
+
+export class WebSocketUtil {
+  static instance: WebSocketUtil
+  //连接状态
+  private status: number = SocketStatus.CONNECTED
+  //最大重连次数
+  private maxConnected: number = 4
+  //当前重连次数
+  private currentConnected: number = 0
+  private ws: webSocket.WebSocket
+  private PeerSocket: PeerSocket
+  private harTime: number = 30000
+  private harTimer: number = 0
+  private BackgroundTaskUtil: BackgroundTask = BackgroundTask.getInstance('前台任务')
+
+  private constructor() {
+    this.ws = webSocket.createWebSocket();
+    this.PeerSocket = PeerSocket.getInstance()
+    this.PeerSocket.setWs(this.ws)
+  }
+
+
+  public async open() {
+    let token = PreferencesUtil.getToken()
+    if (token) {
+      let url = getWebSocketUrl()
+      let userInfoUtil = await UserInfo.getInstance()
+      if (userInfoUtil.getUserId()) {
+        let options: webSocket.WebSocketRequestOptions = {}
+        let webSocketUrl = `${url}/${userInfoUtil.getUserId()}/${userInfoUtil.getUserName()}`
+        console.log('连接websocket', webSocketUrl)
+        this.updateSocketStatus(SocketStatus.CONNECTING)
+        this.ws.connect(webSocketUrl, options, (error, result) => {
+          if (error || !result) {
+            console.log('连接失败', JSON.stringify(error))
+            console.log('连接失败', JSON.stringify(result))
+            this.updateSocketStatus(SocketStatus.NOT_CONNECTED)
+            this.reconnect()
+          }
+        })
+        this.ws.on('open', (err: BusinessError, value: Object) => {
+          this.onOpen(err, value)
+        })
+        this.ws.on('close', (err: BusinessError, value: webSocket.CloseResult) => {
+          this.onClose(err, value)
+        });
+        this.ws.on('error', (err: BusinessError) => {
+          this.onError(err)
+        });
+        this.ws.on('message', (err: BusinessError<void>, value: string | ArrayBuffer) => {
+          this.onMessage(err, value)
+        })
+      }
+    }
+
+
+  }
+
+  public onOpen(err: BusinessError, value: Object) {
+    console.log('打开websocket成功')
+    this.updateSocketStatus(SocketStatus.CONNECTED)
+    //进入房间
+    this.PeerSocket.bind()
+    //发送心跳
+    this.hart()
+    //开启位置共享
+    this.startShare()
+    console.info("打开成功, status:" + (value as OutValue).status + ", message:" + (value as OutValue).message)
+  }
+
+
+  public startShare() {
+    if (!this.BackgroundTaskUtil.getTaskStatus()) {
+      //开始共享位置
+      this.BackgroundTaskUtil.setName('前台任务')
+      this.BackgroundTaskUtil.startTask(null)
+    }
+  }
+
+  public async send(data: Message) {
+    let params = JSON.stringify(data)
+    let result = await this.ws.send(params)
+    console.log('发送结果', result)
+  }
+
+
+  public close(reason: string = "websocket进程结束") {
+    console.log('准备关闭websocket', this.status)
+    if (this.status == SocketStatus.CONNECTED) {
+      this.ws?.close({
+        code: 1001,
+        reason: reason
+      }, (err: BusinessError) => {
+        if (!err) {
+          console.info("关闭WebSocket成功")
+        } else {
+          console.log(`关闭WebSocket失败. Code: ${err.code}, message: ${err.message}`)
+        }
+      })
+    }
+
+  }
+
+  private onMessage(err: BusinessError, value: string | ArrayBuffer) {
+    let data: Message = JSON.parse(value as string)
+    let type = data.type
+    switch (type) {
+      case 'ping':
+        //心跳
+        this.hart();
+        break
+      case 'notice':
+        //通知
+        console.log('收到通知了')
+        break
+      case "leave":
+        console.log('不在范围内离开安全距离' + JSON.stringify(JSON.parse(data.content)))
+        PopupWarning.openWxeedingWarning(data.content)
+        break
+      case "approach":
+        console.log("即将超出预警")
+        PopupWarning.openApproachingWarning(data.content)
+        break
+      case "SOS":
+        console.log("sos")
+        PopupWarning.openSOSWarning(data.content)
+        break
+
+      default:
+        console.log('类型不在范围内' + data.content);
+    }
+
+  }
+
+  private onClose(err: BusinessError, value: webSocket.CloseResult) {
+    console.info("关闭, code: " + value.code + ", reason is " + value.reason);
+    if (value.code == 1001) {
+      //手动关闭
+    } else {
+      this.reconnect()
+      promptAction.showDialog({
+        title: 'webSocket关闭',
+        message: "关闭, code: " + value.code + ", reason is " + value.reason
+      })
+    }
+  }
+
+  private onError(err: BusinessError) {
+    console.error("websocket error:" + JSON.stringify(err));
+    this.reconnect()
+    promptAction.showDialog({
+      title: 'webSocket报错',
+      message: "websocket error:" + JSON.stringify(err)
+    })
+  }
+
+  public reconnect() {
+    console.log(this.status.toString())
+    if (this.currentConnected < this.maxConnected && this.status == SocketStatus.NOT_CONNECTED) {
+      //重连
+      console.log('重连', this.currentConnected)
+      this.currentConnected++
+      this.open()
+    } else {
+      this.reset()
+    }
+  }
+
+  public updateSocketStatus(status: SocketStatus) {
+    console.log('更新socket状态', status)
+    this.status = this.status
+  }
+
+  public getSocketStatus() {
+    return this.status
+  }
+
+  public hart() {
+    console.log('准备发送心跳')
+    if (!this.harTimer) {
+      this.harTimer = setTimeout(() => {
+        console.log('发送心跳完成')
+        this.send(new Message('ping', '', null))
+        clearTimeout(this.harTimer)
+        this.harTimer = 0
+      }, this.harTime)
+    }
+  }
+
+  /**
+   * 重置
+   */
+  public async reset() {
+    console.log('重置websocket', this.status)
+    this.close()
+    await this.BackgroundTaskUtil.endTask()
+    this.updateSocketStatus(SocketStatus.NOT_CONNECTED)
+    this.currentConnected = 0
+    if (this.harTimer) {
+      clearTimeout(this.harTimer)
+    }
+    this.ws.off('open')
+    this.ws.off('close')
+    this.ws.off('error')
+    this.ws.off('message')
+  }
+
+  /**
+   * 用户离开
+   * 退出登录
+   */
+  async leave() {
+    await this.send(new Message('leave', '', null))
+    await this.reset()
+  }
+
+  static getInstance(): WebSocketUtil {
+    if (!WebSocketUtil.instance) {
+      WebSocketUtil.instance = new WebSocketUtil()
+    }
+    return WebSocketUtil.instance
+  }
+}

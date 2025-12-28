@@ -1,0 +1,78 @@
+import { HMDefaultGlobalAnimator, HMNavigation } from '@hadss/hmrouter'
+import { App, AttributeUpdater, promptAction } from '@kit.ArkUI';
+import { bundleManager, common } from '@kit.AbilityKit';
+import { RoutePlanningBuilder } from '../view/RotePlanning';
+import { RouteNavBuilder } from '../view/RouteNav';
+import { NavBase } from '../utils/NavBase';
+import { PreferencesUtil } from 'utils_har';
+
+// import { PreferencesUtil } from 'utils_har';
+
+class NavModifier extends AttributeUpdater<NavigationAttribute> {
+  initializeModifier(instance: NavigationAttribute): void {
+    instance.hideNavBar(true);
+  }
+}
+
+@Entry
+@ComponentV2
+struct Index {
+  modifier: NavModifier = new NavModifier();
+  private appId: string = ''
+  @Provider('pageInfos') pageInfos: NavPathStack = new NavPathStack()
+
+  aboutToAppear(): void {
+    console.log('aboutToAPPEAR')
+    let flag = bundleManager.BundleFlag.GET_BUNDLE_INFO_WITH_SIGNATURE_INFO;
+    let bundleInfo = bundleManager.getBundleInfoForSelfSync(flag)
+    let appId = bundleInfo.signatureInfo.appId;
+    this.appId = appId
+
+    let context = this.getUIContext().getHostContext() as common.UIAbilityContext
+    console.log(JSON.stringify(context.config.colorMode))
+
+    // let params = PreferencesUtil.getAbilityParams()
+    // if (params != null) {
+    //   console.log('参数', JSON.stringify(params))
+    // }
+  }
+
+  onPageShow(): void {
+
+    // this.init()
+  }
+
+  async init() {
+    promptAction.showDialog({
+      title: '授权'
+    })
+    let NavBaseUtil = NavBase.getInstance()
+    await NavBaseUtil.init()
+    this.pageInfos.pushPath({ name: 'RoutePlanningBuilder' })
+  }
+
+  @Builder
+  PageMap(name: string) {
+    if (name == 'RoutePlanningBuilder') {
+      RoutePlanningBuilder()
+    } else if (name == 'RouteNavBuilder') {
+      RouteNavBuilder()
+    }
+  }
+
+  build() {
+    Column() {
+      Text("nav_hap")
+      Navigation(this.pageInfos) {
+        Text("to").onClick(e => {
+          this.pageInfos.pushPath({ name: 'RoutePlanningBuilder' })
+        })
+      }
+      .navDestination(this.PageMap)
+      .mode(NavigationMode.Stack)
+      .titleMode(NavigationTitleMode.Full)
+    }
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+
+  }
+}

@@ -1,0 +1,331 @@
+import {
+  AMap,
+  Circle,
+  LatLng,
+  MapsInitializer,
+  MapView,
+  MapViewComponent,
+  MapViewManager,
+  Marker,
+} from '@amap/amap_lbs_map3d';
+import {
+  Base,
+  Dict,
+  distanceType,
+  FontColor,
+  FontSize,
+  getAppId,
+  getUrl,
+  getUserLocation,
+  GroupPointModel,
+  GroupPointType,
+  HttpUtilsObj,
+  LoadingDialogs,
+  MapRouter,
+  PointLatLng,
+  PrintTypeDict,
+  SafetyZone,
+  SafetyZoneTypeClass
+} from 'utils_har';
+import { deviceInfo } from '@kit.BasicServicesKit';
+import { SettingBox } from './setting-box/SettingBox';
+import { SettingItem } from './setting-item/SettingItem';
+import { promptAction } from '@kit.ArkUI';
+import { LocationUtil } from '../utils/Location';
+import { GetLocation, Location } from 'permissions_har';
+import { GDLocation } from '../utils/GdLocation';
+import { LocationParams } from '../interface';
+import { HMRouterMgr } from '@hadss/hmrouter';
+import { PointList } from './point-list/point-list';
+import { DeletePoint } from '../service/DeletePoint';
+import { ShowToast } from 'utils_har/src/main/ets/components/PromptActionClass';
+import { add } from '../../../../Index';
+
+
+@ComponentV2
+export struct CustomPointComponent {
+  @Local groupId: number = 0
+  @Local mapTypeList: Array<Dict> = SafetyZoneTypeClass.list
+  @Local mapType: number = this.mapTypeList[0].value as number
+  @Local mapTypeDesc: string = this.mapTypeList[0].label
+  @Local scopeList: Array<Dict> = distanceType.list
+  @Local scope: number = this.scopeList[0].value as number
+  @Local scopeDesc: string = this.scopeList[0].label
+  @Local productModel: string = ''
+  @Local location: Location = { "latitude": 0, "longitude": 0 }
+  @Local loading: boolean = true
+  @Local addMarkerLoading: boolean = false
+  @Local LocationObj: LocationUtil | null = null
+  @Local pointList: GroupPointModel[] = []
+  private LoadingDialogs = new LoadingDialogs()
+
+  aboutToAppear(): void {
+    this.productModel = deviceInfo.productModel;
+    let params = HMRouterMgr.getCurrentParam() as Record<string, number>
+    this.groupId = params.groupId
+
+    if (this.productModel === 'emulator') {
+      console.log('当前运行在模拟器');
+      this.getDetail()
+      this.getList()
+    } else {
+      console.log('当前运行在真机');
+      this.initMap()
+    }
+  }
+
+  aboutToDisappear(): void {
+    this.LocationObj?.resetMap()
+  }
+
+  //获取活动范围
+  async getDetail() {
+    try {
+
+      if (this.groupId) {
+        this.LoadingDialogs.open(this.getUIContext())
+        let url = getUrl('getSafetyZone')
+        let result = await HttpUtilsObj.request<Base<SafetyZone>>(`${url.url}/${this.groupId}`, { method: url.method })
+        this.mapType = result.data.type
+        this.mapTypeDesc = (this.mapTypeList.find((v: Dict) => v.value == this.mapType) || new Dict('', '')).label
+
+        this.LocationObj?.setMapCenter(new LatLng(result.data.location[0].latitude,
+          result.data.location[0].longitude))
+        if (this.mapType == 1) {
+          this.scope = result.data.scope as number
+          this.scopeDesc = (this.scopeList.find(v => v.value == this.scope) || new Dict('', '')).label
+          //添加坐标点
+          await this.LocationObj?.addMarkerBatch(result.data.location, result.data.scope, '', () => {
+            this.MarkerIcon()
+          })
+
+          //添加范围
+        } else if (this.mapType == 2) {
+          await this.LocationObj?.addPointBatch(result.data.location, '', () => {
+            this.MarkerIcon()
+          })
+        }
+        this.LoadingDialogs.close()
+
+      }
+
+    } catch (e) {
+      this.LoadingDialogs.close()
+      console.log('e', JSON.stringify(e))
+    }
+  }
+
+  //获取坐标点
+  async getList() {
+    try {
+      let url = getUrl('getPointList')
+      let result = await HttpUtilsObj.request<GroupPointType>(`${url.url}/${this.groupId}`, { method: url.method })
+      this.pointList = result.data
+
+      await this.LocationObj?.addCustomizePointBatch(result.data, '', (icon) => {
+        this.builderCustomPoint(icon)
+      })
+    } catch (e) {
+    }
+  }
+
+  async resetMarker() {
+    this.addMarkerLoading = false
+    this.LocationObj?.resetEl()
+    await this.getDetail()
+    await this.getList()
+  }
+
+  async getLocation() {
+    try {
+      // this.location = await GetLocation.getLocation()
+      this.location = await getUserLocation()
+    } catch (e) {
+      this.location = e
+
+    }
+  }
+
+  @Builder
+  MarkerIcon() {
+    Image($r('app.media.location'))
+      .width(50)
+      .height(50)
+  }
+
+  @Builder
+  builderCustomPoint(icon: Resource) {
+    Image(icon)
+      .width(50)
+      .height(50)
+  }
+
+  async initMap() {
+    try {
+      this.loading = true
+      await this.getLocation()
+
+      this.loading = false
+      this.LocationObj = LocationUtil.getInstance()
+
+
+      this.LocationObj.initMap({
+        onReady: () => {
+          //获取活动范围
+          this.getDetail()
+          //获取自定义标点
+          this.getList()
+
+        },
+        handleClick: async (e: LatLng) => {
+          if (this.addMarkerLoading) {
+            promptAction.showToast({
+              message: "请勿重复点击"
+            })
+            return
+          }
+          this.addMarkerLoading = true
+          //多点
+          HMRouterMgr.push({
+            pageUrl: MapRouter.AddPoint,
+            param: { location: new PointLatLng(e.latitude, e.longitude), groupId: this.groupId }
+          }, {
+            onResult: (result) => {
+              this.resetMarker()
+            }
+          })
+        },
+        markerClick: (marker) => {
+
+
+          let point = this.LocationObj?.getMarkIdJoinPointId().get(marker.getId())
+          if (point) {
+            this.handleEdit(point as number)
+
+          } else {
+            promptAction.showDialog({
+              title: '提示',
+              message: '没有找到标点信息'
+            })
+          }
+        }
+      })
+
+    } catch (e) {
+      promptAction.showDialog({
+        title: '提示',
+        message: JSON.stringify(e)
+      })
+    }
+  }
+
+  /**
+   * 重置地图元素
+   */
+  async resetMapEL() {
+    await this.LocationObj?.resetEl()
+  }
+
+  @Builder
+  builderSettingItem(label: string, value: number, call: () => void) {
+    SettingItem({
+      label: label,
+      value: value == 1 ? this.mapTypeDesc : this.scopeDesc,
+      handleClick: call
+    })
+  }
+
+  /**
+   * 删除标点
+   * @param pointId
+   */
+  async handleDelete(pointId: number) {
+    let DeletePointUtil = DeletePoint.getInstance()
+    let result = await DeletePointUtil.entry(pointId)
+    if (result) {
+      ShowToast('删除成功')
+      this.getList()
+    } else {
+      ShowToast('删除失败')
+    }
+  }
+
+  /**
+   * 编辑标点
+   * @param pointId
+   */
+  async handleEdit(pointId: number) {
+    HMRouterMgr.push({
+      pageUrl: MapRouter.AddPoint,
+      param: { location: new PointLatLng(0, 0), groupId: this.groupId, pointId }
+    }, {
+      onResult: (result) => {
+        this.getList()
+      }
+    })
+  }
+
+  build() {
+    Column() {
+
+      Column() {
+        if (this.productModel === 'emulator') {
+          Text(this.productModel)
+          PointList({
+            list: this.pointList,
+            del: (id) => {
+              this.handleDelete(id)
+            },
+            edit: (id) => {
+              this.handleEdit(id)
+            }
+          })
+        } else {
+          if (!this.loading) {
+            MapViewComponent()
+              .width('100%')
+              .height('100%')
+          } else {
+            Image($r('app.media.loading'))
+              .width(100)
+              .height(100)
+          }
+
+        }
+
+      }
+      .borderRadius(12)
+      .layoutWeight(1)
+
+
+      Column() {
+        Column() {
+          Text('确定')
+            .fontSize(FontSize.TINY)
+            .fontColor('#fff')
+        }
+        .onClick(e => {
+          let location = this.LocationObj?.getMarkList().map(v => v.getPosition()) as Array<LatLng>
+          HMRouterMgr.pop({
+            param: new LocationParams(this.mapType, this.scope, location)
+          })
+        })
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+        .width('100%')
+        .height(50)
+        .backgroundColor(FontColor.THEME)
+
+      }
+      .padding({
+        left: 15,
+        right: 15,
+      })
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+    }
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+    .height('100%')
+    .width('100%')
+  }
+}

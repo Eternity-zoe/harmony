@@ -1,0 +1,14 @@
+import { LatLng } from "@amap/amap_lbs_map3d"
+
+export class LocationParams {
+  type: number
+  scope: number
+  location: Array<LatLng>
+
+  constructor(type: number, scope: number, location: Array<LatLng>) {
+    this.type = type
+    this.scope = scope
+    this.location = location
+  }
+}
+

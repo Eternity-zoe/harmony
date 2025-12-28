@@ -1,0 +1,74 @@
+import { FontColor, FontSize } from "../../../../Index"
+import { LoadingStatus } from "../service/dict"
+
+
+@ComponentV2
+export struct SliderListV2 {
+  private scroller: Scroller = new Scroller()
+  @Param @Require isRefreshing: boolean
+  @Param @Require status: string
+  private footerText: Record<string, string> = {
+    'MORE': '上拉或点击加载更多',
+    'LOADING': '正在加载中',
+    'NO_MORE': '没有更多数据'
+  }
+  @Event handleRefreshing: () => void = () => {
+  }
+  @Event handleReachEnd: () => void = () => {
+  }
+
+  @Builder
+  item() {
+  }
+
+  @BuilderParam
+  builderItem: () => void = this.item
+
+  @Builder
+  footerBuilder() {
+    Column() {
+      Text(this.footerText[this.status])
+        .fontSize(FontSize.TINY)
+        .textAlign(TextAlign.Center)
+        .fontColor(FontColor.THEME)
+    }
+    .width('100%')
+    .onClick(() => {
+      if (this.status === LoadingStatus.MORE && !this.isRefreshing) {
+        this.handleReachEnd()
+      }
+    })
+    .margin({ bottom: 20, top: 20 })
+  }
+
+  build() {
+
+    Column() {
+      Refresh({ refreshing: $$this.isRefreshing }) {
+        Scroll(this.scroller) {
+          Column() {
+            this.builderItem()
+
+            this.footerBuilder()
+          }
+        }
+        .scrollBarWidth(0)
+        .onReachEnd(() => {
+          if (this.status === LoadingStatus.MORE && !this.isRefreshing) {
+            this.handleReachEnd()
+          }
+        })
+        .align(Alignment.TopStart)
+        .height('100%')
+      }
+      .onRefreshing(() => {
+        if (!this.isRefreshing) {
+          this.handleRefreshing()
+        }
+      })
+
+    }
+    .width('100%')
+    .height('100%')
+  }
+}

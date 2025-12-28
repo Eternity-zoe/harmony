@@ -1,0 +1,9 @@
+export class MapRouter {
+  static readonly Map: string = 'map/customize_map'
+  static readonly MapSafetyZone='map/map_safety_zone'
+  static readonly AddPoint='map/add_point'
+  static readonly NavMap='map/nav_map'
+  static readonly PointDetail='map/point_detail'
+  static readonly AddSos='map/AddSos'
+  static readonly TrajectoryAnimation='map/trajectory_animation'
+}

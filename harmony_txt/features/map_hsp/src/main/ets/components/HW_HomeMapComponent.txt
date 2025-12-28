@@ -1,0 +1,365 @@
+import { mapCommon, MapComponent, map } from '@kit.MapKit';
+import { AsyncCallback } from '@kit.BasicServicesKit';
+import {
+  Base,
+  FontSize,
+  getSystemInfo,
+  getUrl,
+  getUserLocation,
+  GroupListResponse,
+  GroupMemberType,
+  GroupPointModel,
+  GroupPointType,
+  HttpUtilsObj,
+  LoadingDialogs,
+  MapRouter,
+  PrintTypeDict,
+  SafetyZone,
+  SafetyZoneTypeClass,
+  ShowToast
+} from 'utils_har';
+import { LengthMetrics, promptAction } from '@kit.ArkUI';
+import { Location } from 'permissions_har';
+import { HMRouterMgr } from '@hadss/hmrouter';
+
+@ComponentV2
+export struct HwHomeMapComponent {
+  @Local mapOptions: mapCommon.MapOptions | undefined
+  private callback?: AsyncCallback<map.MapComponentController>;
+  private mapController?: map.MapComponentController;
+  private mapEventManager?: map.MapEventManager;
+  @Local groupList: Array<GroupMemberType> = []
+  @Local activeGroup: number = 0
+  @Local activeGroupName: string = ''
+  @Local polygon: map.MapPolygon | undefined
+  @Local circle: map.MapCircle | undefined
+  @Local locationType: number = 0
+  @Local pointZone: Base<SafetyZone> | undefined
+  @Local userLocation: Location | undefined
+  LoadingDialogs = new LoadingDialogs()
+
+  aboutToAppear(): void {
+
+    // 地图初始化参数，设置地图中心点坐标及层级
+    this.mapOptions = {
+      position: {
+        target: {
+          latitude: 39.9,
+          longitude: 116.4
+        },
+        zoom: 10
+      }
+    };
+
+    this.callback = (err, mapController) => {
+      if (!err) {
+        // 获取地图的控制器类，用来操作地图
+        this.mapController = mapController;
+        this.mapEventManager = this.mapController.getEventManager();
+        let callback = async () => {
+          // await this.addB()
+          // await this.adda()
+          this.addEventMarkerClick()
+          await this.getGroupList()
+          await this.getLocation()
+        }
+        this.mapEventManager.on("mapLoad", callback);
+      }
+    }
+  }
+
+  /**
+   * 获取我参加的全部群组
+   */
+  async getGroupList() {
+    try {
+      this.LoadingDialogs.open(this.getUIContext())
+      let group = getUrl('allGruop')
+      let getMyshareGroup = getUrl('getMyshareGroup')
+      let result = await HttpUtilsObj.request<GroupListResponse>(group.url, { method: group.method })
+      let myShare =
+        await HttpUtilsObj.request<Base<Record<string, string>>>(getMyshareGroup.url,
+          { method: getMyshareGroup.method })
+      this.groupList = result.data.data
+      if (myShare.data && myShare.data.groupId) {
+        this.activeGroup = this.groupList.findIndex(v => v.id == parseInt(myShare.data.groupId))
+        this.activeGroupName =
+          this.groupList.find(v => v.id == parseInt(myShare.data.groupId))?.group?.group_name as string
+      } else {
+        this.activeGroup = this.groupList[0].group?.id as number
+        this.activeGroupName = this.groupList[0].group?.group_name as string
+      }
+
+      this.updateMapEl()
+    } catch (e) {
+
+    } finally {
+      this.LoadingDialogs.close()
+    }
+  }
+
+  /**
+   * 添加安全区域
+   */
+  async addSafetyZone(location: Array<Location>) {
+    if (this.polygon) {
+      this.polygon.remove()
+    }
+    let polygonOptions: mapCommon.MapPolygonOptions = {
+      points: location,
+      holes: [],
+      clickable: true,
+      fillColor: 0xff00DE00,
+      geodesic: false,
+      strokeColor: 0xff000000,
+      jointType: mapCommon.JointType.DEFAULT,
+      patterns: [],
+      strokeWidth: 10,
+      visible: true,
+      zIndex: 0
+    };
+
+    this.polygon = await this.mapController?.addPolygon(polygonOptions);
+  }
+
+  /**
+   * 添加单点安全区域
+   */
+  async addOnePointZone(location: Location, radius: number = 500) {
+    const mapCircleOptions: mapCommon.MapCircleOptions = {
+      center: { latitude: location.latitude, longitude: location.longitude },
+      radius: radius,
+      fillColor: 0XFFFFC100,
+      strokeColor: 0xFFFF0000,
+      strokeWidth: 10,
+      clickable: true,
+      visible: true,
+      zIndex: 15
+    };
+    this.circle = await this.mapController?.addCircle(mapCircleOptions);
+  }
+
+  async addMarker(data: Array<GroupPointModel>) {
+    for (const point of data) {
+      let markerOptions1: mapCommon.MarkerOptions = {
+        position: {
+          latitude: point.location[0].latitude,
+          longitude: point.location[0].longitude
+        },
+        // 图标需存放在resources/base/media目录下
+        icon: PrintTypeDict.getLabelByItem(point.print_type)?.icon,
+        anchorU: 0.5,
+        anchorV: 1,
+        visible: true,
+        clickable: true,
+        title: point.id.toString()
+      };
+      // 新增marker1
+      await this.mapController?.addMarker(markerOptions1);
+    }
+
+  }
+
+  /**
+   * 监听点击事件
+   */
+  addEventMarkerClick() {
+    this.mapController?.on('markerClick', (marker) => {
+      let id = marker.getTitle()
+      marker.setInfoWindowVisible(false)
+      promptAction.showToast({
+        message: '添加点击事件'
+      })
+      let location: Location = {
+        latitude: marker.getPosition().latitude,
+        longitude: marker.getPosition().longitude,
+      }
+      this.setCenter(location)
+      HMRouterMgr.push({
+        pageUrl: MapRouter.PointDetail,
+        param: {
+          pointId: id
+        }
+      })
+
+    })
+  }
+
+  /**
+   * 更新地图节点
+   */
+  async updateMapEl() {
+    //安全区域
+    let url = getUrl('getSafetyZone')
+    this.pointZone =
+      await HttpUtilsObj.request<Base<SafetyZone>>(`${url.url}/${this.activeGroup}`, { method: url.method })
+    if (this.pointZone.data.type == SafetyZoneTypeClass.getOnePoint().value) {
+      //单点
+      let location: Location = {
+        latitude: this.pointZone.data.location[0].latitude,
+        longitude: this.pointZone.data.location[0].longitude,
+      }
+      await this.addOnePointZone(location, this.pointZone.data.scope)
+    } else if (this.pointZone.data.type == SafetyZoneTypeClass.getMultiplePoint().value) {
+      //多点
+      await this.addSafetyZone(this.pointZone.data.location)
+    }
+    //自定义标点
+    let pointUrl = getUrl('getPointList')
+    let pointResult =
+      await HttpUtilsObj.request<GroupPointType>(`${pointUrl.url}/${this.activeGroup}`, { method: url.method })
+    await this.addMarker(pointResult.data)
+    //设置地图中心点
+    this.setCenter(this.pointZone.data.location[0])
+  }
+
+  /**
+   * 设置中心点
+   */
+  setCenter(location: Location) {
+    let cameraPosition: mapCommon.CameraPosition = {
+      target: {
+        latitude: location.latitude, // 中心点纬度
+        longitude: location.longitude // 中心点经度
+      },
+      zoom: 14, // 缩放级别
+      tilt: 0, // 倾斜角
+      bearing: 0   // 旋转角
+    };
+    let cameraUpdate = map.newCameraPosition(cameraPosition);
+    this.mapController?.moveCamera(cameraUpdate);
+  }
+
+  /**
+   * 获取当前定位
+   */
+  async getLocation() {
+    this.userLocation = await getUserLocation()
+  }
+
+  /**
+   * 发送sos
+   */
+  async sendSos() {
+    try {
+      this.LoadingDialogs.open(this.getUIContext())
+      let url = getUrl('addSos')
+      let info = await getSystemInfo()
+      // let location = await GetLocation.getLocation()
+      let location = await getUserLocation()
+      let params: Record<string, number | string> = {
+        "group_id": this.activeGroup + '',
+        "battery": info.battery,
+        "lat": location.latitude,
+        "log": location.longitude,
+        "signal_status": info.signal_status
+      }
+      let result = await HttpUtilsObj.request(url.url, { method: url.method, extraData: JSON.stringify(params) })
+      ShowToast("发送成功")
+      this.LoadingDialogs.close()
+    } catch (e) {
+      promptAction.showDialog({
+        title: '发送失败',
+        message: e.message
+      })
+      this.LoadingDialogs.close()
+    }
+  }
+
+  build() {
+    Column() {
+      RelativeContainer() {
+        Column() {
+          Flex({
+            justifyContent: FlexAlign.SpaceBetween,
+            alignItems: ItemAlign.Center,
+            space: { main: LengthMetrics.vp(10) }
+          }) {
+            Row() {
+              Text("当前群组：")
+                .fontSize(FontSize.TINY)
+              Text(this.activeGroupName)
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+            }
+            .padding({ left: 15, right: 15 })
+            .justifyContent(FlexAlign.Start)
+            .alignItems(VerticalAlign.Center)
+            .borderRadius(12)
+            .backgroundColor(Color.White)
+            .height(40)
+            .layoutWeight(1)
+            .onClick(e => {
+              this.getUIContext().showTextPickerDialog({
+                range: this.groupList.map(v => v.group?.group_name),
+                selected: this.groupList.findIndex(v => v?.group?.id == this.activeGroup),
+                onAccept: (e) => {
+                  this.activeGroup = this.groupList[e.index as number].group?.id
+                  this.activeGroupName = this.groupList[e.index as number].group?.group_name
+
+                  this.updateMapEl()
+                }
+              })
+            })
+
+            Column() {
+              Image($r('app.media.EmergencySOS'))
+                .width(30)
+            }
+            .onClick(e => {
+              this.sendSos()
+            })
+
+            Column() {
+              if (this.locationType == 0) {
+                Image($r('app.media.anquanquyu'))
+                  .width(30)
+              } else {
+                Image($r('app.media.dingwei'))
+                  .width(30)
+
+              }
+
+            }
+            .onClick(e => {
+              if (this.locationType == 0) {
+                if (this.userLocation) {
+                  this.locationType = 1
+                  this.setCenter(this.userLocation)
+                }
+              } else {
+                if (this.pointZone) {
+                  this.locationType = 0
+                  this.setCenter(this.pointZone.data.location[0])
+
+                }
+              }
+            })
+          }
+        }
+        .padding({
+          left: 15,
+          right: 15
+        })
+        .alignRules({
+          top: { anchor: "__container__", align: VerticalAlign.Top },
+          left: { anchor: "__container__", align: HorizontalAlign.Start }
+        })
+        .zIndex(3)
+        .width('100%')
+        .height(40)
+
+        MapComponent({ mapOptions: this.mapOptions, mapCallback: this.callback }).width('100%').height('100%')
+          .zIndex(2)
+          .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+
+      }
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+      .width('100%')
+      .height('100%')
+    }
+    .width('100%')
+    .height('100%')
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+  }
+}

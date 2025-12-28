@@ -1,0 +1,69 @@
+import { HMRouter } from "@hadss/hmrouter";
+import { BindDevice, FontColor, getAaid, getSystemInfo, NavBar, UserInfo, UserRouter } from "utils_har";
+import { SettingBox } from "../component/setting-box/SettingBox";
+import { SettingItem } from "../component/setting-item/SettingItem";
+import { promptAction } from "@kit.ArkUI";
+import { ResetBind } from "../service/ResetBindDevice";
+import { ShowToast } from "utils_har/src/main/ets/components/PromptActionClass";
+
+@HMRouter({
+  pageUrl: UserRouter.Setting
+})
+@ComponentV2
+export struct Setting {
+  @Builder
+  builderSettingItem(label: string, leftIcon: boolean, call: () => void) {
+    SettingItem({
+      label: label,
+      leftIcon: leftIcon,
+      handleClick: call
+    })
+  }
+
+  async resetBindDevice() {
+    let res = await promptAction.showDialog({
+      title: '提示',
+      message: '确定重新绑定设备吗？一个用户只能绑定一个设备',
+      buttons: [
+        { text: '取消', color: FontColor.GRAY },
+        { text: '重新绑定', color: FontColor.THEME },
+      ]
+    })
+    if (res.index == 1) {
+      let ResetBindUtil = ResetBind.getInstance()
+      let aaid = await getAaid()
+      let params = await getSystemInfo()
+      let data = new BindDevice("", aaid, params.battery, params.signal_status)
+      let result =  await ResetBindUtil.entry(data)
+      if(result){
+        ShowToast('绑定成功')
+      }else{
+        ShowToast('绑定失败')
+      }
+      let userinfoUtil = await UserInfo.getInstance()
+      await userinfoUtil.refresh()
+    }
+  }
+
+  build() {
+    Column() {
+      NavBar({
+        title: '设置'
+      })
+
+      SettingBox({
+        settingItem: () => {
+          this.builderSettingItem('重新绑定设备', false, () => {
+            this.resetBindDevice()
+          })
+        }
+      })
+
+    }
+    .backgroundColor(FontColor.GRAY1)
+    .padding({ left: 15, right: 15 })
+    .width('100%')
+    .height('100%')
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+  }
+}

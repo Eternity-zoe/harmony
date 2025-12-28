@@ -1,0 +1,4 @@
+export { MainPage } from './src/main/ets/components/MainPage';
+
+export {CheckPermissions} from './src/main/ets/utils/CheckPermissions'
+export {GetLocation,Location,WordMap} from './src/main/ets/utils/GetLocation'

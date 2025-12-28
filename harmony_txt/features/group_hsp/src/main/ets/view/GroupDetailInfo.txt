@@ -1,0 +1,152 @@
+import { HMRouter, HMRouterMgr } from "@hadss/hmrouter"
+import {
+  Base,
+  getUrl,
+  GroupInfoResponse,
+  GroupInterface,
+  GroupRouter,
+  GroupTypeModel,
+  HttpUtilsObj,
+  UserInfo
+} from "utils_har"
+import { AttributeUpdater, promptAction } from "@kit.ArkUI";
+import { HMAnimator, HMAnimatorHandle, IHMAnimator } from "@hadss/hmrouter"
+import { GroupInfo } from "../components/group-info/GroupInfo";
+import { GroupDetailComponentType } from "../service/GroupInfo";
+import { GroupDetail } from "./GroupDetail";
+import { GroupMember } from "../components/group_member/GroupMember";
+import { GroupMore } from "../components/group_more/GroupMore";
+import { GroupShare } from "../components/group-share/GroupShare";
+
+
+@HMRouter({
+  pageUrl: GroupRouter.Info,
+  dialog: true,
+  animator: 'BottomDialogAnimator'
+})
+@ComponentV2
+export struct GroupDetailInfo {
+  @Local type: GroupDetailComponentType = GroupDetailComponentType.INFO
+  @Local groupId: number = 0
+  @Local groupInfo: GroupTypeModel = new GroupTypeModel({} as GroupInterface)
+  @Local userId: number = 0
+  @Provider('role') role: string = ''
+
+  aboutToAppear(): void {
+    let params = HMRouterMgr.getCurrentParam() as Record<string, GroupDetailComponentType | number>
+
+    this.type = params.type as GroupDetailComponentType
+    this.groupId = params.id as number
+
+
+    if (this.type == GroupDetailComponentType.INFO) {
+      this.getGroupDetail()
+    }
+
+    this.getUserRole()
+  }
+
+  /**
+   * 获取当前用户的角色
+   */
+  async getUserRole() {
+    try {
+      let detailUrl = getUrl('GroupMemberUserRole')
+      let userInfoUtil = await UserInfo.getInstance()
+      this.userId = userInfoUtil.getUserId() as number
+      let result =
+        await HttpUtilsObj.request<Base<Record<string, string>>>(`${detailUrl.url}?group_id=${this.groupId}`,
+          { method: detailUrl.method, })
+      this.role = result.data.role
+    } catch (e) {
+    }
+  }
+
+  /**
+   * 获取群组详情
+   */
+  async getGroupDetail() {
+    try {
+      let detailUrl = getUrl('GroupDetail')
+      let result =
+        await HttpUtilsObj.request<GroupInfoResponse>(`${detailUrl.url}?id=${this.groupId}`,
+          { method: detailUrl.method, })
+      this.groupInfo = new GroupTypeModel(result.data)
+
+      console.log('this.groupifo', JSON.stringify(this.groupInfo))
+    } catch (e) {
+    }
+  }
+
+  build() {
+    Column() {
+      Column() {
+      }
+      .width('100%')
+      .layoutWeight(1)
+
+
+      Column() {
+        if (this.type == GroupDetailComponentType.INFO) {
+          GroupInfo({
+            info: this.groupInfo
+          })
+        }
+        if (this.type == GroupDetailComponentType.MENBER&&this.role) {
+          GroupMember({
+            userId: this.userId,
+            groupId:this.groupId,
+          })
+        }
+        if (this.type == GroupDetailComponentType.MAP) {
+        }
+
+        if (this.type == GroupDetailComponentType.MORE) {
+          GroupMore()
+        }
+
+        if (this.type == GroupDetailComponentType.SHARE) {
+          GroupShare({
+            groupId: this.groupId
+          })
+        }
+      }
+      .padding(15)
+      .borderRadius({
+        topLeft: 12,
+        topRight: 12
+      })
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+      .width('100%')
+      .backgroundColor('#fff')
+    }
+    .height('100%')
+    .width('100%')
+    .backgroundColor('rgba(0,0,0,0.3)')
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+  }
+}
+
+
+@HMAnimator({ animatorName: 'BottomDialogAnimator' })
+export class BottomDialogAnimator implements IHMAnimator {
+  effect(enterHandle: HMAnimatorHandle, exitHandle: HMAnimatorHandle): void {
+    // 入场动画
+    enterHandle.start((modifier: AttributeUpdater<NavDestinationAttribute>) => {
+      modifier.attribute?.translate({ y: "100%" }).opacity(0.4);
+    }).finish((modifier: AttributeUpdater<NavDestinationAttribute>) => {
+      modifier.attribute?.translate({ y: "0" }).opacity(1);
+    }).onFinish((modifier: AttributeUpdater<NavDestinationAttribute>) => {
+      modifier.attribute?.translate({ y: "0" }).opacity(1);
+    });
+
+    // 出场动画
+    exitHandle.start((modifier: AttributeUpdater<NavDestinationAttribute>) => {
+      modifier.attribute?.translate({ y: "0" }).opacity(1);
+    }).finish((modifier: AttributeUpdater<NavDestinationAttribute>) => {
+      modifier.attribute?.translate({ y: "100%" }).opacity(0.4);
+    }).onFinish((modifier: AttributeUpdater<NavDestinationAttribute>) => {
+      modifier.attribute?.translate({ y: "0" }).opacity(1);
+    });
+  }
+}

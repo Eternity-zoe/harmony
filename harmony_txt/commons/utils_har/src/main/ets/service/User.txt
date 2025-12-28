@@ -1,0 +1,125 @@
+import { HMRouterMgr } from "@hadss/hmrouter"
+import { BackgroundTask, UserRouter, WebSocketUtil } from "../../../../Index"
+import { UserInfoInterface, UserInfoResponse, UserInfoType } from "../interface/interface"
+import { getUrl } from "../utils/api"
+import { HttpUtilsObj } from "../utils/HttpUtil"
+import { PreferencesUtil } from "../utils/PreferencesUtil"
+
+
+/**
+ * 单例当前用户信息
+ */
+@ObservedV2
+export class UserInfo {
+  @Trace private info: UserInfoType | null = null
+  @Trace public token: string = ''
+  static instance: UserInfo | null = null
+
+  private constructor() {
+  }
+
+  async init() {
+    let token = PreferencesUtil.getToken() as string
+    if (token) {
+      const UserInfoUrl = getUrl('UserInfo')
+      let info = await HttpUtilsObj.request<UserInfoResponse>(UserInfoUrl.url, { method: UserInfoUrl.method, })
+      this.setUserInfo(new UserInfoType(info.data as UserInfoInterface))
+    }
+  }
+
+  static async getInstance() {
+    console.log('获取userinfo实例')
+    if (!UserInfo.instance) {
+      UserInfo.instance = new UserInfo()
+    }
+    return UserInfo.instance
+  }
+
+  public async refresh() {
+    await this.init()
+  }
+
+  /**
+   * 设置用户信息
+   * @param info
+   */
+  public setUserInfo(info: UserInfoType) {
+    this.info = info
+  }
+
+  /**
+   * 获取用户信息
+   * @returns
+   */
+  public getInfo(): UserInfoType | null {
+    if (this.info) {
+      return this.info
+    } else {
+      return null
+    }
+  }
+
+  /**
+   * 获取用户设别
+   * @returns
+   */
+  public getDevice() {
+    return this.info?.device
+  }
+
+
+  /**
+   * 获取当前用户id
+   * @returns
+   */
+  public getUserId(): number | undefined {
+    return this.info?.id
+  }
+
+  /**
+   * 获取当前用户名
+   * @returns
+   */
+  public getUserName(): string {
+    return this.info?.username as string
+  }
+
+  /**
+   * 获取头像
+   * @returns
+   */
+  public getUserPortrait(): string | undefined {
+    return this.info?.portrait
+  }
+
+  /**
+   * 获取性别
+   * @returns
+   */
+  public getUserGender(): number | undefined {
+    return this.info?.gender
+  }
+
+  /**
+   * 获取年龄
+   * @returns
+   */
+  public getUserAge(): number | undefined {
+    return this.info?.age
+  }
+}
+
+
+export const LogOut = async () => {
+  let WebSocketUtilObj = WebSocketUtil.getInstance()
+  // let BackgroundTaskUtil = BackgroundTask.getInstance()
+  //停止websocket
+  await WebSocketUtilObj.leave()
+  //停止任务
+  PreferencesUtil.clear()
+  HMRouterMgr.push({ pageUrl: UserRouter.Login })
+}
+
+
+
+

@@ -1,0 +1,39 @@
+import { UIAbility } from "@kit.AbilityKit";
+import { ComponentContent, promptAction } from "@kit.ArkUI";
+import { FontColor } from "../../../../Index";
+import { PromptActionClass } from "./PromptActionClass";
+
+@Component
+struct LoadingDialogExample {
+  build() {
+    Column() {
+      LoadingProgress()
+        .color(FontColor.THEME_RED)
+        .width(60).height(60)
+    }
+    .justifyContent(FlexAlign.Center)
+  }
+}
+
+@Builder
+function  LoadingBuilder(){
+  LoadingDialogExample()
+}
+
+export class LoadingDialogs  {
+
+
+
+    open(uiContent:UIContext){
+      let component:ComponentContent<object>=new ComponentContent(uiContent, wrapBuilder(LoadingBuilder));
+      PromptActionClass.setContext(uiContent)
+      PromptActionClass.setContentNode(component)
+      PromptActionClass.openDialog();
+    }
+    close(){
+      PromptActionClass.closeDialog()
+    // LoadingDialogs.dialogController.close()
+  }
+}
+
+

@@ -1,0 +1,13 @@
+import { HMRouter, HMRouterMgr } from '@hadss/hmrouter';
+
+@HMRouter({ pageUrl: 'Test' })
+@ComponentV2
+export struct Test {
+
+  build() {
+    Button('跳转详情')
+      .onClick(() => {
+
+      })
+  }
+}

@@ -1,0 +1,41 @@
+import { HMRouter, HMRouterMgr } from "@hadss/hmrouter";
+import { MapRouter } from "utils_har";
+import { Animation } from "../components/Animation";
+
+@HMRouter({
+  pageUrl: MapRouter.TrajectoryAnimation
+})
+@ComponentV2
+export struct TrajectoryAnimation {
+  @Local method: number = 0;
+  @Local endLng: number = 0;
+  @Local endLat: number = 0;
+  @Local startLng: number = 0;
+  @Local startLat: number = 0;
+
+  aboutToAppear(): void {
+    let params = HMRouterMgr.getCurrentParam() as Record<string, number>
+
+
+    this.startLat = params.startLat
+    this.startLng = params.startLng
+    this.endLat = params.endLat
+    this.endLng = params.endLng
+    this.method = params.method
+
+  }
+
+  build() {
+    Column() {
+      Animation({
+        startLng: this.startLng,
+        startLat: this.startLat,
+        endLng: this.endLng,
+        endLat: this.endLat,
+        method: this.method
+      })
+    }
+    .width('100%')
+    .height('100%')
+  }
+}

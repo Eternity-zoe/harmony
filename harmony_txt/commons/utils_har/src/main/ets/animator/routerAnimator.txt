@@ -1,0 +1,25 @@
+import { AttributeUpdater } from "@kit.ArkUI";
+import { HMAnimator, HMAnimatorHandle,  IHMAnimator } from "@hadss/hmrouter"
+
+@HMAnimator({ animatorName: 'BottomDialogAnimator' })
+export class BottomDialogAnimator implements IHMAnimator  {
+  effect(enterHandle: HMAnimatorHandle, exitHandle: HMAnimatorHandle): void {
+    // 入场动画
+    enterHandle.start((modifier: AttributeUpdater<NavDestinationAttribute>) => {
+      modifier.attribute?.translate({ y: "100%" }).opacity(0.4);
+    }).finish((modifier: AttributeUpdater<NavDestinationAttribute>) => {
+      modifier.attribute?.translate({ y: "0" }).opacity(1);
+    }).onFinish((modifier: AttributeUpdater<NavDestinationAttribute>) => {
+      modifier.attribute?.translate({ y: "0" }).opacity(1);
+    });
+
+    // 出场动画
+    exitHandle.start((modifier: AttributeUpdater<NavDestinationAttribute>) => {
+      modifier.attribute?.translate({ y: "0" }).opacity(1);
+    }).finish((modifier: AttributeUpdater<NavDestinationAttribute>) => {
+      modifier.attribute?.translate({ y: "100%" }).opacity(0.4);
+    }).onFinish((modifier: AttributeUpdater<NavDestinationAttribute>) => {
+      modifier.attribute?.translate({ y: "0" }).opacity(1);
+    });
+  }
+}

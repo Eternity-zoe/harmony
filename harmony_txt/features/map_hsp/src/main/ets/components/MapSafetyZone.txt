@@ -1,0 +1,361 @@
+import {
+  AMap,
+  Circle,
+  LatLng,
+  MapsInitializer,
+  MapView,
+  MapViewComponent,
+  MapViewManager,
+  Marker,
+  Polygon
+} from '@amap/amap_lbs_map3d';
+import {
+  Base,
+  Dict,
+  distanceType,
+  FontColor,
+  FontSize,
+  getAppId,
+  getUrl,
+  getUserLocation,
+  HttpUtilsObj,
+  LoadingDialogs,
+  SafetyZone,
+  SafetyZoneTypeClass
+} from 'utils_har';
+import { deviceInfo } from '@kit.BasicServicesKit';
+import { SettingBox } from './setting-box/SettingBox';
+import { SettingItem } from './setting-item/SettingItem';
+import { promptAction } from '@kit.ArkUI';
+import { LocationUtil } from '../utils/Location';
+import { GetLocation, Location } from 'permissions_har';
+import { GDLocation } from '../utils/GdLocation';
+import { LocationParams } from '../interface';
+import { HMRouterMgr } from '@hadss/hmrouter';
+
+
+@ComponentV2
+export struct MapSafetyZoneComponent {
+  @Local groupId: number = 0
+  @Local mapTypeList: Array<Dict> = SafetyZoneTypeClass.list
+  @Local mapType: number = this.mapTypeList[0].value as number
+  @Local mapTypeDesc: string = this.mapTypeList[0].label
+  @Local scopeList: Array<Dict> = distanceType.list
+  @Local scope: number = this.scopeList[0].value as number
+  @Local scopeDesc: string = this.scopeList[0].label
+  @Local productModel: string = ''
+  @Local location: Location = { "latitude": 0, "longitude": 0 }
+  @Local loading: boolean = true
+  @Local addMarkerLoading: boolean = false
+  @Local LocationObj: LocationUtil | null = null
+  private LoadingDialogs = new LoadingDialogs()
+
+  aboutToAppear(): void {
+
+    this.productModel = deviceInfo.productModel;
+    if (this.productModel === 'emulator') {
+      console.log('当前运行在模拟器');
+    } else {
+      console.log('当前运行在真机');
+      this.initMap()
+    }
+
+
+  }
+
+  aboutToDisappear(): void {
+    this.LocationObj?.resetMap()
+  }
+
+  async getDetail() {
+    try {
+      let params = HMRouterMgr.getCurrentParam() as Record<string, number>
+
+      if (params && params.groupId) {
+        this.groupId = params.groupId
+      }
+
+      if (this.groupId) {
+        this.LoadingDialogs.open(this.getUIContext())
+        let url = getUrl('getSafetyZone')
+        let result = await HttpUtilsObj.request<Base<SafetyZone>>(`${url.url}/${this.groupId}`, { method: url.method })
+        this.mapType = result.data.type
+        this.mapTypeDesc = (this.mapTypeList.find((v: Dict) => v.value == this.mapType) || new Dict('', '')).label
+
+        if (result.data.location && result.data.location.length > 0) {
+          this.LocationObj?.setMapCenter(new LatLng(result.data.location[0].latitude,
+            result.data.location[0].longitude))
+        }
+
+        if (this.mapType == 1) {
+          this.scope = result.data.scope as number
+          this.scopeDesc = (this.scopeList.find(v => v.value == this.scope) || new Dict('', '')).label
+          promptAction.showDialog({
+            title: '批量添加坐标点',
+            message: JSON.stringify(result.data.location)
+          })
+          //添加坐标点
+          await this.LocationObj?.addMarkerBatch(result.data.location, result.data.scope, '', () => {
+            this.MarkerIcon()
+          })
+
+          //添加范围
+        } else if (this.mapType == 2) {
+          await this.LocationObj?.addPointBatch(result.data.location, '', () => {
+            this.MarkerIcon()
+          })
+        }
+
+        this.LoadingDialogs.close()
+      }
+
+    } catch (e) {
+      console.log('e', JSON.stringify(e))
+      this.LoadingDialogs.close()
+      promptAction.showDialog({
+        title: 'catch',
+        message: e.message || e.msg
+      })
+    }
+  }
+
+  async getLocation() {
+    try {
+      // this.location = await GetLocation.getLocation()
+      this.location = await getUserLocation()
+    } catch (e) {
+      this.location = e
+    }
+  }
+
+  @Builder
+  MarkerIcon() {
+    Image($r('app.media.location'))
+      .width(30)
+      .height(30)
+  }
+
+  async initMap() {
+    try {
+      this.loading = true
+      await this.getLocation()
+
+      this.loading = false
+      this.LocationObj = LocationUtil.getInstance()
+
+
+      this.LocationObj.initMap({
+        onReady: () => {
+          if (this.groupId) {
+            this.getDetail()
+          } else {
+            this.LocationObj?.setMapCenter(new LatLng(this.location.latitude, this.location.longitude))
+          }
+        },
+        handleClick: async (e: LatLng) => {
+          if (this.addMarkerLoading) {
+            promptAction.showToast({
+              message: "请勿重复点击"
+            })
+            return
+          }
+          if (this.mapType == 1) {
+            this.LoadingDialogs.open(this.getUIContext())
+            this.addMarkerLoading = true
+            let markList = this.LocationObj?.getMarkList() as Array<Marker>
+            let circleList = this.LocationObj?.getCircleList() as Array<Circle>
+            let polygons = this.LocationObj?.getPolygon()
+            if (markList.length > 0) {
+              await this.LocationObj?.clearMarker()
+            }
+            if (circleList.length > 0) {
+              await this.LocationObj?.clearCircle()
+            }
+            if (polygons) {
+              this.LocationObj?.clearPolygon()
+            }
+            this.LocationObj?.resetEl()
+
+
+            //单点
+            await this.LocationObj?.addMarker(e.longitude, e.latitude, '', () => {
+              this.MarkerIcon()
+            })
+            //添加面
+            await this.LocationObj?.addCircle(e.longitude, e.latitude, this.scope)
+            this.addMarkerLoading = false
+            this.LoadingDialogs.close()
+          } else {
+            //多点
+            await this.LocationObj?.addPoint(e.longitude, e.latitude, '', () => {
+              this.MarkerIcon()
+            })
+          }
+        }
+      })
+
+    } catch (e) {
+      this.LoadingDialogs.close()
+      promptAction.showDialog({
+        title: '提示',
+        message: JSON.stringify(e)
+      })
+    }
+  }
+
+  /**
+   * 重置地图元素
+   */
+  async resetMapEL() {
+    await this.LocationObj?.resetEl()
+  }
+
+  @Builder
+  builderSettingItem(label: string, value: number, call: () => void) {
+    SettingItem({
+      label: label,
+      value: value == 1 ? this.mapTypeDesc : this.scopeDesc,
+      handleClick: call
+    })
+  }
+
+  build() {
+    Column() {
+
+      Column() {
+        if (this.productModel === 'emulator') {
+          Text(this.productModel)
+        } else {
+          if (!this.loading) {
+            MapViewComponent()
+              .width('100%')
+              .height('100%')
+          } else {
+            Image($r('app.media.loading'))
+              .width(100)
+              .height(100)
+          }
+
+        }
+
+      }
+      .borderRadius(12)
+      .layoutWeight(1)
+
+      Column() {
+        SettingBox({
+          settingItem: () => {
+            this.builderSettingItem("安全区域分类", 1, () => {
+              this.getUIContext().showTextPickerDialog({
+                range: this.mapTypeList.map(v => v.label),
+                canLoop: false,
+                selected: this.mapType - 1,
+                alignment: DialogAlignment.Bottom,
+                onAccept: (value) => {
+                  if (this.mapType != this.mapTypeList[value.index as number].value) {
+                    this.resetMapEL()
+                  }
+
+                  this.mapType = this.mapTypeList[value.index as number].value as number
+                  this.mapTypeDesc = this.mapTypeList[value.index as number].label
+                }
+              })
+            })
+          }
+        })
+
+        if (this.mapType == 1) {
+          SettingBox({
+            settingItem: () => {
+              this.builderSettingItem("最大范围", 2, () => {
+                this.getUIContext().showTextPickerDialog({
+                  range: this.scopeList.map(v => v.label),
+                  canLoop: false,
+                  selected: this.scope - 1,
+                  alignment: DialogAlignment.Bottom,
+                  onAccept: (value) => {
+                    this.scope = this.scopeList[value.index as number].value as number
+                    this.scopeDesc = this.scopeList[value.index as number].label
+                  }
+                })
+              })
+            }
+          })
+        }
+
+
+        // Column() {
+        //   Text('测试')
+        //     .fontSize(FontSize.TINY)
+        //     .fontColor('#fff')
+        // }
+        // .onClick(async (e) => {
+        //   //测试 start
+        //   // let location = [
+        //   //   new LatLng(36.64, 117.12),
+        //   //   new LatLng(36.67, 117.08),
+        //   //   new LatLng(39.89, 116.39),
+        //   //   new LatLng(39.69, 116.32),
+        //   // ]
+        //   // let scope = 600
+        //   //
+        //   // await this.LocationObj?.addMarkerBatch(location, scope, '', () => {
+        //   //   this.MarkerIcon()
+        //   // })
+        //   let location = [
+        //     new LatLng(39.97, 116.33),
+        //     new LatLng(39.99, 116.50),
+        //     new LatLng(39.86, 116.50),
+        //     new LatLng(39.86, 116.28),
+        //     new LatLng(39.94, 116.23),
+        //   ]
+        //
+        //   await this.LocationObj?.addPointBatch(location, '', () => {
+        //     this.MarkerIcon()
+        //   })
+        //   //测试 end
+        //
+        // })
+        // .justifyContent(FlexAlign.Center)
+        // .alignItems(HorizontalAlign.Center)
+        // .width('100%')
+        // .height(50)
+        // .backgroundColor(FontColor.THEME)
+
+
+        Column() {
+          Text('确定')
+            .fontSize(FontSize.TINY)
+            .fontColor('#fff')
+        }
+        .onClick(e => {
+          let location = this.LocationObj?.getMarkList().map(v => v.getPosition()) as Array<LatLng>
+          HMRouterMgr.pop({
+            //测试 start
+            param: new LocationParams(this.mapType, this.scope, location)
+            //测试 end
+            // param: new LocationParams(1, 1000, [new LatLng(39.94, 116.23)])
+          })
+        })
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+        .width('100%')
+        .borderRadius(40)
+        .height(40)
+        .backgroundColor(FontColor.THEME)
+
+      }
+      .padding({ left: 15, right: 15 })
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+    }
+    .borderRadius({
+      topLeft: 12,
+      topRight: 12
+    })
+    .clip(true)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+    .height('100%')
+    .width('100%')
+  }
+}

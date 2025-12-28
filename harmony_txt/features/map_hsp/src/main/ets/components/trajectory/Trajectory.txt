@@ -1,0 +1,147 @@
+import { MapViewComponent } from "@amap/amap_lbs_map3d"
+import { TrajectoryMapName, TrajectoryUtil } from "../../utils/TrajectoryUtil"
+import { deviceInfo, emitter } from "@kit.BasicServicesKit";
+import { FontColor, PointLatLng } from "utils_har";
+import { promptAction } from "@kit.ArkUI";
+
+@ComponentV2
+export struct Trajectory {
+  TrajectoryUtil: TrajectoryUtil = TrajectoryUtil.getInstance()
+  @Local productModel: string = ''
+  @Local list: Array<PointLatLng> = []
+  @Param @Require portrait: string
+  @Param @Require username: string
+  @Event onReady: () => void
+
+  aboutToAppear(): void {
+    this.on()
+    this.productModel = deviceInfo.productModel;
+    this.onReady()
+    if (this.productModel === 'emulator') {
+      console.log('当前运行在模拟器');
+    } else {
+      console.log('当前运行在真机');
+      this.TrajectoryUtil.initMap()
+    }
+
+  }
+
+  aboutToDisappear(): void {
+    if (this.productModel !== 'emulator') {
+      this.TrajectoryUtil.resetMap()
+    }
+
+    this.off()
+  }
+
+  async update() {
+    try {
+
+      this.TrajectoryUtil.resetEl()
+      if (this.list.length > 0) {
+        let arr: number[][] = this.list.map(v => {
+          if (typeof v.longitude == 'string') {
+            let longitude = v.longitude + ''
+            let latitude = v.latitude + ''
+            return [parseFloat(longitude), parseFloat(latitude)]
+          } else {
+            return [v.longitude, v.latitude]
+
+          }
+        })
+        let location: number[] = arr.reduce((acc: number[], current: number[]) => acc.concat(current), []);
+
+
+        this.TrajectoryUtil.updateCoords(location)
+
+        await this.TrajectoryUtil.addTrajectory(() => {
+          this.iconBuilder()
+        }, () => {
+          this.headerBuilder()
+        })
+
+        await this.TrajectoryUtil.startMove(this.username, () => {
+          this.headerBuilder()
+        })
+
+      }
+
+
+    } catch (e) {
+      promptAction.showDialog({
+        title: 'catch11',
+        message: JSON.stringify(e.message | e.msg)
+      })
+    }
+  }
+
+  on() {
+
+    emitter.on('updateTrajectory', (data) => {
+      this.list = JSON.parse(data?.data?.list) as Array<PointLatLng>
+      this.update()
+    })
+
+    emitter.on('playBack', (data) => {
+      this.playBack()
+    })
+  }
+
+  off() {
+    emitter.off('updateTrajectory')
+    emitter.off('playBack')
+  }
+
+  /**
+   * 回放
+   */
+  async playBack() {
+    this.TrajectoryUtil.resetEl()
+    this.update()
+  }
+
+  @Builder
+  iconBuilder() {
+    Image($r('app.media.xian'))
+      .width(10)
+      .height(10)
+  }
+
+  @Builder
+  headerBuilder() {
+    Column() {
+      Image(this.portrait || $r('app.media.default'))
+        .width('100%')
+        .height('100%')
+        .borderRadius(40)
+    }
+    .border({
+      width: 1,
+      color: FontColor.THEME_RED
+    })
+    .borderRadius(40)
+    .width(40)
+    .height(40)
+  }
+
+  build() {
+    Column() {
+      // Button("添加轨迹").onClick(async (event: ClickEvent) => {
+      //   await this.TrajectoryUtil.addTrajectory(() => {
+      //     this.iconBuilder()
+      //   }, () => {
+      //     this.headerBuilder()
+      //   })
+      // })
+      //
+      // Button("开始").onClick(async (event: ClickEvent) => {
+      //   await this.TrajectoryUtil.startMove(() => {
+      //     this.headerBuilder()
+      //   })
+      // })
+      MapViewComponent({ mapViewName: TrajectoryMapName })
+    }
+    .width('100%')
+    .height('100%')
+  }
+}

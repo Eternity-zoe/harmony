@@ -1,0 +1,321 @@
+import {
+  AMap,
+  BitmapDescriptor,
+  BitmapDescriptorFactory,
+  Builder,
+  CameraUpdateFactory,
+  CircleOptions,
+  LatLng,
+  LatLngBoundsBuilder,
+  MapsInitializer,
+  MapView,
+  MapViewManager,
+  Marker,
+  MarkerOptions,
+  MoveListener,
+  MovingPointOverlay,
+  Polyline,
+  Circle,
+  PolylineOptions,
+  SpatialRelationUtil,
+  PolygonOptions,
+  Polygon
+} from "@amap/amap_lbs_map3d";
+import {
+  getAppId,
+  GroupPointModel,
+  GroupPointType,
+  MapRouter,
+  PointLatLng,
+  PrintTypeDict,
+  SafetyZone,
+  SafetyZoneTypeClass,
+  UserInfo
+} from "utils_har";
+import { ArrayList } from "@kit.ArkTS";
+import { promptAction, UIContext } from "@kit.ArkUI";
+import { common } from "@kit.AbilityKit";
+import { BusinessError } from "@kit.BasicServicesKit";
+import { ShowToast } from "utils_har/src/main/ets/components/PromptActionClass";
+import { HMRouterMgr } from "@hadss/hmrouter";
+
+export const HomeMapName = 'HomeMap'
+
+
+export class HomeLocationUtil {
+  static instance: HomeLocationUtil
+  private mapView: MapView | null = null
+  private aMap: AMap | null = null
+  private mPolyline: Polyline | null = null
+  private markerList: ArrayList<Marker> = new ArrayList()
+  private markIdJoinPointId: Map<string, number> = new Map()
+  private userMarker: Marker | null = null
+  private circleList: Circle | null = null
+  private info: SafetyZone | null = null
+  private polygon: Polygon | null = null
+
+  private constructor() {
+  }
+
+
+  /**
+   * 添加单点区域
+   */
+  private addOnePointZone() {
+    try {
+
+      let circleOptions: CircleOptions = new CircleOptions();
+      circleOptions.setRadius(this.info?.scope); //设置圆的半径，单位:米
+      circleOptions.setCenter(new LatLng(this.info?.location[0].latitude,
+        this.info?.location[0].longitude)); //设置圆心经纬度坐标
+      circleOptions.setFillColor(0xa9eeef4c); //设置圆的填充颜色
+      circleOptions.setStrokeColor(Color.Green); //设置圆的边框颜色
+      this.circleList = this.aMap?.addCircle(circleOptions) as Circle
+      this.setCenter(this.info?.location[0].latitude as number, this.info?.location[0].longitude as number)
+    } catch (e) {
+      promptAction.showDialog({
+        title: 'catch',
+        message: JSON.stringify(e.message || e.msg)
+      })
+    }
+  }
+
+  /**
+   * 移除单点区域
+   */
+  private clearOnePointZone() {
+    this.circleList = null
+  }
+
+
+  /**
+   * 添加多点区域
+   */
+  private addMultiplePointZone() {
+    let polygonOptions: PolygonOptions = new PolygonOptions();
+    polygonOptions.setFillColor(0xa9eeef4c);
+    polygonOptions.setStrokeColor(Color.Green); //设置圆的边框颜色
+    this.info?.location.forEach(v => {
+      polygonOptions.add(new LatLng(v.latitude, v.longitude))
+    })
+    this.polygon = this.aMap?.addPolygon(polygonOptions) as Polygon;
+    this.setCenter(this.info?.location[0].latitude as number, this.info?.location[0].longitude as number)
+  }
+
+  /**
+   * 移除多点区域
+   */
+  private clearMultiplePointZone() {
+    this.polygon = null
+  }
+
+  /**
+   * 添加安全区域
+   * @param type 1距离 2多个点
+   */
+  addSafetyZone() {
+
+    if (this.info?.type == SafetyZoneTypeClass.getOnePoint().value) {
+      //单点
+      this.addOnePointZone()
+    } else {
+      //多点
+      this.addMultiplePointZone()
+    }
+  }
+
+  /**
+   * 添加安全区域
+   */
+  clearSafetyZone() {
+    if (this.info?.type == SafetyZoneTypeClass.getOnePoint().value) {
+      //单点
+      this.clearOnePointZone()
+    } else {
+      //多点
+      this.clearMultiplePointZone()
+    }
+  }
+
+
+  /**
+   * 添加自定义标点
+   */
+  async addMarker(markers: Array<GroupPointModel>, icon: (name: Resource) => CustomBuilder) {
+
+    let markList: ArrayList<MarkerOptions> = new ArrayList()
+
+
+    for (const v of markers) {
+      let address = v.location as Array<PointLatLng>
+      let options: MarkerOptions = new MarkerOptions();
+      let dict = PrintTypeDict.getLabelByItem(v.print_type)
+
+      let bitmapDes = await BitmapDescriptorFactory.fromView(() => {
+        if (dict?.icon) {
+          return icon(dict?.icon as Resource)
+        } else {
+          return icon($r('app.media.location'))
+        }
+      }) as BitmapDescriptor;
+      if (bitmapDes) {
+        options.setIcon(bitmapDes);
+      }
+      options.setPosition(new LatLng(address[0].latitude, address[0].longitude));
+      options.setZIndex(100)
+      options.setTitle(v.print_name)
+      options.setSnippet(v.print_desc)
+      options.setInfoWindowEnable(true)
+      options.setInfoWindowOffset(0, 0)
+      options.isInfoWindowAutoOverturn()
+      options.autoOverturnInfoWindow(true)
+      options.setDraggable(true)
+      options.setClickable(true)
+      markList.add(options)
+    }
+
+    this.markerList = this.aMap?.addMarkers(markList) as ArrayList<Marker>
+
+    this.markerList.forEach((v, x: number) => {
+      this.markIdJoinPointId.set(v.getId(), markers[x].id)
+    })
+  }
+
+  /**
+   * 移除自定义标点
+   */
+  clearMarker() {
+    this.markerList = new ArrayList()
+  }
+
+
+  /**
+   * 更新安全区域
+   */
+  updateSafetyZone(form: SafetyZone) {
+    this.resetEl()
+    this.info = form
+  }
+
+
+  /**
+   * marker点击
+   * @param call
+   */
+  handleMarkerClick() {
+    this.aMap?.setOnMarkerClickListener((marker: Marker): boolean => {
+      marker.showInfoWindow()
+      let latitude = marker.getPosition().latitude
+      let longitude = marker.getPosition().longitude
+      this.setCenter(latitude, longitude)
+      HMRouterMgr.push({
+        pageUrl: MapRouter.PointDetail,
+        param: {
+          pointId: this.markIdJoinPointId.get(marker.getId())
+        }
+      })
+      //消费事件
+      return true
+    })
+  }
+
+  /**
+   * 添加当前用户位置
+   */
+  async addUserLocation(latitude: number, longitude: number, user: (name: string) => CustomBuilder) {
+    let options: MarkerOptions = new MarkerOptions();
+    let userInfo = await UserInfo.getInstance()
+    let bitmapDes = await BitmapDescriptorFactory.fromView(() => {
+      return user(userInfo.getUserPortrait() as string)
+    }) as BitmapDescriptor;
+    if (bitmapDes) {
+      options.setIcon(bitmapDes);
+    }
+    options.setPosition(new LatLng(latitude, longitude));
+    options.setZIndex(100)
+    options.setInfoWindowEnable(true)
+    options.setInfoWindowOffset(0, 0)
+    options.isInfoWindowAutoOverturn()
+    options.autoOverturnInfoWindow(true)
+    options.setDraggable(false)
+    options.setClickable(false)
+    this.userMarker = this.aMap?.addMarker(options) as Marker
+  }
+
+  /**
+   * 删除当前用户位置
+   */
+  clearUserLocation() {
+    this.userMarker = null
+  }
+
+  /**
+   * 删除当前用户位置
+   */
+  clearUserLocationEl() {
+    let id =  this.userMarker?.getId()
+    this.aMap?.removeOverlay(id)
+    this.userMarker = null
+  }
+
+  setCenter(latitude: number, longitude: number) {
+    this.aMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(latitude, longitude), 11));
+
+  }
+
+  initMap(onReady: () => void) {
+    let appId = getAppId()
+    MapsInitializer.setApiKey(appId);
+    MapViewManager.getInstance().registerMapViewCreatedCallback((mapview?: MapView, mapViewName?: string) => {
+      if (!mapview) {
+        return;
+      }
+      if (mapViewName != HomeMapName) {
+        return;
+      }
+      this.mapView = mapview;
+      this.mapView.onCreate();
+
+      this.mapView.getMapAsync((map: AMap) => {
+        this.aMap = map
+        this.handleMarkerClick()
+
+        onReady()
+
+      })
+    });
+  }
+
+  resetEl() {
+    this.clearSafetyZone()
+    this.clearMarker()
+    this.clearUserLocation()
+    this.aMap?.clear()
+    this.markerList = new ArrayList()
+    this.mPolyline = null
+
+  }
+
+
+  resetMap() {
+    MapViewManager.getInstance().unregisterMapViewCreatedCallback(() => {
+    });
+    this.resetEl()
+    if (this.mapView) {
+      this.mapView?.onDestroy();
+      this.mapView = null;
+      this.aMap = null;
+    }
+  }
+
+
+  static getInstance() {
+    if (!HomeLocationUtil.instance) {
+      HomeLocationUtil.instance = new HomeLocationUtil()
+    }
+
+    return HomeLocationUtil.instance
+  }
+}
+
+

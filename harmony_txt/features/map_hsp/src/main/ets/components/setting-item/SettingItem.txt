@@ -1,0 +1,41 @@
+import { FontColor, FontSize } from "utils_har"
+import { LengthMetrics } from "@kit.ArkUI"
+
+@ComponentV2
+export struct SettingItem {
+  @Param label: string = ''
+  @Param value: string = ''
+  @Param leftIcon: boolean = true
+  @Event handleClick: () => void
+
+  build() {
+    Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
+      Column() {
+        Text(this.label)
+          .fontSize(FontSize.TINY)
+          .fontColor(FontColor.THEME)
+      }
+      .alignItems(HorizontalAlign.Start)
+      .width('50%')
+
+
+      Row( ) {
+        Text(this.value)
+          .fontSize(FontSize.TINY)
+          .fontColor(FontColor.GRAY)
+        SymbolGlyph($r('sys.symbol.chevron_right')).visibility(this.leftIcon ? Visibility.Visible : Visibility.Hidden)
+          .fontSize(FontSize.SMALL)
+          .fontColor([FontColor.GRAY])
+      }
+    }
+    .padding({ left: 15, right: 15 })
+    .border({
+      width: { bottom: 1 },
+      color: { bottom: FontColor.GRAY1 }
+    })
+    .height(50)
+    .onClick(e => {
+      this.handleClick()
+    })
+  }
+}

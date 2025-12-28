@@ -1,0 +1,46 @@
+import { getUrl, HttpUtilsObj, LoadingDialogs } from "utils_har"
+import { promptAction, UIContext } from "@kit.ArkUI"
+
+export class GroupDelete {
+  private loading: boolean = false
+  static instance: GroupDelete
+  private LoadingDialogsUtil: LoadingDialogs | null = null
+  private uiContext: UIContext | null = null
+
+  private constructor() {
+    this.LoadingDialogsUtil = new LoadingDialogs()
+    this.uiContext = new UIContext()
+    this.loading = false
+  }
+
+
+  static getInstance(): GroupDelete {
+    if (!GroupDelete.instance) {
+      GroupDelete.instance = new GroupDelete()
+    }
+    return GroupDelete.instance
+  }
+
+  public async delete(group_id: number): Promise<boolean> {
+    try {
+      if (this.loading) {
+        promptAction.showToast({
+          message: '请勿重复提交'
+        })
+        return false
+      }
+      this.loading = true
+      this.LoadingDialogsUtil?.open(this?.uiContext as UIContext)
+      let url = getUrl('GroupDelete')
+
+      let result = await HttpUtilsObj.request(`${url.url}/${group_id}`, { method: url.method, })
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      return true
+    } catch (e) {
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      return false
+    }
+  }
+}

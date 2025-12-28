@@ -1,0 +1,30 @@
+import { webSocket } from "@kit.NetworkKit"
+
+export class PeerSocket {
+  static instance: PeerSocket
+  private ws: webSocket.WebSocket | null = null
+
+  private constructor() {
+  }
+
+  /**
+   * 绑定房间
+   */
+  public async bind() {
+    //单房间
+    let result = await this.ws?.send(JSON.stringify({ type: 'join', room_id: "1" }))
+
+    console.log('发送结果', JSON.stringify(result))
+  }
+
+  setWs(ws: webSocket.WebSocket) {
+    this.ws = ws
+  }
+
+  static getInstance(): PeerSocket {
+    if (!PeerSocket.instance) {
+      PeerSocket.instance = new PeerSocket()
+    }
+    return PeerSocket.instance
+  }
+}

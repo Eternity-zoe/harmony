@@ -1,0 +1,23 @@
+import { atomicService } from '@kit.ScenarioFusionKit';
+import { UIContext } from '@kit.ArkUI';
+
+
+/**
+ * 字体文件
+ * @enum {Number}  MASSIVE 字体 33
+ * @enum {Number}  HUGE 字体 31
+ * @enum {Number}  BIG 字体 29
+ * @enum {Number}  MODERATE 字体 25
+ * @enum {Number}  SMALL 字体 20
+ * @enum {Number}  TINY 字体 18
+ */
+export enum FontSize {
+  MASSIVE = 33,
+  HUGE = 31,
+  BIG = 29,
+  MODERATE = 25,
+  SMALL = 20,
+  TINY = 18,
+  MINI = 16,
+}
+

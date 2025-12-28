@@ -1,0 +1,46 @@
+import { getUrl, HttpUtilsObj, LoadingDialogs } from "utils_har"
+import { promptAction, UIContext } from "@kit.ArkUI"
+
+export class NoticeDelete {
+  private loading: boolean = false
+  static instance: NoticeDelete
+  private LoadingDialogsUtil: LoadingDialogs | null = null
+  private uiContext: UIContext | null = null
+
+  private constructor() {
+    this.LoadingDialogsUtil = new LoadingDialogs()
+    this.uiContext = new UIContext()
+    this.loading = false
+  }
+
+
+  static getInstance(): NoticeDelete {
+    if (!NoticeDelete.instance) {
+      NoticeDelete.instance = new NoticeDelete()
+    }
+    return NoticeDelete.instance
+  }
+
+  public async delete(notice_id: number): Promise<boolean> {
+    try {
+      if (this.loading) {
+        promptAction.showToast({
+          message: '请勿重复提交'
+        })
+        return false
+      }
+      this.loading = true
+      this.LoadingDialogsUtil?.open(this?.uiContext as UIContext)
+      let url = getUrl('delNoitce')
+
+      let result = await HttpUtilsObj.request(`${url.url}/${notice_id}`, { method: url.method, })
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      return true
+    } catch (e) {
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      return false
+    }
+  }
+}

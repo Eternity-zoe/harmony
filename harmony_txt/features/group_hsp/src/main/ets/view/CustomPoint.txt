@@ -1,0 +1,26 @@
+import { HMRouter } from "@hadss/hmrouter";
+import { CustomPointComponent } from "map_hsp";
+import { GroupRouter } from "utils_har";
+
+
+@HMRouter({
+  pageUrl: GroupRouter.CustomPoint,
+  dialog: true,
+  animator: 'BottomDialogAnimator'
+})
+@ComponentV2
+export struct CustomPoint {
+  build() {
+    Column() {
+      CustomPointComponent()
+    }
+    .borderRadius({
+      topLeft: 12,
+      topRight: 12
+    })
+    .backgroundColor(Color.White)
+    .width('100%')
+    .height('100%')
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+  }
+}

@@ -1,0 +1,29 @@
+export class TabbarModel {
+  private list: Array<TabbarModelItem> = []
+
+  constructor() {
+    this.list = [
+      new TabbarModelItem($r('app.media.home'), '导航', 1),
+      new TabbarModelItem($r('app.media.class'), '群组', 2),
+      new TabbarModelItem($r('app.media.notice'), '通知', 3),
+      new TabbarModelItem($r('app.media.user'), '我的', 4),
+    ]
+  }
+
+  getList():Array<TabbarModelItem>{
+    return this.list
+  }
+}
+
+
+export class TabbarModelItem {
+  icon: Resource | string = ''
+  name: string = ''
+  value: number = 0
+
+  constructor(icon: Resource | string, name: string, value: number) {
+    this.icon = icon
+    this.name = name
+    this.value = value
+  }
+}

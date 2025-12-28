@@ -1,0 +1,96 @@
+// import { getFilePreviewUrl, getUploadUrl, HttpUtilsObj, ShowToast } from "../../../../Index";
+import axios, { AxiosResponse, AxiosError } from '@ohos/axios'
+import { FormData } from '@ohos/axios'
+import { http } from "@kit.NetworkKit";
+import { BaseItemInfo,
+  ExceedMaxSelectedCallback,
+  ItemsDeletedCallback, PickerController, PickerOptions } from '@kit.MediaLibraryKit';
+import { getUrl } from './api';
+import { ShowToast } from './common';
+import { getHttpUrl } from '../config';
+
+
+interface TokenResult {
+  domain?: string,
+  key?: string,
+  token?: string,
+  tokenEffective?: number,
+  message?: string
+}
+
+export interface UploadResult {
+  hash: string,
+  key: string,
+  path?: string
+  file_url: string
+  
+}
+
+
+interface Result {
+  status: string
+  value: UploadResult
+}
+
+export class UploadImageUtil {
+  static async upload(image: Array<string>): Promise<boolean | Array<UploadResult>> {
+    try {
+      if (!image.length) {
+        ShowToast('请选择图片')
+        return Promise.reject('请选择图片')
+      } else {
+        let arr: Array<Promise<UploadResult>> = []
+        image.forEach(v => {
+          arr.push(UploadImageUtil.task(v))
+        })
+
+        let result = await Promise.allSettled(arr) as Array<Result>
+        return result.filter((v) => v.status == 'fulfilled').map(v => v.value)
+      }
+
+    } catch (e) {
+      console.log('error', e);
+      return Promise.reject(false)
+    }
+  }
+
+
+  static async task(url: string): Promise<UploadResult> {
+    try {
+      let fileFormat: string = url.split('.').pop() || 'png'
+      let uploadResult = await UploadImageUtil.request(url)
+      uploadResult.path = uploadResult.key
+      return Promise.resolve(uploadResult)
+    } catch (e) {
+      return Promise.reject(e)
+    }
+  }
+
+  /**
+   * 上传图片
+   */
+  static request(file: string): Promise<UploadResult> {
+    return new Promise((resolve, reject) => {
+      const formData = new FormData()
+      formData.append('file', file)
+      let url = getUrl('upload')
+      console.log(getHttpUrl()+url.url)
+
+      axios.post<string, AxiosResponse<UploadResult>, FormData>(getHttpUrl()+url.url, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+        .then((res: AxiosResponse<UploadResult>) => {
+          let data = res.data
+          resolve(data)
+        })
+        .catch((error: AxiosError) => {
+          ShowToast('图片上传失败')
+          console.log('上传失败', JSON.stringify(error))
+          reject({ message: error.message })
+        })
+    })
+
+
+  }
+}
+

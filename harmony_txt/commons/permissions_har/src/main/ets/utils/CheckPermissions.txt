@@ -1,0 +1,85 @@
+import abilityAccessCtrl, { Permissions } from "@ohos.abilityAccessCtrl";
+import { bundleManager, common, UIAbility } from '@kit.AbilityKit';
+import { promptAction, UIContext } from "@kit.ArkUI";
+
+export class CheckPermissions {
+  static AtManager: abilityAccessCtrl.AtManager = abilityAccessCtrl.createAtManager()
+
+  /**
+   * 校验权限
+   */
+  static async checkPermission(PermissionName: Permissions): Promise<boolean | void> {
+    try {
+      let bundleInfo = bundleManager.getBundleInfoForSelfSync(bundleManager.BundleFlag.GET_BUNDLE_INFO_WITH_APPLICATION)
+      let tokenId = bundleInfo.appInfo.accessTokenId
+
+      let result = CheckPermissions.AtManager.checkAccessTokenSync(tokenId, PermissionName)
+      console.log(PermissionName+'是否已经授权', result == 0 ? '已授权' : '未授权')
+      if (result == -1) {
+        //未授权
+        return CheckPermissions.authorization([PermissionName])
+      } else if (result == 0) {
+        //已授权
+        return Promise.resolve(true)
+      }
+
+    } catch (e) {
+      console.log('error', e)
+      promptAction.showToast({
+        message: '内部错误001',
+        duration: 1500,
+        alignment: Alignment.Center
+      })
+      return Promise.reject(false)
+
+    }
+
+  }
+
+
+  /**
+   * 授权
+   */
+  static async authorization(PermissionName: Array<Permissions>): Promise<boolean> {
+    let context = new  UIContext().getHostContext() as common.UIAbilityContext
+    let result = await CheckPermissions.AtManager.requestPermissionsFromUser(context, PermissionName)
+    let call = false
+    console.log(PermissionName[0]+'授权结果', result.authResults[0].toString())
+    if (result.authResults[0] == 0) {
+      //已授权。
+      return Promise.resolve(true)
+    } else if (result.authResults[0] == -1) {
+      //未授权
+     return CheckPermissions.setSetting(PermissionName)
+    } else {
+      console.log(PermissionName[0]+'授权失败', JSON.stringify(result))
+      //未授权
+      promptAction.showToast({
+        message: '申请权限失败' + result.authResults[0],
+        duration: 1500,
+        alignment: Alignment.Center
+      })
+      return Promise.reject(true)
+    }
+    return Promise.resolve(true)
+  }
+
+
+  /**
+   * 二次拉起授权弹窗
+   */
+  static async setSetting(PermissionName: Array<Permissions>):Promise<boolean> {
+    try {
+      let context = new  UIContext().getHostContext() as common.UIAbilityContext
+
+      let result = await CheckPermissions.AtManager.requestPermissionOnSetting(context, PermissionName)
+      console.log(PermissionName[0]+'二次拉起授权弹窗', result)
+
+      return Promise.resolve(true)
+    } catch (e) {
+      console.log(PermissionName[0]+'二次拉起授权弹窗失败', JSON.stringify(e))
+      return Promise.reject(true)
+
+    }
+  }
+}

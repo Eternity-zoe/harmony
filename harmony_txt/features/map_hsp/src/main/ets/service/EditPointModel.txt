@@ -1,0 +1,48 @@
+import { LatLng } from "@amap/amap_lbs_map3d"
+import { promptAction, UIContext } from "@kit.ArkUI"
+import { getUrl, HttpUtilsObj, LoadingDialogs, PointParams } from "utils_har"
+
+export class EditPointModel {
+  private loading: boolean = false
+  static instance: EditPointModel
+  private LoadingDialogsUtil: LoadingDialogs | null = null
+  private uiContext: UIContext | null = null
+
+  private constructor() {
+    this.LoadingDialogsUtil = new LoadingDialogs()
+    this.uiContext = new UIContext()
+    this.loading = false
+  }
+
+
+  static getInstance(): EditPointModel {
+    if (!EditPointModel.instance) {
+      EditPointModel.instance = new EditPointModel()
+    }
+    return EditPointModel.instance
+  }
+
+  public async entry(data:PointParams): Promise<boolean> {
+    try {
+      if (this.loading) {
+        promptAction.showToast({
+          message: '请勿重复提交'
+        })
+        return false
+      }
+      this.loading = true
+      this.LoadingDialogsUtil?.open(this?.uiContext as UIContext)
+      let url = getUrl('editPoint')
+      console.log('data',JSON.stringify(data))
+      let result = await HttpUtilsObj.request(url.url, { method: url.method, extraData: JSON.stringify(data) })
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      console.log('result', JSON.stringify(result))
+      return true
+    } catch (e) {
+      this.loading = false
+      this.LoadingDialogsUtil?.close()
+      return false
+    }
+  }
+}

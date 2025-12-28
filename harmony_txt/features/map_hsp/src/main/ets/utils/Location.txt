@@ -1,0 +1,521 @@
+import {
+  AMap,
+  BitmapDescriptor,
+  BitmapDescriptorFactory,
+  CameraUpdateFactory,
+  CircleOptions,
+  LatLng,
+  LocationSource,
+  MapsInitializer,
+  MapView,
+  MapViewComponent,
+  MapViewManager,
+  Marker,
+  Circle,
+  MarkerOptions,
+  MyLocationStyle,
+  OnLocationChangedListener,
+  PolygonOptions,
+  Polygon,
+  Polyline,
+  OnMarkerDragListener
+} from '@amap/amap_lbs_map3d';
+import { getAppId, GroupPointModel, LoadingDialogs, PointLatLng, PrintTypeDict } from 'utils_har';
+import { promptAction, UIContext } from '@kit.ArkUI';
+import { Location } from 'permissions_har';
+import { geoLocationManager } from '@kit.LocationKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+import { common } from '@kit.AbilityKit';
+import json from '@ohos.util.json';
+import { ArrayList } from '@kit.ArkTS';
+
+
+interface locationParams {
+  handleClick: (e: LatLng) => void
+  onReady: () => void
+  markerClick?: (e: Marker) => void
+}
+
+
+/**
+ * 围栏，标点
+ */
+export class LocationUtil {
+  static instance: LocationUtil
+  private mapView: MapView | null = null
+  private aMap: AMap | null = null
+  private bitmapDes: BitmapDescriptor | null = null
+  private markList: Array<Marker> = []
+  private pointList: ArrayList<Marker> = new ArrayList()
+  private markIdJoinPointId: Map<string, number> = new Map()
+  private circleList: Array<Circle> = []
+  private polygon: Polygon | null = null
+  private LoadingDialogsUtil: LoadingDialogs | null = null
+  private uiContext: UIContext
+  private timer: number = 0
+  private clickList: Array<number> = []
+
+  private constructor() {
+    this.uiContext = new UIContext()
+    this.init()
+  }
+
+
+  showLoading() {
+    this.LoadingDialogsUtil?.open(this.uiContext as UIContext)
+  }
+
+  closeLoading() {
+    this.LoadingDialogsUtil?.close()
+  }
+
+  /**
+   * 重置地图
+   */
+  async resetMap() {
+    MapViewManager.getInstance().unregisterMapViewCreatedCallback(() => {
+    });
+    await this.resetEl()
+    if (this.mapView) {
+      this.mapView.onDestroy();
+      this.mapView = null;
+      this.aMap = null;
+    }
+  }
+
+  /**
+   * 重置地图中的元素
+   */
+  async resetEl() {
+    if (this.markList.length > 0) {
+      await this.clearMarker()
+    }
+    if (this.circleList.length) {
+      await this.clearCircle()
+    }
+    if (this.polygon) {
+      this.clearPolygon()
+    }
+    if (this.pointList.length) {
+      this.clearCustomizePoint()
+    }
+    this.aMap?.clear(true)
+    this.polygon = null
+    this.markList = []
+    this.circleList = []
+    this.markIdJoinPointId.clear()
+    this.bitmapDes = null
+
+
+  }
+
+  async init() {
+
+  }
+
+  static getInstance() {
+    if (!LocationUtil.instance) {
+      LocationUtil.instance = new LocationUtil()
+    }
+    return LocationUtil.instance
+  }
+
+  /**
+   * 地图点击
+   * @param call
+   */
+  async monitorClick(call: (e: LatLng) => void) {
+    this.aMap?.setOnMapClickListener(e => {
+      call(e)
+      // if (this.timer) {
+      //   clearTimeout(this.timer)
+      //   this.timer = 0
+      // }
+      // this.clickList.push(new Date().getTime())
+      // this.timer = setTimeout(() => {
+      //   let a = this.clickList[0]
+      //   let b = this.clickList[this.clickList.length-1]
+      //   if (b - a > 1000) {
+      //   }
+      //   clearTimeout(this.timer)
+      //   this.timer = 0
+      // }, 800)
+    })
+  }
+
+  /**
+   * marker点击
+   * @param call
+   */
+  handleMarkerClick(call: (e: Marker) => void) {
+    this.aMap?.setOnMarkerClickListener((marker: Marker): boolean => {
+      marker.showInfoWindow()
+
+      // promptAction.showDialog({
+      //   title: '标点点击事件',
+      //   message: JSON.stringify(params)
+      // })
+      call(marker)
+      //消费事件
+      return true
+    })
+  }
+
+  getMarkList() {
+    return this.markList
+  }
+
+  getCircleList() {
+    return this.circleList
+  }
+
+  /**
+   * 添加点
+   * @param lng
+   * @param lat
+   * @param title
+   * @param icon
+   */
+  async addMarker(lng: number, lat: number, title: string = '', icon: () => CustomBuilder) {
+
+    let options: MarkerOptions = new MarkerOptions();
+
+    if (this.bitmapDes == null) {
+      this.bitmapDes = await BitmapDescriptorFactory.fromView(() => {
+        return icon()
+      }) as BitmapDescriptor;
+    }
+    if (this.bitmapDes) {
+      options.setIcon(this.bitmapDes);
+    }
+
+    options.setPosition(new LatLng(lat, lng));
+    let marker = this.aMap?.addMarker(options) as Marker;
+    this.markList.push(marker)
+  }
+
+  /**
+   * 批量添加标点
+   * @param arr
+   * @param title
+   * @param icon
+   */
+  async addMarkerBatch(arr: Array<Location>, distance: number, title: string = '', icon: () => CustomBuilder) {
+    if (this.bitmapDes == null) {
+      this.bitmapDes = await BitmapDescriptorFactory.fromView(() => {
+        return icon()
+      }) as BitmapDescriptor;
+    }
+    arr.forEach(v => {
+      this.addMarker(v.longitude, v.latitude, '', icon)
+      this.addCircle(v.longitude, v.latitude, distance)
+    })
+  }
+
+  /**
+   * 清空指定点
+   * @param id
+   */
+  removeMarker(id: string) {
+    if (id) {
+      let item = this.markList.find(v => v.getId() == id)
+      if (item) {
+        this.aMap?.removeOverlay(id)
+        this.markList = this.markList.filter(v => v.getId() != id)
+      }
+    }
+
+
+  }
+
+  /**
+   * 清空所有点
+   * @returns
+   */
+  async clearMarker(): Promise<boolean> {
+
+    if (this.markList.length <= 0) {
+      return true
+    } else {
+      this.showLoading()
+      // this.markList.forEach(v => {
+      //   this.aMap?.removeOverlay(v.getId())
+      // })
+      this.markList = []
+      this.closeLoading()
+      return true
+    }
+  }
+
+  /**
+   * 添加面
+   * @param lat
+   * @param lng
+   * @param distance
+   */
+  async addCircle(lng: number, lat: number, distance: number = 1000) {
+    let circleOptions: CircleOptions = new CircleOptions();
+    circleOptions.setRadius(distance); //设置圆的半径，单位:米
+    circleOptions.setCenter(new LatLng(lat, lng)); //设置圆心经纬度坐标
+    circleOptions.setFillColor(0xa9eeef4c); //设置圆的填充颜色
+    circleOptions.setStrokeColor(Color.Green); //设置圆的边框颜色
+
+    let circleItem = this.aMap?.addCircle(circleOptions) as Circle
+    this.circleList.push(circleItem)
+    return true
+  }
+
+  /**
+   * 删除面
+   * @returns
+   */
+  async clearCircle(): Promise<boolean> {
+    if (this.circleList.length <= 0) {
+      return true
+    } else {
+      // this.circleList.forEach(v => {
+      //   this.aMap?.removeOverlay(v.getId())
+      // })
+      this.circleList = []
+      return true
+    }
+  }
+
+
+  /**
+   * 批量添加定点
+   * @param arr
+   * @param title
+   * @param icon
+   */
+  async addPointBatch(arr: Array<Location>, title: string = '', icon: () => CustomBuilder) {
+    if (this.bitmapDes == null) {
+      this.bitmapDes = await BitmapDescriptorFactory.fromView(() => {
+        return icon()
+      }) as BitmapDescriptor;
+    }
+    arr.forEach(v => {
+      this.addPoint(v.longitude, v.latitude, '', icon)
+    })
+
+  }
+
+  /**
+   * 添加顶点
+   * @param lng
+   * @param lat
+   * @param title
+   * @param icon
+   */
+  async addPoint(lng: number, lat: number, title: string = '', icon: () => CustomBuilder, pointId?: number) {
+
+    let options: MarkerOptions = new MarkerOptions();
+
+    if (this.bitmapDes == null) {
+      this.bitmapDes = await BitmapDescriptorFactory.fromView(() => {
+        return icon()
+      }) as BitmapDescriptor;
+    }
+    if (this.bitmapDes) {
+      options.setIcon(this.bitmapDes);
+    }
+
+    options.setPosition(new LatLng(lat, lng));
+    options.setZIndex(100)
+    options.setTitle("标题")
+    options.setInfoWindowEnable(true)
+    options.isInfoWindowAutoOverturn()
+    options.setDraggable(true)
+    options.setClickable(true)
+    let marker = this.aMap?.addMarker(options) as Marker;
+
+
+    this.markList.push(marker)
+
+    if (this.markList.length > 2) {
+      this.addPolygon()
+    }
+  }
+
+  getPolygon() {
+    return this.polygon
+  }
+
+  /**
+   * 添加多边形
+   */
+  addPolygon() {
+    this.clearPolygon()
+    let point = this.markList.map(v => v.getPosition())
+    let polygonOptions: PolygonOptions = new PolygonOptions();
+    polygonOptions.setFillColor(0xa9eeef4c);
+
+    point.forEach(v => {
+      polygonOptions.add(v)
+    })
+    this.polygon = this.aMap?.addPolygon(polygonOptions) as Polygon;
+
+
+  }
+
+  /**
+   * 删除多边形
+   */
+  clearPolygon() {
+    if (this.polygon) {
+      // this.aMap?.removeOverlay(this.polygon.getId());
+      this.polygon = null;
+    }
+  }
+
+
+  /**
+   * 添加自定义标点
+   * @param arr
+   * @param title
+   * @param icon
+   */
+  async addCustomizePointBatch(pointList: Array<GroupPointModel>, title: string = '',
+    icon: (icon: Resource) => CustomBuilder) {
+
+
+    let markList: ArrayList<MarkerOptions> = new ArrayList()
+
+
+    for (const v of pointList) {
+      let address = v.location as Array<PointLatLng>
+      let options: MarkerOptions = new MarkerOptions();
+      let dict = PrintTypeDict.getLabelByItem(v.print_type)
+
+      let bitmapDes = await BitmapDescriptorFactory.fromView(() => {
+        if (dict?.icon) {
+          return icon(dict?.icon as Resource)
+        } else {
+          return icon($r('app.media.location'))
+        }
+      }) as BitmapDescriptor;
+      if (bitmapDes) {
+        options.setIcon(bitmapDes);
+      }
+      // let address:Location = {
+      //   latitude:address[0].latitude,
+      //   longitude: address[0].longitude
+      // }
+      // options.setPosition(address);
+      options.setZIndex(100)
+      options.setTitle(v.print_name)
+      options.setSnippet(v.print_desc)
+      options.setInfoWindowEnable(true)
+      options.setInfoWindowOffset(0, 0)
+      options.isInfoWindowAutoOverturn()
+      options.autoOverturnInfoWindow(true)
+      options.setDraggable(true)
+      options.setClickable(true)
+      markList.add(options)
+    }
+
+    this.pointList = this.aMap?.addMarkers(markList) as ArrayList<Marker>
+
+    this.pointList.forEach((v, x: number) => {
+      this.markIdJoinPointId.set(v.getId(), pointList[x].id)
+    })
+
+  }
+
+  /**
+   * 获取自定义标点关系
+   */
+  getMarkIdJoinPointId() {
+    return this.markIdJoinPointId
+  }
+
+  /**
+   * 删除自定义标点
+   */
+  clearCustomizePoint() {
+    this.pointList.forEach(v => {
+      this.aMap?.removeOverlay(v.getId())
+    })
+    this.pointList = new ArrayList()
+
+  }
+
+  /**
+   * 设置地图中心
+   */
+  setMapCenter(location: LatLng) {
+    let latitude = location.latitude
+    let longitude = location.longitude
+
+    this.aMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(location, 11));
+  }
+
+  initMap(e: locationParams) {
+
+    try {
+      let appId = getAppId()
+      MapsInitializer.setApiKey(appId);
+      MapViewManager.getInstance().registerMapViewCreatedCallback((mapview?: MapView, mapViewName?: string) => {
+        if (!mapview) {
+          return;
+        }
+        this.mapView = mapview;
+        this.mapView.onCreate();
+        this.mapView.getMapAsync((map: AMap) => {
+          this.aMap = map;
+          if (e.handleClick) {
+            //地图点击事件
+            this.monitorClick(e.handleClick)
+          }
+          if (e.markerClick) {
+            //标点点击事件
+            this.handleMarkerClick(e.markerClick)
+            // this.aMap?.setOnMarkerClickListener((marker: Marker): boolean => {
+            //   promptAction.showDialog({
+            //     title: '被点击',
+            //     message:''
+            //   })
+            //   return true;
+            // });
+            // //标点点击事件
+            // this.aMap.setOnMarkerDragListener(new OnMarkerDragListener(
+            //   // start
+            //   (marker: Marker) => {
+            //     let position = marker.getPosition();
+            //     promptAction.showDialog({
+            //       title: '拖拽',
+            //       message: ''
+            //     })
+            //
+            //   },
+            //   // drap
+            //   (marker: Marker) => {
+            //     let position = marker.getPosition();
+            //     promptAction.showDialog({
+            //       title: '拖拽',
+            //       message: ''
+            //     })
+            //   },
+            //   // end
+            //   (marker: Marker) => {
+            //     let position = marker.getPosition();
+            //     promptAction.showDialog({
+            //       title: '拖拽',
+            //       message: ''
+            //     })
+            //   }
+            //
+            // ));
+
+          }
+          e.onReady()
+        })
+      })
+
+    } catch (e) {
+      promptAction.showDialog({
+        message: `报错误${e}`
+      })
+    }
+  }
+}

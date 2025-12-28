@@ -1,0 +1,29 @@
+import { FontColor, FontSize } from "utils_har"
+
+@ComponentV2
+export struct SettingItem {
+  @Param label: string = ''
+  @Param leftIcon: boolean = true
+  @Event handleClick: () => void
+
+  build() {
+    Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
+      Text(this.label)
+        .fontSize(FontSize.TINY)
+        .fontColor(FontColor.THEME)
+
+      SymbolGlyph($r('sys.symbol.chevron_right')).visibility(this.leftIcon ? Visibility.Visible : Visibility.Hidden)
+        .fontSize(FontSize.SMALL)
+        .fontColor([FontColor.GRAY])
+    }
+    .padding({ left: 15, right: 15 })
+    .border({
+      width: { bottom: 1 },
+      color: { bottom: FontColor.GRAY1 }
+    })
+    .height(50)
+    .onClick(e => {
+      this.handleClick()
+    })
+  }
+}

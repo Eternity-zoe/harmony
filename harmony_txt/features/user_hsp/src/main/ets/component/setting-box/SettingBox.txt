@@ -1,0 +1,18 @@
+@ComponentV2
+export struct SettingBox {
+  @Builder
+  default() {
+  }
+
+  @BuilderParam
+  settingItem: () => void = this.default
+
+  build() {
+    Column() {
+      this.settingItem()
+    }
+    .width('100%')
+    .backgroundColor('#fff')
+    .borderRadius(12)
+  }
+}

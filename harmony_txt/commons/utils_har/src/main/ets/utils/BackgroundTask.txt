@@ -1,0 +1,193 @@
+import {
+  Base,
+  editSettingPer,
+  getSystemInfo,
+  getUrl,
+  HttpUtilsObj,
+  PreferencesUtil,
+  SaveLocation,
+  SystemInfo,
+  UserInfo
+} from "../../../../Index"
+import { getBackgroundTime } from "../config"
+import { Context, UIAbility, WantAgent, wantAgent } from "@kit.AbilityKit"
+import { backgroundTaskManager } from "@kit.BackgroundTasksKit"
+import { promptAction, PromptAction, UIContext } from "@kit.ArkUI"
+import { BusinessError } from "@kit.BasicServicesKit"
+import { GetLocation } from "permissions_har"
+
+export class BackgroundTask {
+  static instance: BackgroundTask
+  //任务执行状态
+  private status: boolean = false
+  private time: number = getBackgroundTime()
+  private timer: number = 0
+  private userId: number = 0
+  private userInfoUtil: UserInfo | null = null
+  private setting: Array<editSettingPer> = []
+  private groupId: string = ''
+  private isBackground: boolean = false
+  private context: Context | null = null
+  private name: string = ''
+
+  static getInstance(name: string = ''): BackgroundTask {
+    if (!BackgroundTask.instance) {
+      BackgroundTask.instance = new BackgroundTask()
+    }
+    BackgroundTask.instance.setName(name)
+    return BackgroundTask.instance
+  }
+
+  setName(name: string = '') {
+    // this.name = name
+  }
+
+  /**
+   * 申请后台任务
+   */
+  public async apply() {
+    let wantAgentInfo: wantAgent.WantAgentInfo = {
+      wants: [
+        {
+          bundleName: "com.example.peer",
+          abilityName: "EntryAbility"
+        }
+      ],
+      actionType: wantAgent.OperationType.START_ABILITY,
+      requestCode: 0,
+      actionFlags: [wantAgent.WantAgentFlags.UPDATE_PRESENT_FLAG],
+    };
+    try {
+      try {
+        let list: Array<string> = ["audioRecording"];
+        const wantAgentObj: WantAgent = await wantAgent.getWantAgent(wantAgentInfo);
+        backgroundTaskManager.startBackgroundRunning(this.context as Context,
+          backgroundTaskManager.BackgroundMode.LOCATION, wantAgentObj).then(() => {
+          console.info("Operation startBackgroundRunning succeeded");
+
+          this.map()
+        }).catch((error: BusinessError) => {
+          console.error(`Operation startBackgroundRunning failed. code is ${error.code} message is ${error.message}`);
+        });
+      } catch (error) {
+        console.error(`Failed to Operation startBackgroundRunning. Code is ${(error as BusinessError).code}, message is ${(error as BusinessError).message}`);
+      }
+    } catch (error) {
+      console.error(`Failed to Operation getWantAgent. Code is ${(error as BusinessError).code}, message is ${(error as BusinessError).message}`);
+    }
+  }
+
+  /**
+   * 开始执行任务
+   */
+  public async startTask(context: Context | null) {
+    console.log(this.name + '开始执行任务')
+    let token = PreferencesUtil.getToken()
+    if (token) {
+      this.userInfoUtil = await UserInfo.getInstance()
+      this.userId = this.userInfoUtil.getUserId() as number
+      if (context) {
+        this.isBackground = true
+        this.context = context
+        this.apply()
+      } else {
+        this.isBackground = false
+        this.map()
+      }
+    }
+
+
+  }
+
+  public async map() {
+    let myShare = getUrl('getMyshareGroup')
+    let myShareData = await HttpUtilsObj.request<Base<Record<string, string>>>(myShare.url, { method: myShare.method })
+    console.log('后台共享记录', myShareData)
+    if (myShareData.data && myShareData.data.groupId && this.userId) {
+      this.groupId = myShareData.data.groupId;
+      this.startTime()
+      this.status = true
+    } else {
+      console.log('没有后台记录结束任务')
+      this.endTask()
+      this.status = false
+    }
+  }
+
+  public startTime() {
+    console.log(this.name + '继续等待执行......')
+    if (this.timer) {
+      clearTimeout(this.timer)
+      this.timer = 0
+    }
+
+    this.timer = setTimeout(() => {
+      this.entry()
+      clearTimeout(this.timer)
+      this.timer = 0
+      this.time = getBackgroundTime()
+      this.map()
+    }, this.time)
+  }
+
+  public entry() {
+    getSystemInfo().then(info => {
+      this.send(info, this.groupId)
+    }).catch(() => {
+      this.status = false
+    })
+  }
+
+  private send(info: SystemInfo, group_id: string) {
+    return new Promise<boolean>((resolve, reject) => {
+      let url = getUrl('SaveLocation')
+      GetLocation.getLocation().then(location => {
+
+        let data = new SaveLocation(location.longitude, location.latitude, info.battery, info.signal_status, group_id)
+
+        HttpUtilsObj.request(url.url, { method: url.method, extraData: JSON.stringify(data) })
+        resolve(true)
+      }).catch((e: BusinessError) => {
+        //失败不发送，开始下次任务
+        promptAction.showDialog({
+          message: '获取当前位置失败，准备进行下次共享'
+        })
+        resolve(true)
+      })
+
+    })
+  }
+
+
+  /**
+   * 结束任务
+   */
+  public async endTask() {
+    console.log(this.name + "结束任务")
+    if (this.isBackground) {
+      //停止后台长任务
+      await backgroundTaskManager.stopBackgroundRunning(this.context);
+    }
+    this.reset()
+  }
+
+
+  private async reset() {
+    this.isBackground = false
+    this.userInfoUtil = await UserInfo.getInstance()
+    this.status = false
+    this.groupId = ''
+    this.time = getBackgroundTime()
+    if (this.timer) {
+      clearTimeout(this.timer)
+    }
+    this.timer = 0
+  }
+
+  /**
+   * 获取当前任务状态
+   */
+  public getTaskStatus(): boolean {
+    return this.status
+  }
+}

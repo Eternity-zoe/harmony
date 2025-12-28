@@ -1,0 +1,215 @@
+import { HMRouterMgr } from "@hadss/hmrouter";
+import { GetLocation } from "permissions_har";
+import {
+  addHoursToTime,
+  editSettingParams,
+  editSettingPer,
+  FontColor,
+  FontSize,
+  formatDates,
+  getUrl,
+  GroupMemberSettingType,
+  GroupType,
+  HttpUtilsObj,
+  PreferencesUtil,
+  ShareTime,
+  UserInfo,
+  BackgroundTask,
+  WebSocketUtil,
+  SocketStatus,
+  LoadingDialogs
+} from "utils_har";
+import { ShowToast } from "utils_har/src/main/ets/components/PromptActionClass";
+import { GroupShareModel } from "../../service/GroupShare";
+import { SelectBox } from "../select-box/SelectBox";
+
+@ComponentV2
+export struct GroupShare {
+  @Local group_type: number = 0
+  @Local userId: number = 0
+  @Param @Require groupId: number
+  @Local form: editSettingParams = new editSettingParams(0, 0, 0, 0)
+  @Local loading: boolean = false
+  private LoadingDialogs: LoadingDialogs = new LoadingDialogs()
+
+  aboutToAppear(): void {
+    this.getSetting()
+    this.setUserId()
+    // this.getLog()
+  }
+
+  async getLog() {
+    let result = await PreferencesUtil.getUserShare()
+    console.log('历史记录', JSON.stringify(result))
+  }
+
+  async getSetting() {
+    let url = getUrl('getUserSetting')
+    let result =
+      await HttpUtilsObj.request<GroupMemberSettingType>(`${url.url}/${this.groupId}`, { method: url.method })
+    this.form.is_allow_status = result.data.is_allow_status == 1 ? true : false
+    this.form.share_status = result.data.share_status == 1 ? true : false
+    this.form.time = result.data.time
+    console.log('result', JSON.stringify(this.form))
+  }
+
+  async setUserId() {
+    let userInfoUtil = await UserInfo.getInstance()
+    this.userId = userInfoUtil.getUserId() as number
+    this.form.setGroupId(this.groupId)
+  }
+
+  async save(): Promise<boolean> {
+    try {
+      if (this.loading) {
+        ShowToast("请勿重复提交")
+        return false;
+      }
+      this.loading = true
+      this.LoadingDialogs.open(this.getUIContext())
+      let GroupShareModelUtil = GroupShareModel.getInstance()
+      // await this.getLog()
+      let result = await GroupShareModelUtil.entry(this.form)
+      if (result) {
+        if (this.form.share_status) {
+          // await PreferencesUtil.clearUserShare(this.userId)
+          // await PreferencesUtil.setUserShare(new editSettingPer(this.groupId, this.form.share_status, this.form.time,
+          //   this.userId,
+          //   formatDates(new Date(), 'yyyy-MM-dd hh:mm:ss'),
+          //   formatDates(new Date(addHoursToTime(this.form.time)), 'yyyy-MM-dd hh:mm:ss')))
+          // console.log('111111')
+          await GetLocation.getPermission()
+          let socket = WebSocketUtil.getInstance()
+          let socketStatus = socket.getSocketStatus()
+          if (socketStatus == SocketStatus.CONNECTED) {
+            socket.startShare()
+          } else {
+            await socket.open()
+          }
+          // let BackgroundTaskUtil = BackgroundTask.getInstance()
+          // if (!BackgroundTaskUtil.getTaskStatus()) {
+          //   await BackgroundTaskUtil.startTask()
+          // }
+        } else if (!this.form.share_status) {
+          PreferencesUtil.removeUserShare(this.userId, this.groupId)
+        }
+        HMRouterMgr.pop()
+        console.log('设置结果', result)
+      }
+      return true;
+
+    } catch (e) {
+      console.log('error', JSON.stringify(e))
+      return false;
+    } finally {
+      this.loading = false
+      this.LoadingDialogs.close()
+    }
+  }
+
+  build() {
+    Column() {
+      Flex({ justifyContent: FlexAlign.End }) {
+        Text('取消')
+          .fontSize(FontSize.TINY)
+          .fontColor(FontColor.GRAY)
+          .onClick(e => {
+            HMRouterMgr.pop()
+          })
+      }
+      .margin({ bottom: 20 })
+
+      Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
+        Text('是否允许获取电量和网络信息')
+          .LabelFont()
+
+        Toggle({ type: ToggleType.Switch, isOn: $$this.form.is_allow_status })
+          .selectedColor('#007DFF')
+          .switchPointColor('#FFFFFF')
+          .onChange((isOn: boolean) => {
+            console.info('Component status:' + isOn);
+          })
+      }
+      .BoxFlexBorder()
+
+
+      Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
+        Text('是否开启位置共享')
+          .LabelFont()
+
+        Toggle({ type: ToggleType.Switch, isOn: $$this.form.share_status })
+          .selectedColor('#007DFF')
+          .switchPointColor('#FFFFFF')
+          .onChange((isOn: boolean) => {
+            console.info('Component status:' + isOn);
+          })
+      }
+      .BoxFlexBorder()
+
+
+      Column() {
+        Text('共享时长')
+          .LabelFont()
+
+        SelectBox({
+          list: ShareTime.list,
+          value: this.form.time!!
+        })
+      }
+      .visibility(this.form.share_status ? Visibility.Visible : Visibility.Hidden)
+      .BoxBorder()
+
+
+      Column() {
+        Text("保存")
+          .fontSize(FontSize.TINY)
+          .fontColor('#fff')
+      }
+      .borderColor(40)
+      .margin({ bottom: 20 })
+      .width('100%')
+      .height(40)
+      .justifyContent(FlexAlign.Center)
+      .alignItems(HorizontalAlign.Center)
+      .backgroundColor(FontColor.THEME)
+      .onClick(async e => {
+        if (this.form.share_status && !this.form.time) {
+          ShowToast("请选择共享的时间")
+        } else {
+          await this.save()
+        }
+      })
+    }
+  }
+}
+
+@Extend(Flex)
+function BoxFlexBorder() {
+  .border({
+    width: { bottom: 1 },
+    color: { bottom: FontColor.GRAY1 }
+  })
+  .padding({ top: 10, bottom: 10 })
+  .width('100%')
+  .margin({ bottom: 20 })
+}
+
+@Extend(Column)
+function BoxBorder() {
+  .border({
+    width: { bottom: 1 },
+    color: { bottom: FontColor.GRAY1 }
+  })
+  .padding({ top: 10, bottom: 10 })
+  .width('100%')
+  .alignItems(HorizontalAlign.Start)
+  .margin({ bottom: 20 })
+
+}
+
+@Extend(Text)
+function LabelFont() {
+  .fontSize(FontSize.SMALL)
+  .fontColor(FontColor.THEME)
+  .margin({ bottom: 10 })
+}

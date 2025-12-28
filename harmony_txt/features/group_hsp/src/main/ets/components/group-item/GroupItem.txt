@@ -1,0 +1,52 @@
+import { HMRouterMgr } from "@hadss/hmrouter"
+import { LengthMetrics } from "@kit.ArkUI"
+import { FontColor, FontSize, GroupMemberType, GroupRouter } from "utils_har"
+
+@ComponentV2
+export struct GroupItem {
+  @Param @Require info: GroupMemberType
+
+  build() {
+    Flex({ justifyContent: FlexAlign.Start, alignItems: ItemAlign.Center, space: { main: LengthMetrics.vp(10) } }) {
+      Column() {
+        Image(this.info.group?.cover||$r('app.media.icon'))
+      }
+      .width(70)
+      .height(70)
+      .borderRadius(70)
+      .clip(true)
+
+      Column() {
+        Text(this.info.group?.group_name)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .fontSize(FontSize.SMALL)
+          .fontColor(FontColor.THEME)
+        Text(this.info.group?.group_desc)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .fontSize(FontSize.TINY)
+          .fontColor(FontColor.GRAY)
+
+      }
+      .layoutWeight(1)
+      .alignItems(HorizontalAlign.Start)
+    }
+    .borderRadius(12)
+    .backgroundColor(FontColor.BG_BLACK)
+    .margin({bottom:20})
+    .padding({
+      bottom: 20
+    })
+    .border({
+      width: { bottom: 1 },
+      color: { bottom: FontColor.GRAY1 }
+    })
+    .onClick(e => {
+      HMRouterMgr.push({
+        pageUrl: GroupRouter.Detail,
+        param: { id: this.info.group?.id, name: this.info.group?.group_name }
+      })
+    })
+  }
+}

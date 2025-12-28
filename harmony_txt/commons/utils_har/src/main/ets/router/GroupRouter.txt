@@ -1,0 +1,9 @@
+export class GroupRouter {
+  static readonly Add: string = 'group/add_group'
+  static readonly Detail: string = 'group/detail_group'
+  static readonly Info: string = 'group/detail_info_group'
+  static readonly MapSafetyZone: string = 'group/map_safety_zone'
+  static readonly CustomPoint: string = 'group/custom_point'
+  static readonly MemberDetail: string = 'group/group_member_detail'
+  static readonly GroupTest: string = 'group/Test'
+}

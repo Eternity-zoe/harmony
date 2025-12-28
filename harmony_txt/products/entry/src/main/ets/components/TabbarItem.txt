@@ -1,0 +1,26 @@
+import { TabbarModelItem } from "../service/TabbarModel"
+
+@ComponentV2
+export struct TabbarItem {
+  @Param @Require item: TabbarModelItem
+  @Consumer('activeTab') activeTab: number = 0
+  @Event change: () => void = () => {
+  }
+
+  build() {
+    Column() {
+      Image(this.item.icon)
+        .fillColor(this.activeTab == this.item.value ? '#12204C' : '#C2C6BB')
+        .width(20)
+      Text(this.item.name)
+        .fontColor(this.activeTab == this.item.value ? '#12204C' : '#C2C6BB')
+    }
+    .onClick(e => {
+      this.activeTab = this.item.value
+      this.change()
+      console.log('activeTab', this.activeTab)
+    })
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+    .width('100%')
+  }
+}

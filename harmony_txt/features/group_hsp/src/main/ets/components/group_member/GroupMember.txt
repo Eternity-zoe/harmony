@@ -1,0 +1,100 @@
+import { GroupMemberType, SliderListV2 } from "utils_har"
+import { GroupMemberListModel } from "../../service/GroupMemberList"
+import { LoadingStatus } from "utils_har/src/main/ets/service/dict"
+import { GroupMemberItem } from "../group_member_item/GroupMemberItem"
+import { HMRouterMgr } from "@hadss/hmrouter"
+import { emitter } from "@kit.BasicServicesKit"
+
+@ComponentV2
+export struct GroupMember {
+  @Local isRefreshing: boolean = false
+  @Local status: LoadingStatus = LoadingStatus.MORE
+  @Local GroupModel: GroupMemberListModel = new GroupMemberListModel()
+  @Param @Require userId: number
+  @Param @Require groupId: number
+
+  aboutToAppear(): void {
+    let params = HMRouterMgr.getCurrentParam() as Record<string, number>
+    // this.groupId = params.id
+
+    this.getList()
+
+    emitter.on('refreshingGroupMemberList', () => {
+      this.search()
+    })
+  }
+
+  aboutToDisappear(): void {
+    emitter.off('refreshingGroupMemberList')
+  }
+
+  async getList() {
+    this.status = LoadingStatus.LOADING
+    let a = await this.GroupModel.getList(this.groupId)
+    this.status = this.GroupModel.status
+    if (this.isRefreshing) {
+      let timer = setTimeout(() => {
+        console.log('关闭下拉刷新')
+        this.isRefreshing = false
+        clearInterval(timer)
+        timer = 0
+      }, 400)
+    }
+  }
+
+  search() {
+    this.GroupModel.reset()
+    this.getList()
+  }
+
+  handleRefreshing() {
+    if (!this.isRefreshing) {
+      this.isRefreshing = true
+      this.search()
+    }
+
+  }
+
+  handleReachEnd() {
+    console.log('触底')
+    if (this.GroupModel.status == LoadingStatus.MORE) {
+      this.getList()
+
+    }
+  }
+
+  @Builder
+  BuilderItem() {
+    LazyForEach(this.GroupModel.modeList, (item: GroupMemberType) => {
+      GroupMemberItem({
+        info: item,
+        groupId: this.groupId,
+        userId:this.userId
+      })
+
+    }, (item: GroupMemberType) => item.key)
+  }
+
+  build() {
+    Column() {
+      SliderListV2({
+        isRefreshing: this.isRefreshing,
+        status: this.status,
+        handleRefreshing: () => {
+          this.handleRefreshing()
+        },
+        handleReachEnd: () => {
+          this.handleReachEnd()
+        },
+        builderItem: () => {
+          this.BuilderItem()
+        }
+      })
+    }
+    .padding({
+      bottom: 20
+    })
+    .height('100%')
+    .width('100%')
+  }
+}

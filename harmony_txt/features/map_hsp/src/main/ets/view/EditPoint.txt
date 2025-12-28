@@ -1,0 +1,186 @@
+import { LatLng } from "@amap/amap_lbs_map3d"
+import { HMRouter, HMRouterMgr } from "@hadss/hmrouter"
+import {
+  Base,
+  Dict,
+  FontColor,
+  FontSize,
+  getUrl,
+  GroupPointModel,
+  HttpUtilsObj,
+  MapRouter,
+  PointLatLng,
+  PointParams,
+  PrintTypeDict
+} from "utils_har"
+import { ShowToast } from "utils_har/src/main/ets/components/PromptActionClass"
+import { SettingBox } from "../components/setting-box/SettingBox"
+import { SettingItem } from "../components/setting-item/SettingItem"
+import { EditPointModel } from "../service/EditPointModel"
+import { promptAction } from "@kit.ArkUI"
+
+
+@HMRouter({
+  pageUrl: MapRouter.AddPoint,
+  dialog: true,
+  animator: 'BottomDialogAnimator'
+})
+@ComponentV2
+export struct EditPoint {
+  printList = PrintTypeDict.list
+  @Local location: PointLatLng = new PointLatLng(0, 0)
+  @Local pointId: number | null = null
+  @Local groupId: number = 0
+  @Local pointType: number = 0
+  @Local pointDesc: string = ''
+  @Local name: string = ''
+  @Local desc: string = ''
+
+  aboutToAppear(): void {
+    let params = HMRouterMgr.getCurrentParam() as Record<string, LatLng | number>
+    console.log('JSON.st', JSON.stringify(params))
+    this.location = params.location as PointLatLng
+    this.groupId = params.groupId as number
+    this.pointId = params.pointId as number
+
+    if (this.pointId) {
+      this.getDetail()
+    }
+  }
+
+  async getDetail() {
+    try {
+      let utl = getUrl('getPointInfo')
+      let result =
+        await HttpUtilsObj.request<Base<GroupPointModel>>(`${utl.url}/${this.pointId}`, { method: utl.method })
+
+      this.name = result.data.print_name
+      this.desc = result.data.print_desc
+
+      this.pointType = result.data.print_type
+      this.pointDesc = (this.printList.find(v => v.value == this.pointType) || new Dict('', '')).label
+      this.location = result.data.location[0] as PointLatLng
+    } catch (e) {
+    }
+  }
+
+  @Builder
+  builderItem(text: string, icon = true, call: () => void = () => {
+  }) {
+    SettingItem({
+      label: text,
+      leftIcon: icon,
+      value: text == '标点类型' ? this.pointDesc : '',
+      handleClick: call
+    })
+  }
+
+  @LocalBuilder
+  builderName() {
+    TextInput({
+      text: $$this.name,
+      placeholder: '请输入标点名称'
+    })
+  }
+
+  @LocalBuilder
+  builderDesc() {
+    TextArea({
+      text: $$this.desc,
+      placeholder: '请输入标点描述(最多50字)'
+    })
+      .maxLength(50)
+  }
+
+  build() {
+    Column() {
+
+      Column({ space: 10 }) {
+
+        Text("编辑坐标点")
+          .fontSize(FontSize.TINY)
+          .fontColor(FontColor.THEME)
+          .margin({ top: 20 })
+
+        SettingBox({
+          settingItem: () => {
+            this.builderItem('标点类型', true, () => {
+              this.getUIContext().showTextPickerDialog({
+                range: this.printList.map(v => v.label),
+                canLoop: false,
+                selected: this.printList.findIndex(v => v.value == this.pointType),
+                alignment: DialogAlignment.Bottom,
+                onAccept: (value) => {
+                  this.pointType = this.printList[value.index as number].value as number
+                  this.pointDesc = this.printList[value.index as number].label
+                }
+              })
+            })
+          }
+        })
+
+        SettingBox({
+          settingItem: () => {
+            this.builderItem('标点名称', false)
+            this.builderName()
+          }
+        })
+        SettingBox({
+          settingItem: () => {
+            this.builderItem('标点描述', false)
+            this.builderDesc()
+          }
+        })
+
+
+        Column() {
+          Text('提交')
+            .fontSize(FontSize.MINI)
+            .fontColor(Color.White)
+        }
+        .margin({
+          top: 20
+        })
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+        .width('100%')
+        .height(40)
+        .backgroundColor(FontColor.THEME)
+        .onClick(async (e) => {
+          let EditPointModelUtil = EditPointModel.getInstance()
+          let data =
+            new PointParams(this.groupId, this.pointType, [new LatLng(this.location.latitude, this.location.longitude)],
+              this.name, this.desc, this.pointId)
+
+          let result = await EditPointModelUtil.entry(data)
+          if (result) {
+            ShowToast("提交成功")
+            HMRouterMgr.pop({
+              param: data
+            })
+          } else {
+            ShowToast("提交失败")
+          }
+        })
+      }
+      .padding({
+        left: 15,
+        right: 15,
+        bottom: 50
+      })
+      .borderRadius({
+        topLeft: 12,
+        topRight: 12
+      })
+      .height('60%')
+      .backgroundColor(Color.White)
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+    }
+    .justifyContent(FlexAlign.End)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+    .width('100%')
+    .height('100%')
+    .backgroundColor('rgba(0,0,0,0.3)')
+
+  }
+}
